@@ -1,13 +1,13 @@
-const BOUW = '6f5eed6a83';
+const BOUW = '6d23296a6d';
 /* ===== Woorden, zinnen en teksten (eigen teksten van Op Niveau; alleen tekens die op een gewoon toetsenbord staan) ===== */
 const WOORDEN = (
   // thuisrij
   'als las sla dal das kas laf lak jas dak kaas kalf klas gas glas hal half had dag lag haas kaal hals slag gala ja al ' +
-  'saga flag hak skal dalk ' +
+  'saga gaf hak glad kalk ' +
   // met e en i
   'de die dief lief kies fee heel geel heks deel dik dikke ijs ijsje kijk lijk fiets hij zij gek leek sein ' +
   'is in kin lid lied liedje dag ik die vis hek elf zes ' +
-  'des leg legs half glas idee aide lees les held hield fijn kei ideaal ' +
+  'des leg geld half glas idee heg lees les held hield fijn kei ideaal ' +
   // met r u t o w p q y
   'rek rij rood roos rug ruit raar rots riet regen rit rode ' +
   'uur uil uit duur huis muis hut put juf kruk ' +
@@ -38,7 +38,7 @@ const WOORDEN = (
   'toetsenbord letter vinger hand spatie scherm muis printer tablet ' +
   'appeltaart chocolade pannenkoek boterham kaas hagelslag ' +
   'vriendschap verjaardag vakantie schoolreis zwembad speeltuin bibliotheek ' +
-  'avontuur dinosaurus olifant giraffe krokodil vlinder pinguin ' +
+  'avontuur dinosaurus olifant giraffe krokodil vlinder pelikaan ' +
   'ontdekken onderzoek uitleggen nadenken samenwerken oefenen leren ' +
   'gemeente provincie hoofdstad rivier ' +
   'telefoon televisie fototoestel koelkast wasmachine ' +
@@ -68,7 +68,7 @@ const ZINNEN = [
   'Pas op: de vloer is nat.', 'Hij zei: "Kom je ook?"', "Het is Sara's verjaardag.", 'Na de pauze gaan we tekenen.',
   'Typen gaat steeds sneller.', 'Mijn moeder werkt in het ziekenhuis.', 'Een slak is niet zo snel.', 'De zee is wild vandaag.',
   'Op zaterdag ga ik naar de markt.', 'De trein vertrekt van spoor drie.', 'Ik heb een tien voor mijn toets!', 'Hoe laat is het?',
-  'De school ligt aan het water.', 'Morgen is het vrije dag.', 'Bram, Fleur en Noor zitten in groep zes.', 'Zij woont in Den Haag.',
+  'De school ligt aan het water.', 'Morgen hebben we een vrije dag.', 'Bram, Fleur en Noor zitten in groep zes.', 'Zij woont in Den Haag.',
   'Wie het eerst komt, het eerst maalt.', 'Oefening baart kunst.', 'Haastige spoed is zelden goed.', 'Wat zit er in de doos?',
   'De taart is voor iedereen.', 'Ik zet de computer aan.', 'Sla je werk goed op.', 'Een goede houding is belangrijk.',
 ];
@@ -98,7 +98,7 @@ const MAILS = [
 
 // sneltoetsen (les 35); werkt met Ctrl en op een Mac met Cmd
 const SNELTOETSEN = [
-  { k: 'c', wat: 'Kopieren' }, { k: 'v', wat: 'Plakken' }, { k: 'x', wat: 'Knippen' }, { k: 'z', wat: 'Ongedaan maken' },
+  { k: 'c', wat: 'Kopiëren' }, { k: 'v', wat: 'Plakken' }, { k: 'x', wat: 'Knippen' }, { k: 'z', wat: 'Ongedaan maken' },
   { k: 'a', wat: 'Alles selecteren' }, { k: 's', wat: 'Opslaan' }, { k: 'b', wat: 'Vet maken' }, { k: 'i', wat: 'Schuin maken (cursief)' },
   { k: 'u', wat: 'Onderstrepen' }, { k: 'f', wat: 'Zoeken' }, { k: 'p', wat: 'Afdrukken' }, { k: 'y', wat: 'Opnieuw doen' },
 ];

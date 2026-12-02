@@ -1,0 +1,251 @@
+/* ===== Motor: toetsenbord, lessen, voortgang en slim oefenen ===== */
+
+// ---------- toetsenbord (QWERTY, zoals op Chromebooks en de meeste schoolcomputers in Nederland) ----------
+// vingers: 0 linkerpink · 1 linkerringvinger · 2 linkermiddelvinger · 3 linkerwijsvinger · 4 rechterwijsvinger · 5 rechtermiddelvinger · 6 rechterringvinger · 7 rechterpink · 8 duim
+const VINGERS = ['linkerpink', 'linkerringvinger', 'linkermiddelvinger', 'linkerwijsvinger', 'rechterwijsvinger', 'rechtermiddelvinger', 'rechterringvinger', 'rechterpink', 'duim'];
+const RIJEN = [
+  { links: 0, keys: [['`', '~', 0], ['1', '!', 0], ['2', '@', 1], ['3', '#', 2], ['4', '$', 3], ['5', '%', 3], ['6', '^', 4], ['7', '&', 4], ['8', '*', 5], ['9', '(', 6], ['0', ')', 7], ['-', '_', 7], ['=', '+', 7]], rechts: ['Backspace', '⌫', 2, 7] },
+  { links: ['Tab', 'Tab', 1.5, 0], keys: [['q', 'Q', 0], ['w', 'W', 1], ['e', 'E', 2], ['r', 'R', 3], ['t', 'T', 3], ['y', 'Y', 4], ['u', 'U', 4], ['i', 'I', 5], ['o', 'O', 6], ['p', 'P', 7], ['[', '{', 7], [']', '}', 7], ['\\', '|', 7, 1.5]] },
+  { links: ['Caps', 'Caps Lock', 1.75, 0], keys: [['a', 'A', 0], ['s', 'S', 1], ['d', 'D', 2], ['f', 'F', 3], ['g', 'G', 3], ['h', 'H', 4], ['j', 'J', 4], ['k', 'K', 5], ['l', 'L', 6], [';', ':', 7], ["'", '"', 7]], rechts: ['Enter', 'Enter ↵', 2.25, 7] },
+  { links: ['ShiftL', 'Shift', 2.25, 0], keys: [['z', 'Z', 0], ['x', 'X', 1], ['c', 'C', 2], ['v', 'V', 3], ['b', 'B', 3], ['n', 'N', 4], ['m', 'M', 4], [',', '<', 5], ['.', '>', 6], ['/', '?', 7]], rechts: ['ShiftR', 'Shift', 2.75, 7] },
+];
+// welke toets en vinger hoort bij een teken; hoofdletters en tekens bovenop een toets gaan met Shift van de andere hand
+const TEKEN = {};
+for (const r of RIJEN) for (const [laag, hoog, v] of r.keys) { TEKEN[laag] = { k: laag, v, shift: false }; TEKEN[hoog] = { k: laag, v, shift: true }; }
+TEKEN[' '] = { k: ' ', v: 8, shift: false };
+TEKEN['\n'] = { k: 'Enter', v: 7, shift: false };
+function shiftVoor(t) { const x = TEKEN[t]; return x && x.shift ? (x.v <= 3 ? 'ShiftR' : 'ShiftL') : null; }
+function vingerVan(t) { const x = TEKEN[t]; return x ? x.v : 8; }
+const THUIS = { a: 0, s: 1, d: 2, f: 3, j: 4, k: 5, l: 6, ';': 7 };
+function rijVan(k) { for (let i = 0; i < RIJEN.length; i++) if (RIJEN[i].keys.some(x => x[0] === k)) return i; return 4; }
+function uitlegToets(t) {
+  const x = TEKEN[t]; if (!x) return '';
+  if (t === ' ') return 'De spatiebalk druk je in met je duim.';
+  if (t === '\n') return 'Enter druk je in met je rechterpink.';
+  const naam = x.shift ? (/[A-Z]/.test(t) ? 'De hoofdletter ' + t : 'Het teken ' + t) : (/[a-z]/.test(t) ? 'De ' + t : 'Het teken ' + t);
+  return naam + ' typ je met je ' + VINGERS[x.v] + (x.shift ? ', en met je andere pink houd je Shift ingedrukt' : '') + '.';
+}
+
+// ---------- lessen ----------
+// Elke les leert een paar nieuwe tekens. Doel = aanslagen per minuut (goed getypt) bij de lestoets; nauwkeurigheid minstens 90%.
+const NIVEAUS = [
+  { nr: 1, naam: 'De thuisrij', groep: 'vanaf groep 5', uitleg: 'Je vingers krijgen een vaste plek: de thuisrij. Vanaf hier gaan ze naar alle andere toetsen.' },
+  { nr: 2, naam: 'De bovenste rij', groep: 'groep 5 en 6', uitleg: 'De letters boven de thuisrij. Na elke letter gaat je vinger terug naar huis.' },
+  { nr: 3, naam: 'De onderste rij', groep: 'groep 5 en 6', uitleg: 'Nu ken je straks alle letters van het alfabet.' },
+  { nr: 4, naam: 'Hoofdletters en leestekens', groep: 'groep 6 en 7', uitleg: 'Met Shift maak je hoofdletters en leestekens. Echte zinnen typen!' },
+  { nr: 5, naam: 'De cijfers', groep: 'groep 6 en 7', uitleg: 'De bovenste rij met cijfers: voor data, tijden en bedragen.' },
+  { nr: 6, naam: 'Vlot typen', groep: 'groep 7 en 8', uitleg: 'Je kent alle toetsen. Nu wordt je sneller en zekerder, met woorden, zinnen en teksten.' },
+  { nr: 7, naam: 'Typen voor school', groep: 'groep 8 en de brugklas', uitleg: 'Speciale tekens, sneltoetsen en nette teksten, zoals je die nodig hebt op de middelbare school.' },
+];
+const LESSEN = [
+  { id: 'l1', nv: 1, naam: 'f en j', nieuw: 'fj ', doel: 20, tip: 'Voel je de streepjes op de f en de j? Daar horen je wijsvingers. Zo vind je de thuisrij zonder te kijken.' },
+  { id: 'l2', nv: 1, naam: 'd en k', nieuw: 'dk', doel: 24, tip: 'Je middelvingers liggen naast je wijsvingers, op de d en de k.' },
+  { id: 'l3', nv: 1, naam: 's en l', nieuw: 'sl', doel: 26, tip: 'Je ringvingers liggen op de s en de l.' },
+  { id: 'l4', nv: 1, naam: 'a en ;', nieuw: 'a;', doel: 28, tip: 'Je pinken liggen op de a en de puntkomma. Nu liggen al je vingers op de thuisrij.' },
+  { id: 'l5', nv: 1, naam: 'g en h', nieuw: 'gh', doel: 30, tip: 'Je wijsvingers schuiven een stapje naar het midden voor de g en de h. Daarna gaan ze terug naar f en j.' },
+  { id: 'l6', nv: 1, naam: 'Herhaling thuisrij', nieuw: '', doel: 34, tip: 'Alle letters van de thuisrij door elkaar, en de eerste woorden.' },
+  { id: 'l7', nv: 2, naam: 'e en i', nieuw: 'ei', doel: 34, tip: 'De e typ je met je linkermiddelvinger, de i met je rechtermiddelvinger. Een klein stapje omhoog.' },
+  { id: 'l8', nv: 2, naam: 'r en u', nieuw: 'ru', doel: 36, tip: 'De r en de u zijn voor je wijsvingers, schuin boven de f en de j.' },
+  { id: 'l9', nv: 2, naam: 't en o', nieuw: 'to', doel: 38, tip: 'De t is voor je linkerwijsvinger, de o voor je rechterringvinger.' },
+  { id: 'l10', nv: 2, naam: 'w en p', nieuw: 'wp', doel: 40, tip: 'De w typ je met je linkerringvinger, de p met je rechterpink.' },
+  { id: 'l11', nv: 2, naam: 'q en y', nieuw: 'qy', doel: 40, tip: 'De q is voor je linkerpink, de y voor je rechterwijsvinger. Ze komen niet zo vaak voor.' },
+  { id: 'l12', nv: 2, naam: 'Herhaling bovenste rij', nieuw: '', doel: 45, tip: 'Thuisrij en bovenste rij samen. Zo kun je al heel veel woorden typen.' },
+  { id: 'l13', nv: 3, naam: 'n en m', nieuw: 'nm', doel: 45, tip: 'De n en de m zijn voor je rechterwijsvinger, onder de j.' },
+  { id: 'l14', nv: 3, naam: 'v en b', nieuw: 'vb', doel: 48, tip: 'De v en de b zijn voor je linkerwijsvinger, onder de f en de g.' },
+  { id: 'l15', nv: 3, naam: 'c en de komma', nieuw: 'c,', doel: 50, tip: 'De c typ je met je linkermiddelvinger, de komma met je rechtermiddelvinger. Na een komma komt een spatie.' },
+  { id: 'l16', nv: 3, naam: 'x en de punt', nieuw: 'x.', doel: 50, tip: 'De x is voor je linkerringvinger, de punt voor je rechterringvinger.' },
+  { id: 'l17', nv: 3, naam: 'z en /', nieuw: 'z/', doel: 52, tip: 'De z is voor je linkerpink, de schuine streep voor je rechterpink.' },
+  { id: 'l18', nv: 3, naam: 'Herhaling alle letters', nieuw: '', doel: 60, tip: 'Alle letters van het alfabet. Knap!' },
+  { id: 'l19', nv: 4, naam: 'Hoofdletters met de rechterhand', nieuw: 'YUIOPHJKLNM', doel: 55, tip: 'Hoofdletter met je rechterhand? Houd met je linkerpink de linker-Shift ingedrukt.' },
+  { id: 'l20', nv: 4, naam: 'Hoofdletters met de linkerhand', nieuw: 'QWERTASDFGZXCVB', doel: 58, tip: 'Hoofdletter met je linkerhand? Houd met je rechterpink de rechter-Shift ingedrukt. Altijd de Shift van de andere hand.' },
+  { id: 'l21', nv: 4, naam: 'Vraagteken en uitroepteken', nieuw: '?!', doel: 60, tip: 'Het vraagteken zit boven de / (rechterpink + linker-Shift), het uitroepteken boven de 1 (linkerpink + rechter-Shift).' },
+  { id: 'l22', nv: 4, naam: 'Aanhalingstekens, dubbele punt en streepje', nieuw: "'\":-", doel: 60, tip: 'Deze tekens zitten allemaal rechts, bij je rechterpink. Zie je na \' of " niets verschijnen? Typ dan nog een spatie: sommige toetsenborden wachten even.' },
+  { id: 'l23', nv: 4, naam: 'Echte zinnen', nieuw: '', doel: 65, tip: 'Een zin begint met een hoofdletter en eindigt met een punt, vraagteken of uitroepteken.' },
+  { id: 'l24', nv: 5, naam: '4, 5, 6 en 7', nieuw: '4567', doel: 45, tip: 'De 4 en 5 typ je met je linkerwijsvinger, de 6 en 7 met je rechterwijsvinger. Een flinke stap omhoog!' },
+  { id: 'l25', nv: 5, naam: '3 en 8', nieuw: '38', doel: 48, tip: 'De 3 is voor je linkermiddelvinger, de 8 voor je rechtermiddelvinger.' },
+  { id: 'l26', nv: 5, naam: '2 en 9', nieuw: '29', doel: 50, tip: 'De 2 is voor je linkerringvinger, de 9 voor je rechterringvinger.' },
+  { id: 'l27', nv: 5, naam: '1 en 0', nieuw: '10', doel: 52, tip: 'De 1 is voor je linkerpink, de 0 voor je rechterpink.' },
+  { id: 'l28', nv: 5, naam: 'Cijfers in zinnen', nieuw: '', doel: 60, tip: 'Data, tijden, bedragen en huisnummers.' },
+  { id: 'l29', nv: 6, naam: 'Veelgebruikte woorden', nieuw: '', doel: 75, tip: 'Deze woorden typ je zo vaak dat je vingers ze straks vanzelf kennen.' },
+  { id: 'l30', nv: 6, naam: 'Lange woorden', nieuw: '', doel: 80, tip: 'Lange woorden: blijf rustig en regelmatig typen.' },
+  { id: 'l31', nv: 6, naam: 'Zinnen in een vast ritme', nieuw: '', doel: 85, tip: 'Typ in een rustig, gelijk tempo. Liever goed dan snel: snelheid komt vanzelf.' },
+  { id: 'l32', nv: 6, naam: 'Korte teksten', nieuw: '', doel: 90, tip: 'Een hele tekst achter elkaar. Kijk naar het scherm, niet naar je handen.' },
+  { id: 'l33', nv: 7, naam: '@, #, & en haakjes', nieuw: '@#&()', doel: 70, tip: 'Het apenstaartje heb je nodig voor e-mailadressen: Shift + 2.' },
+  { id: 'l34', nv: 7, naam: 'Rekentekens', nieuw: '%+=*_', doel: 70, tip: 'Plus en is-gelijk zitten rechtsboven, procent boven de 5 en het sterretje boven de 8.' },
+  { id: 'l35', nv: 7, naam: 'Sneltoetsen', nieuw: '', doel: 0, sneltoets: true, tip: 'Met sneltoetsen werk je veel sneller in Word, Google Docs en op je Chromebook. Houd Ctrl ingedrukt (op een Mac: Cmd) en tik de letter.' },
+  { id: 'l36', nv: 7, naam: 'Een nette e-mail', nieuw: '\n', doel: 80, tip: 'Een e-mail heeft een aanhef, een paar zinnen en een afsluiting. Met Enter begin je een nieuwe regel.' },
+  { id: 'l37', nv: 7, naam: 'Lange teksten', nieuw: '', doel: 110, tip: 'Teksten zoals in een werkstuk of verslag. Houd vol en blijf ontspannen zitten.' },
+];
+const LES = Object.fromEntries(LESSEN.map((l, i) => [l.id, Object.assign(l, { i })]));
+// alle tekens die je kent na een les (inclusief die les)
+function bekend(lesId) { const n = LES[lesId].i; let s = ''; for (let i = 0; i <= n; i++) s += LESSEN[i].nieuw; return new Set(s); }
+function heeftShift(set) { return [...set].some(c => /[A-Z]/.test(c)); }
+const DIPLOMAS = [
+  { id: 'A', naam: 'Typdiploma A', na: 'l23', minuten: 2, apm: 75, nk: 90, uitleg: 'Alle letters, hoofdletters en leestekens. Past bij groep 6 en 7.' },
+  { id: 'B', naam: 'Typdiploma B', na: 'l32', minuten: 3, apm: 120, nk: 93, uitleg: 'Vlot en blind typen, ook met cijfers. Past bij groep 8.' },
+  { id: 'C', naam: 'Typdiploma C', na: 'l37', minuten: 3, apm: 170, nk: 95, uitleg: 'Snel en foutloos, met alle tekens. Klaar voor de middelbare school.' },
+];
+
+// ---------- toestand ----------
+const SLEUTEL = 'typenopniveau-v1', DAG = 864e5;
+function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, les: {}, k: {}, best: {}, tests: [], diplomas: {}, dag: {}, tijd: {}, missie: {}, hulp: 'altijd', regen: 0, pin: '', stem: true }; }
+let S = nieuweToestand();
+function laadToestand() { try { const r = localStorage.getItem(SLEUTEL); if (r) { const o = JSON.parse(r); if (o && o.v) S = Object.assign(nieuweToestand(), o); } } catch (e) { } }
+function bewaar() { S.upd = Date.now(); gezinVuil(); try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { } }
+function vandaag(t) { const d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+// ---------- voortgang per les en per toets ----------
+function lesKlaar(id) { return !!(S.les[id] && S.les[id].ok); }
+function lesSterren(id) { return (S.les[id] && S.les[id].st) || 0; }
+function volgendeLes() { return LESSEN.find(l => !lesKlaar(l.id)) || null; }
+function laatsteKlaar() { let x = null; for (const l of LESSEN) if (lesKlaar(l.id)) x = l; return x; }
+// tekens die het kind al kent: alles tot en met de laatst gehaalde les (minstens les 1)
+function mijnTekens() { const l = laatsteKlaar(); return bekend(l ? l.id : 'l1'); }
+function ks(t) { return S.k[t] || (S.k[t] = { g: 0, f: 0, ms: 0, n: 0 }); }
+function noteerToets(t, goed, ms) {
+  if (t === ' ' || t === '\n') return; const x = ks(t);
+  if (goed) { x.g++; if (ms > 0 && ms < 4000) { x.ms += ms; x.n++; } } else x.f++;
+}
+// hoe lastig is een toets voor dit kind (0 = gaat goed, hoger = meer oefenen)
+function lastig(t) { const x = S.k[t]; if (!x || x.g + x.f < 5) return 1; const fout = x.f / (x.g + x.f); const tempo = x.n ? x.ms / x.n : 400; return fout * 6 + Math.max(0, tempo - 250) / 250; }
+function zwaksteToetsen(set, n) { return [...set].filter(t => t !== ' ' && t !== '\n').sort((a, b) => lastig(b) - lastig(a)).slice(0, n); }
+function lesResultaat(id, r) {
+  const l = LES[id]; const o = S.les[id] || (S.les[id] = { ok: false, st: 0, apm: 0, nk: 0, n: 0 });
+  o.n++; o.apm = Math.max(o.apm, r.apm); o.nk = Math.max(o.nk, r.nk); o.t = Date.now();
+  const gehaald = r.nk >= 90 && r.apm >= l.doel;
+  const st = !gehaald ? 0 : (r.nk >= 98 && r.apm >= l.doel * 1.3) ? 3 : r.nk >= 95 ? 2 : 1;
+  const nieuw = gehaald && !o.ok; if (gehaald) o.ok = true; o.st = Math.max(o.st, st);
+  gezinEvent({ t: 'les', les: id, apm: r.apm, nk: r.nk, ok: gehaald });
+  bewaar(); return { gehaald, st, nieuw };
+}
+
+// ---------- punten, sterren, dagmissie ----------
+const PER_STER = 100;
+let STERWACHT = 0;
+function punten(n) { if (n <= 0) return; S.pt += n; S.meter += n; while (S.meter >= PER_STER) { S.meter -= PER_STER; S.sterren++; STERWACHT++; } bewaar(); }
+function rondeKlaar() { const d = vandaag(); S.dag[d] = (S.dag[d] || 0) + 1; if (S.dag[d] >= 3 && !S.missie[d]) { S.missie[d] = true; punten(30); setTimeout(() => toast('Dagmissie volbracht: +30 punten!'), 300); } bewaar(); sync(); }
+
+// ---------- teksten maken ----------
+function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function kies(a) { return a[Math.floor(Math.random() * a.length)]; }
+function past(s, set) { for (const c of s) if (!set.has(c)) return false; return true; }
+// woorden die je met deze tekens kunt typen (kleine letters)
+function woordenMet(set) { return WOORDEN.filter(w => past(w, set)); }
+// zinnen aangepast aan wat je kent: zonder Shift alles klein, onbekende leestekens weg
+function zinVoor(z, set) {
+  let s = heeftShift(set) ? z : z.toLowerCase();
+  s = s.replace(/[.,?!:;'"\-()]/g, c => set.has(c) ? c : '').replace(/\s+/g, ' ').trim();
+  return past(s, set) && s.length > 6 ? s : null;
+}
+function zinnenMet(set) { return ZINNEN.map(z => zinVoor(z, set)).filter(Boolean); }
+// oefenrij met losse letters, zoals "fff jjj fjf jfj"
+function drill(tekens, lengte) {
+  const t = [...tekens].filter(c => c !== ' ' && c !== '\n'); if (!t.length) return '';
+  const delen = [];
+  for (const c of t) delen.push(c.repeat(3));
+  while (delen.join(' ').length < lengte) {
+    const n = 2 + Math.floor(Math.random() * 3); let w = '';
+    for (let i = 0; i < n; i++) w += kies(t);
+    delen.push(w);
+  }
+  return delen.join(' ').slice(0, lengte).trim();
+}
+// rij met letters en woorden waarin de nadruk ligt op bepaalde tekens
+function mix(set, nadruk, lengte) {
+  const ws = woordenMet(set), met = nadruk.length ? ws.filter(w => [...nadruk].some(c => w.includes(c))) : ws;
+  const pool = met.length >= 4 ? met : ws;
+  const uit = []; let lengteNu = 0, vorige = '';
+  while (lengteNu < lengte) {
+    let w;
+    if (pool.length >= 3 && Math.random() < .8) { do { w = kies(pool); } while (w === vorige && pool.length > 1); }
+    else { const t = [...(nadruk.length ? nadruk : set)].filter(c => c !== ' ' && c !== '\n'); w = ''; const n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) w += kies(t); }
+    vorige = w; uit.push(w); lengteNu += w.length + 1;
+  }
+  return uit.join(' ');
+}
+function zinnenTekst(set, lengte) {
+  const zs = schud(zinnenMet(set)); let s = '';
+  for (const z of zs) { if (s.length >= lengte) break; s += (s ? ' ' : '') + z; }
+  return s || mix(set, '', lengte);
+}
+function tekstVoor(nv) { const t = TEKSTEN.filter(x => x.nv <= nv); return kies(t.length ? t : TEKSTEN); }
+// de stappen van een les; elke stap is een stukje tekst om te typen
+function lesStappen(id) {
+  const l = LES[id], set = bekend(id), nieuw = [...l.nieuw].filter(c => c !== ' ' && c !== '\n');
+  const ws = woordenMet(set), st = [];
+  if (l.sneltoets) return [{ soort: 'sneltoets', titel: 'Sneltoetsen', items: schud(SNELTOETSEN).concat(schud(SNELTOETSEN)).slice(0, 16) }];
+  if (nieuw.length) {
+    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, 50) });
+    if (nieuw.length > 2) st.push({ soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, 60) });
+  }
+  if (l.nv <= 3) {
+    st.push({ soort: 'typ', titel: 'Oude en nieuwe toetsen', tekst: drill(nieuw.length ? nieuw.concat([...set].filter(c => /[a-z;,.\/]/.test(c))) : [...set], 60) });
+    if (ws.length >= 6) st.push({ soort: 'typ', titel: 'Woorden', tekst: mix(set, nieuw, 70) });
+    if (zinnenMet(set).length >= 3) st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenTekst(set, 90) });
+    st.push({ soort: 'toets', titel: 'Lestoets', tekst: ws.length >= 6 ? mix(set, nieuw, 90) : drill([...set], 80) });
+  } else if (l.nv === 4 || l.nv === 5) {
+    if (l.nv === 5 && nieuw.length) st.push({ soort: 'typ', titel: 'Getallen', tekst: getallen(nieuw, 60) });
+    if (l.id === 'l19' || l.id === 'l20') st.push({ soort: 'typ', titel: 'Namen en woorden', tekst: hoofdWoorden(nieuw, 70) });
+    st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenNadruk(set, nieuw, 110) });
+    st.push({ soort: 'toets', titel: 'Lestoets', tekst: zinnenNadruk(set, nieuw, 130) });
+  } else if (l.id === 'l29') {
+    st.push({ soort: 'typ', titel: 'Korte woorden', tekst: schud(VAAK).slice(0, 25).join(' ') });
+    st.push({ soort: 'typ', titel: 'Nog meer', tekst: schud(VAAK).slice(0, 25).join(' ') });
+    st.push({ soort: 'toets', titel: 'Lestoets', tekst: schud(VAAK).slice(0, 30).join(' ') });
+  } else if (l.id === 'l30') {
+    const lang = WOORDEN.filter(w => w.length >= 9);
+    st.push({ soort: 'typ', titel: 'Lange woorden', tekst: schud(lang).slice(0, 10).join(' ') });
+    st.push({ soort: 'toets', titel: 'Lestoets', tekst: schud(lang).slice(0, 12).join(' ') });
+  } else if (l.id === 'l33' || l.id === 'l34') {
+    const r = l.id === 'l33' ? SPECIAAL_A : SPECIAAL_B;
+    st.push({ soort: 'typ', titel: 'Nieuwe tekens', tekst: drill(l.nieuw, 50) });
+    st.push({ soort: 'typ', titel: 'Zo gebruik je ze', tekst: schud(r).slice(0, 4).join(' ') });
+    st.push({ soort: 'toets', titel: 'Lestoets', tekst: schud(r).slice(0, 5).join(' ') });
+  } else if (l.id === 'l36') {
+    const m = schud(MAILS);
+    st.push({ soort: 'typ', titel: 'E-mail', tekst: m[0] });
+    st.push({ soort: 'toets', titel: 'Lestoets', tekst: m[1] });
+  } else {
+    const nv = l.id === 'l37' ? 7 : 6;
+    if (l.id === 'l31') { st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenTekst(set, 160) }); st.push({ soort: 'toets', titel: 'Lestoets', tekst: zinnenTekst(set, 200) }); }
+    else { const t = schud(TEKSTEN.filter(x => x.nv <= nv && (l.id !== 'l37' || x.nv >= 6))); st.push({ soort: 'typ', titel: t[0].titel, tekst: t[0].tekst }); st.push({ soort: 'toets', titel: 'Lestoets: ' + t[1].titel, tekst: t[1].tekst }); }
+  }
+  return st;
+}
+function getallen(nieuw, lengte) {
+  const uit = []; let n = 0;
+  while (n < lengte) { let w = ''; const k = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < k; i++) w += kies(nieuw); uit.push(w); n += w.length + 1; }
+  return uit.join(' ');
+}
+function hoofdWoorden(nieuw, lengte) {
+  const ws = NAMEN.filter(w => nieuw.includes(w[0])); const uit = []; let n = 0;
+  while (n < lengte && ws.length) { const w = kies(ws); uit.push(w); n += w.length + 1; }
+  return uit.join(' ');
+}
+function zinnenNadruk(set, nieuw, lengte) {
+  const zs = zinnenMet(set); const met = zs.filter(z => nieuw.some(c => z.includes(c)));
+  const pool = schud(met.length >= 3 ? met : zs); let s = '';
+  for (const z of pool) { if (s.length >= lengte) break; s += (s ? ' ' : '') + z; }
+  return s;
+}
+// slim oefenen: de toetsen die nog lastig zijn
+function slimTekst(lengte) {
+  const set = mijnTekens(), zwak = zwaksteToetsen(set, 4);
+  return { zwak, tekst: mix(set, zwak, lengte || 120) };
+}
+function snelTekst(seconden) {
+  const set = mijnTekens(), lengte = Math.max(200, seconden * 6);
+  if (heeftShift(set) && set.has('.')) { let s = ''; while (s.length < lengte) s += (s ? ' ' : '') + tekstVoor(set.has('1') ? 7 : 6).tekst; return s; }
+  return mix(set, '', lengte);
+}
+function apmVan(tekens, ms) { return ms > 0 ? Math.round(tekens / (ms / 60000)) : 0; }
+
+// ---------- hulpjes ----------
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+let STEM = null, AC = null;
+function kiesStem() { try { const v = speechSynthesis.getVoices(); STEM = v.find(x => /^nl[-_]NL/i.test(x.lang)) || v.find(x => /^nl/i.test(x.lang)) || null; } catch (e) { } }
+try { speechSynthesis.onvoiceschanged = kiesStem; kiesStem(); } catch (e) { }
+function zeg(t) { if (!S.stem) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'nl-NL'; if (STEM) u.voice = STEM; u.rate = .92; speechSynthesis.speak(u); } catch (e) { } }
+function piep(s) { if (!S.stem && s === 'fout') return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, n = s === 'goed' ? [660, 990] : s === 'ster' ? [523, 659, 784, 1047] : s === 'tik' ? [880] : [300, 220]; n.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = s === 'fout' ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .08); g.gain.exponentialRampToValueAtTime(s === 'fout' ? .06 : .14, t + i * .08 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .08 + .2); o.connect(g); g.connect(AC.destination); o.start(t + i * .08); o.stop(t + i * .08 + .22); }); } catch (e) { } }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
+const $ = s => document.querySelector(s);

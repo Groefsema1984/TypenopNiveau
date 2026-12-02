@@ -1,0 +1,195 @@
+/* ===== Toetsenbord op het scherm, handen en de typmachine ===== */
+const VKLEUR = ['v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'];
+function toetsenbordHTML(nadruk) {
+  const n = new Set(nadruk || []);
+  const toets = (id, label, b, v, extra) => '<span class="toets ' + VKLEUR[v] + (n.has(id) ? ' nieuw' : '') + (extra || '') + '" data-k="' + esc(id) + '" style="flex:' + b + ' 1 0">' + label + '</span>';
+  let h = '<div class="tb" aria-hidden="true">';
+  for (const r of RIJEN) {
+    h += '<div class="tbrij">';
+    if (Array.isArray(r.links)) h += toets(r.links[0], r.links[1], r.links[2], r.links[3], ' mod');
+    for (const [laag, hoog, v, b] of r.keys) {
+      const label = /[a-z]/.test(laag) ? laag.toUpperCase() : '<small>' + esc(hoog) + '</small>' + esc(laag);
+      h += toets(laag, label, b || 1, v, (laag === 'f' || laag === 'j' ? ' streep' : '') + (THUIS[laag] !== undefined ? ' thuis' : ''));
+    }
+    if (r.rechts) h += toets(r.rechts[0], r.rechts[1], r.rechts[2], r.rechts[3], ' mod');
+    h += '</div>';
+  }
+  h += '<div class="tbrij">' + toets('CtrlL', 'Ctrl', 1.5, 0, ' mod') + toets('Fn', '', 1.25, 0, ' mod leeg') + toets('AltL', 'Alt', 1.25, 0, ' mod') + toets(' ', '', 6.5, 8, ' spatie') + toets('AltR', 'Alt', 1.25, 7, ' mod') + toets('CtrlR', 'Ctrl', 1.5, 7, ' mod') + toets('x2', '', 1.75, 7, ' mod leeg') + '</div>';
+  return h + '</div>';
+}
+function handenSVG() {
+  // twee eenvoudige handen; elke vinger heeft de kleur van zijn toetsen
+  const vinger = (x, y, h, v, hoek) => '<rect class="vg ' + VKLEUR[v] + '" data-v="' + v + '" x="' + (x - 9) + '" y="' + y + '" width="18" height="' + h + '" rx="9" transform="rotate(' + (hoek || 0) + ' ' + x + ' ' + (y + h) + ')"/>';
+  const hand = (sp, dx) => {
+    const X = x => sp ? dx + 200 - x : dx + x;
+    const vs = sp ? [7, 6, 5, 4] : [0, 1, 2, 3];
+    return '<g>' + '<path class="palm" d="M' + X(30) + ' 92 Q' + X(28) + ' 150 ' + X(70) + ' 160 L' + X(130) + ' 160 Q' + X(165) + ' 150 ' + X(160) + ' 92 Z"/>' +
+      vinger(X(40), 44, 58, vs[0], sp ? 6 : -6) + vinger(X(70), 22, 76, vs[1], sp ? 2 : -2) + vinger(X(100), 14, 84, vs[2]) + vinger(X(130), 24, 74, vs[3], sp ? -3 : 3) +
+      vinger(X(172), 96, 46, 8, sp ? -52 : 52) + '</g>';
+  };
+  return '<svg class="handen" viewBox="0 0 440 170" aria-hidden="true">' + hand(false, 0) + hand(true, 240) + '</svg>';
+}
+function markeer(houder, t, aan) {
+  if (!houder) return;
+  houder.querySelectorAll('.toets.doel,.vg.doel').forEach(x => x.classList.remove('doel'));
+  if (!aan || t == null) return;
+  const x = TEKEN[t]; if (!x) return;
+  const k = houder.querySelector('.toets[data-k="' + CSS.escape(x.k) + '"]'); if (k) k.classList.add('doel');
+  const sh = shiftVoor(t); if (sh) { const s = houder.querySelector('.toets[data-k="' + sh + '"]'); if (s) s.classList.add('doel'); }
+  houder.querySelectorAll('.vg[data-v="' + x.v + '"]' + (sh ? ',.vg[data-v="' + (sh === 'ShiftL' ? 0 : 7) + '"]' : '')).forEach(v => v.classList.add('doel'));
+}
+function tekenHTML(c) { return c === ' ' ? '<span class="c sp"> </span>' : c === '\n' ? '<span class="c nl">↵</span><br>' : '<span class="c">' + esc(c) + '</span>'; }
+
+// ---------- de typmachine ----------
+// opt: { hulp: 'altijd'|'pauze'|'nooit', seconden, klaar(resultaat), kop }
+let TYP = null;
+function typSessie(houder, tekst, opt) {
+  stopTyp();
+  opt = opt || {};
+  const hulp = opt.hulp || S.hulp || 'altijd';
+  houder.innerHTML = '<div class="typvak' + (hulp === 'nooit' ? ' blind' : '') + '">' +
+    '<div class="typstat"><span><b id="tsApm">0</b> aanslagen per minuut</span><span><b id="tsNk">100</b>% goed</span>' + (opt.seconden ? '<span class="klok" id="tsKlok">' + klokTekst(opt.seconden) + '</span>' : '<span class="zacht" id="tsVoort">0%</span>') + '</div>' +
+    '<div class="typtekst" id="tt" tabindex="-1">' + [...tekst].map(tekenHTML).join('') + '</div>' +
+    '<div class="typhint" id="tsHint"></div>' +
+    '<div class="typhulp" id="tsHulp"' + (hulp === 'nooit' ? ' hidden' : '') + '>' + toetsenbordHTML() + handenSVG() + '</div>' +
+    '<textarea id="vang" class="vang" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ hier"></textarea>' +
+    '<button class="weg" id="tsFocus" hidden>Klik hier en typ verder</button></div>';
+  const spans = [...houder.querySelectorAll('#tt .c')], vang = houder.querySelector('#vang'), tt = houder.querySelector('#tt');
+  const hulpvak = houder.querySelector('#tsHulp'), hint = houder.querySelector('#tsHint'), knopFocus = houder.querySelector('#tsFocus');
+  const T = TYP = { tekst, i: 0, fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null };
+  const toonHulp = (direct) => {
+    clearTimeout(T.stil);
+    const t = tekst[T.i];
+    if (hulp === 'altijd' || direct) markeer(hulpvak, t, true); else markeer(hulpvak, t, false);
+    if (hulp === 'pauze' && !direct) T.stil = setTimeout(() => markeer(hulpvak, tekst[T.i], true), 1500);
+  };
+  const zetHuidig = () => {
+    spans.forEach(s => s.classList.remove('nu')); const s = spans[T.i]; if (!s) return; s.classList.add('nu');
+    const top = s.offsetTop - tt.offsetTop; if (top > tt.scrollTop + tt.clientHeight - 60 || top < tt.scrollTop) tt.scrollTop = Math.max(0, top - 40);
+  };
+  const stats = () => {
+    const nu = T.klaar ? T.laatste : Date.now(), ms = T.start ? nu - T.start : 0;
+    const apm = T.start && T.i > 2 ? apmVan(T.i, ms) : 0;
+    const gedaan = T.i + (T.fout.has(T.i) ? 1 : 0), nk = gedaan ? Math.round(100 * (gedaan - T.fout.size) / gedaan) : 100;
+    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length };
+  };
+  const toonStats = () => { const s = stats(); houder.querySelector('#tsApm').textContent = s.apm; houder.querySelector('#tsNk').textContent = s.nk; const v = houder.querySelector('#tsVoort'); if (v) v.textContent = Math.round(100 * T.i / tekst.length) + '%'; };
+  const einde = () => {
+    if (T.klaar) return; T.klaar = true; clearInterval(T.klok); clearTimeout(T.stil);
+    if (!T.laatste) T.laatste = Date.now();
+    if (opt.seconden && T.start) T.laatste = Math.min(T.laatste, T.start + opt.seconden * 1000);
+    const s = stats();
+    if (opt.seconden && T.start) { s.ms = opt.seconden * 1000; s.apm = apmVan(T.i, s.ms); }
+    const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + Math.round(s.ms / 1000);
+    if (T.start) gezinEvent({ t: 'item', soort: opt.soort || 'typ', goed: s.nk >= 90, sec: Math.round(s.ms / 1000), apm: s.apm, nk: s.nk });
+    bewaar();
+    vang.blur(); markeer(hulpvak, null);
+    if (opt.klaar) opt.klaar(s);
+  };
+  const verwerk = (ch) => {
+    if (T.klaar) return;
+    if (ch === '\r') ch = '\n'; if (ch === ' ') ch = ' ';
+    if (ch === '‘' || ch === '’') ch = "'"; if (ch === '“' || ch === '”') ch = '"';
+    const nu = Date.now(); if (!T.start) { T.start = nu; T.laatste = nu; if (opt.seconden) T.klok = setInterval(tik, 250); }
+    const verwacht = tekst[T.i];
+    if (ch === verwacht) {
+      noteerToets(verwacht, !T.fout.has(T.i), nu - T.laatste); T.laatste = nu;
+      const s = spans[T.i]; s.classList.add(T.fout.has(T.i) ? 'fx' : 'ok'); s.classList.remove('mis');
+      T.i++; hint.textContent = '';
+      if (T.i >= tekst.length) { toonStats(); einde(); return; }
+      zetHuidig(); toonHulp(false);
+    } else {
+      if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); }
+      T.misslagen++; const s = spans[T.i]; s.classList.remove('mis'); void s.offsetWidth; s.classList.add('mis');
+      piep('fout');
+      hint.innerHTML = esc(uitlegToets(verwacht) || '');
+      if (hulp !== 'altijd') { hulpvak.hidden = false; toonHulp(true); }
+    }
+    toonStats();
+  };
+  const tik = () => {
+    const over = Math.max(0, opt.seconden * 1000 - (Date.now() - T.start));
+    const k = houder.querySelector('#tsKlok'); if (k) k.textContent = klokTekst(Math.ceil(over / 1000));
+    toonStats(); if (over <= 0) einde();
+  };
+  vang.addEventListener('input', e => { if (e.isComposing) return; const v = vang.value; vang.value = ''; for (const c of v) verwerk(c); });
+  vang.addEventListener('compositionend', () => { const v = vang.value; vang.value = ''; for (const c of v) verwerk(c); });
+  vang.addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); if (e.key === 'Escape' && opt.stop) opt.stop(); });
+  const focus = () => { if (!T.klaar) { try { vang.focus({ preventScroll: true }); } catch (e) { vang.focus(); } } };
+  vang.addEventListener('blur', () => { if (!T.klaar && TYP === T) knopFocus.hidden = false; });
+  vang.addEventListener('focus', () => { knopFocus.hidden = true; });
+  houder.querySelector('.typvak').addEventListener('click', focus);
+  T.focus = focus; T.stop = () => { T.klaar = true; clearInterval(T.klok); clearTimeout(T.stil); };
+  T.verwerk = verwerk; T.stats = stats;
+  zetHuidig(); toonHulp(false); setTimeout(focus, 30);
+  return T;
+}
+function stopTyp() { if (TUSSEN_AF) { TUSSEN_AF(); TUSSEN_AF = null; } if (TYP) { TYP.stop(); TYP = null; } }
+function klokTekst(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+// ---------- sneltoetsen (les 35) ----------
+function sneltoetsSessie(houder, items, klaar) {
+  stopTyp();
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  let i = 0, goed = 0, fout = 0, eerst = true; const start = Date.now();
+  houder.innerHTML = '<div class="typvak"><div class="typstat"><span><b id="snN">0</b> van ' + items.length + '</span><span class="zacht">Houd ' + (mac ? 'Cmd (⌘)' : 'Ctrl') + ' ingedrukt en tik de letter</span></div>' +
+    '<div class="snelvraag" id="snV"></div><div class="typhint" id="snH"></div><div class="typhulp">' + toetsenbordHTML() + '</div></div>';
+  const vak = houder.querySelector('.typhulp');
+  const toon = () => {
+    const it = items[i]; houder.querySelector('#snN').textContent = i;
+    houder.querySelector('#snV').innerHTML = '<b>' + esc(it.wat) + '</b><span>' + (mac ? '⌘ Cmd' : 'Ctrl') + ' + ' + it.k.toUpperCase() + '</span>';
+    vak.querySelectorAll('.doel').forEach(x => x.classList.remove('doel'));
+    if (S.hulp !== 'nooit') { vak.querySelector('[data-k="CtrlL"]').classList.add('doel'); vak.querySelector('[data-k="' + it.k + '"]').classList.add('doel'); }
+  };
+  const luister = e => {
+    if (!(e.ctrlKey || e.metaKey) || ['Control', 'Meta', 'Shift', 'Alt'].includes(e.key)) return;
+    e.preventDefault(); const it = items[i];
+    if ((e.key || '').toLowerCase() === it.k) {
+      if (eerst) goed++; i++; eerst = true; piep('tik'); houder.querySelector('#snH').textContent = '';
+      if (i >= items.length) { document.removeEventListener('keydown', luister, true); TYP = null; klaar({ apm: 0, nk: Math.round(100 * goed / items.length), ms: Date.now() - start, tekens: items.length }); return; }
+      toon();
+    } else { if (eerst) fout++; eerst = false; piep('fout'); houder.querySelector('#snH').textContent = 'Dat was ' + (mac ? 'Cmd' : 'Ctrl') + ' + ' + (e.key || '').toUpperCase() + '. Voor ' + it.wat.toLowerCase() + ' is het ' + it.k.toUpperCase() + '.'; vak.querySelector('[data-k="' + it.k + '"]').classList.add('doel'); }
+  };
+  document.addEventListener('keydown', luister, true);
+  TYP = { stop: () => document.removeEventListener('keydown', luister, true), verwerk: () => { } };
+  toon();
+}
+
+// ---------- spel: woordenregen ----------
+function regenSpel(houder, klaar) {
+  stopTyp();
+  const set = mijnTekens(); let ws = woordenMet(set).filter(w => w.length >= 2); if (ws.length < 8) ws = ws.concat(Array.from({ length: 12 }, () => drill([...set].filter(c => /[a-z]/.test(c)), 3).replace(/ /g, '')));
+  houder.innerHTML = '<div class="regen"><div class="typstat"><span>Punten <b id="rgP">0</b></span><span>Levens <b id="rgL">♥♥♥</b></span><span class="zacht">Typ het woord voordat het de grond raakt</span></div><div class="regenveld" id="rgV"><div class="rgbuf" id="rgB"></div></div><textarea id="vang" class="vang" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ hier"></textarea><button class="weg" id="rgFocus" hidden>Klik hier en typ verder</button></div>';
+  const veld = houder.querySelector('#rgV'), vang = houder.querySelector('#vang'), buf = houder.querySelector('#rgB');
+  const G = { woorden: [], buf: '', punten: 0, levens: 3, tempo: 28, volgende: 0, t0: performance.now(), vorige: performance.now(), raak: 0, klaar: false, raf: 0 };
+  const nieuwWoord = () => { const w = kies(ws); const el = document.createElement('span'); el.className = 'rgw'; el.textContent = w; el.style.left = (5 + Math.random() * 70) + '%'; veld.appendChild(el); G.woorden.push({ w, el, y: -30 }); };
+  const stop = () => { if (G.klaar) return; G.klaar = true; cancelAnimationFrame(G.raf); vang.blur(); S.regen = Math.max(S.regen || 0, G.punten); bewaar(); klaar({ punten: G.punten, woorden: G.raak }); };
+  const stap = (nu) => {
+    if (G.klaar) return; const dt = Math.min(100, nu - G.vorige) / 1000; G.vorige = nu;
+    if (nu >= G.volgende) { nieuwWoord(); G.volgende = nu + Math.max(900, 2600 - G.raak * 60); }
+    const h = veld.clientHeight;
+    for (const x of G.woorden.slice()) {
+      x.y += G.tempo * dt; x.el.style.transform = 'translateY(' + x.y + 'px)';
+      if (x.y > h - 40) { x.el.remove(); G.woorden.splice(G.woorden.indexOf(x), 1); G.levens--; piep('fout'); houder.querySelector('#rgL').textContent = '♥'.repeat(Math.max(0, G.levens)) || '-'; if (G.levens <= 0) { stop(); return; } }
+    }
+    G.raf = requestAnimationFrame(stap);
+  };
+  const doelWoord = () => G.woorden.filter(x => x.w.startsWith(G.buf)).sort((a, b) => b.y - a.y)[0];
+  const teken = c => {
+    if (G.klaar) return; if (c === ' ' || c === '\n') { if (!G.buf) return; }
+    const nieuw = G.buf + c; G.buf = nieuw;
+    const d = doelWoord();
+    if (!d) { G.buf = ''; piep('fout'); veld.classList.remove('mis'); void veld.offsetWidth; veld.classList.add('mis'); }
+    G.woorden.forEach(x => x.el.classList.toggle('bezig', !!G.buf && x === d));
+    if (d && d.w === G.buf) { d.el.remove(); G.woorden.splice(G.woorden.indexOf(d), 1); G.punten += d.w.length * 10; G.raak++; G.buf = ''; G.tempo = 28 + G.raak * 2.2; piep('goed'); houder.querySelector('#rgP').textContent = G.punten; }
+    buf.textContent = G.buf;
+  };
+  vang.addEventListener('input', e => { if (e.isComposing) return; const v = vang.value; vang.value = ''; for (const c of v) teken(c); });
+  vang.addEventListener('keydown', e => { if (e.key === 'Backspace') { G.buf = G.buf.slice(0, -1); buf.textContent = G.buf; } if (e.key === 'Tab') e.preventDefault(); });
+  const knop = houder.querySelector('#rgFocus');
+  vang.addEventListener('blur', () => { if (!G.klaar) knop.hidden = false; });
+  vang.addEventListener('focus', () => { knop.hidden = true; });
+  houder.querySelector('.regen').addEventListener('click', () => vang.focus());
+  TYP = { stop: () => { G.klaar = true; cancelAnimationFrame(G.raf); }, verwerk: c => teken(c), G };
+  vang.focus(); G.raf = requestAnimationFrame(stap);
+}

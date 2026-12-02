@@ -1,0 +1,11 @@
+{
+  "name": "typen-op-niveau",
+  "private": true,
+  "description": "Typen op Niveau: blind typen met tien vingers",
+  "scripts": {
+    "bouw": "python3 src/build.py",
+    "test": "node tests/motor.test.js",
+    "rook": "node tests/rook.test.js",
+    "gezin": "node tests/gezin.test.mjs"
+  }
+}

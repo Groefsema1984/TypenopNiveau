@@ -5,10 +5,14 @@ function drieSterren(n) { return '<span class="drie">' + [0, 1, 2].map(i => ster
 function go(s, a, b) {
   s = gezinBlok(s); stopTyp(); SCHERM = s; document.querySelectorAll('.feest').forEach(f => f.remove()); try { speechSynthesis.cancel(); } catch (e) { }
   window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.doelgroep = S.doelgroep || 'po'; profiel(); band('');
-  ({ niveautoets: schNiveautoets, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten })[s](a, b);
+  ({ voorpagina: schVoorpagina, niveautoets: schNiveautoets, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten })[s](a, b);
 }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
+  const m = $('#menu');
+  if (m) m.innerHTML = SCHERM === 'voorpagina' ? '<a href="' + VP.basis + '#apps">De apps</a><a href="#zo-werkt-het" id="menuZo">Zo werkt het</a><a href="' + VP.basis + 'prijzen.html">Prijzen</a><a href="' + VP.basis + '#scholen">Voor scholen</a>' : '';
+  const mz = $('#menuZo'); if (mz) mz.onclick = e => { e.preventDefault(); vpNaar('zo-werkt-het'); };
+  if (SCHERM === 'voorpagina') { p.innerHTML = '<a class="kopnavlink" href="' + VP.basis + 'account.html">Ouderportaal</a><a class="knop oranje kopaanmeld" href="#inloggen" id="kopInloggen">Inloggen leerling</a>'; $('#kopInloggen').onclick = e => { e.preventDefault(); vpBegin(); }; return; }
   p.innerHTML = S.naam ? '<span class="chip" title="Typ-sterren">' + ster(1) + ' ' + S.sterren + '</span><button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '" title="Geluid aan of uit">' + (S.stem ? '🔊' : '🔇') + '</button><button class="chip knopje" id="ouderknop">Ouders</button>' : '';
   const st = $('#stemknop'); if (st) st.onclick = () => { S.stem = !S.stem; bewaar(); profiel(); };
   const ok = $('#ouderknop'); if (ok) ok.onclick = () => go('ouder');
@@ -358,7 +362,7 @@ function schOuder() {
 // ---------- start ----------
 function start() {
   laadToestand();
-  $('#logo').onclick = () => { if (S.naam) go('home'); };
+  $('#logo').onclick = () => go(S.naam ? 'home' : 'voorpagina');
   const gz = gezinStart();
-  go(gz || (S.naam ? 'home' : 'welkom'));
+  go(gz || (S.naam ? 'home' : 'voorpagina'));
 }

@@ -1,4 +1,4 @@
-const BOUW = 'd13e065656';
+const BOUW = '736cf57ac3';
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
    pas je een link aan, kopieer het bestand dan naar alle repo's (zie de README van op-niveau.nl).
@@ -782,16 +782,16 @@ let SCHERM = 'home', TUSSEN_AF = null;
 function ster(vul) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z" fill="' + (vul ? 'var(--goud)' : 'none') + '" stroke="' + (vul ? '#a8800f' : '#c8c4ba') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>'; }
 function drieSterren(n) { return '<span class="drie">' + [0, 1, 2].map(i => ster(i < n)).join('') + '</span>'; }
 function go(s, a, b) {
-  s = gezinBlok(s); stopTyp(); SCHERM = s; document.querySelectorAll('.feest').forEach(f => f.remove()); try { speechSynthesis.cancel(); } catch (e) { }
+  s = gezinBlok(s, a); stopTyp(); SCHERM = s; document.querySelectorAll('.feest').forEach(f => f.remove()); try { speechSynthesis.cancel(); } catch (e) { }
   window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.doelgroep = S.doelgroep || 'po'; profiel(); band('');
-  ({ voorpagina: schVoorpagina, niveautoets: schNiveautoets, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten })[s](a, b);
+  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten })[s](a, b);
 }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
   const m = $('#menu');
   if (m) m.innerHTML = SCHERM === 'voorpagina' ? '<a href="' + VP.basis + '#apps">De apps</a><a href="#zo-werkt-het" id="menuZo">Zo werkt het</a><a href="' + VP.basis + 'prijzen.html">Prijzen</a><a href="' + VP.basis + '#scholen">Voor scholen</a>' : '';
   const mz = $('#menuZo'); if (mz) mz.onclick = e => { e.preventDefault(); vpNaar('zo-werkt-het'); };
-  if (SCHERM === 'voorpagina') { p.innerHTML = '<a class="kopnavlink" href="' + VP.basis + 'account.html">Ouderportaal</a><a class="knop oranje kopaanmeld" href="#inloggen" id="kopInloggen">Inloggen leerling</a>'; $('#kopInloggen').onclick = e => { e.preventDefault(); vpBegin(); }; return; }
+  if (SCHERM === 'voorpagina') { p.innerHTML = '<a class="kopnavlink" href="' + VP.basis + 'account.html">Ouderportaal</a><a class="knop oranje kopaanmeld" href="#inloggen" id="kopInloggen">Inloggen leerling</a>'; $('#kopInloggen').onclick = e => { e.preventDefault(); go(gezinAan() ? 'gezinKoppel' : 'welkom'); }; return; }
   p.innerHTML = S.naam ? '<span class="chip" title="Typ-sterren">' + ster(1) + ' ' + S.sterren + '</span><button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '" title="Geluid aan of uit">' + (S.stem ? '🔊' : '🔇') + '</button><button class="chip knopje" id="ouderknop">Ouders</button>' : '';
   const st = $('#stemknop'); if (st) st.onclick = () => { S.stem = !S.stem; bewaar(); profiel(); };
   const ok = $('#ouderknop'); if (ok) ok.onclick = () => go('ouder');
@@ -1147,12 +1147,12 @@ function start() {
 }
 
 /* ===== Ouderomgeving Op Niveau: koppelen met een ouderaccount, voortgang bewaren, abonnement =====
-   Staat uit zolang GEZIN.url leeg is (zoals nu): dan werkt de app helemaal op het apparaat, zoals altijd.
-   Bij de lancering vul je GEZIN.url in (of zet je window.GEZIN_URL). Dan:
+   Staat aan (GEZIN.url = het Supabase-project, zoals bij Topo). Met window.GEZIN_URL = '' (tests) staat hij uit
+   en werkt alles op het apparaat. Staat hij aan, dan is zonder koppeling alleen les 1 open (proefles) en:
    - koppelt een kind de app met de koppelcode uit het ouderportaal (link ...?koppel=ABCD-EFGH),
    - gaat de voortgang naar de ouderomgeving (functie app?app=typen) en terug naar andere apparaten,
-   - stopt het oefenen netjes als het abonnement afloopt; niets gaat verloren. */
-const GEZIN = { url: (typeof window !== 'undefined' && window.GEZIN_URL) || '', portaal: 'https://taalenrekenenopniveau.nl/account.html', app: 'typen' };
+   - stopt het oefenen netjes als de toegang afloopt (cursus: eenmalig, twee jaar); niets gaat verloren. */
+const GEZIN = { url: typeof window !== 'undefined' && typeof window.GEZIN_URL === 'string' ? window.GEZIN_URL : 'https://pgdnappzbdlukhtjpkhk.supabase.co', portaal: 'https://op-niveau.nl/account.html', app: 'typen' };
 const GEZIN_SLEUTEL_OUTBOX = 'typenopniveau-outbox';
 const GEZIN_KOPPEL = (() => { try { return (new URLSearchParams(location.search).get('koppel') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12); } catch (e) { return ''; } })();
 let syncStatus = '', syncFout = '', _syncBezig = null, _vuil = false;
@@ -1160,7 +1160,27 @@ let syncStatus = '', syncFout = '', _syncBezig = null, _vuil = false;
 const gezinAan = () => !!GEZIN.url;
 const gezinUrl = () => GEZIN.url.replace(/\/$/, '') + '/functions/v1/app?app=' + GEZIN.app;
 function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return !t || (t.ok !== false && (!t.tot || Date.now() < t.tot)); }
-function gezinBlok(naam) { return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom'].includes(naam) ? 'gezinGesloten' : naam; }
+// Proefles: zonder gekoppeld ouderaccount is alleen les 1 open (keuze Sander 3-12: "een les gratis").
+// De cursus zelf koopt de ouder op op-niveau.nl (eenmalig, twee jaar); daarna koppelt het kind de app met de koppelcode.
+const GRATIS_LES = 'l1';
+const GRATIS_SCHERMEN = ['voorpagina', 'welkom', 'home', 'houding', 'ouder', 'gezinKoppel', 'kopen'];
+const gratisModus = () => (gezinAan() || (typeof window !== 'undefined' && window.TYPEN_SLOT === true)) && !S.gezin && !S.master;
+function gezinBlok(naam, arg) {
+  if (S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom', 'voorpagina'].includes(naam)) return 'gezinGesloten';
+  if (gratisModus() && !GRATIS_SCHERMEN.includes(naam) && !(naam === 'les' && arg === GRATIS_LES)) return 'kopen';
+  return naam;
+}
+function schKopen() {
+  const klaar = typeof lesKlaar === 'function' && lesKlaar(GRATIS_LES);
+  band(tg('Je proefles', 'Proefles'), klaar ? tg('Goed gedaan! Les 1 zit erop', 'Les 1 afgerond') : 'De rest van de cursus', '');
+  app().innerHTML = '<div class="wrap smal"><div class="kaart kopen"><span class="eyebrow">De hele typcursus</span><h2>' + tg('Wil je verder leren typen?', 'Verder met de cursus?') + '</h2>' +
+    '<p>' + tg('Les 1 is gratis. Met de hele cursus leer je alle toetsen in 37 lessen, race je tegen de haas en haal je je typdiploma.', 'Les 1 is gratis. De hele cursus heeft 37 lessen, niveautoetsen, trainingen en de typdiploma\'s A, B en C.') + '</p>' +
+    '<ul class="kooplijst"><li>Eén keer betalen, geen abonnement</li><li>Twee jaar toegang</li><li>Geen e-mailadres of wachtwoord nodig voor ' + tg('jou', 'de leerling') + '</li></ul>' +
+    '<p class="zacht">' + tg('Vraag je ouder om de cursus te kopen op op-niveau.nl. Daarna krijg je een koppelcode, en ga je verder waar je gebleven was.', 'Koop de cursus op op-niveau.nl. Daarna krijgt u een koppelcode, en de voortgang van les 1 blijft bewaard.') + '</p>' +
+    '<div class="rij" style="margin-top:14px;flex-wrap:wrap;gap:10px"><a class="knop oranje" href="https://op-niveau.nl/account.html?kopen=typen" target="_blank" rel="noopener">Naar op-niveau.nl</a><button class="knop zacht" id="kpKoppel">Ik heb een koppelcode</button><button class="knop zacht" id="kpLes1">' + (klaar ? 'Les 1 nog een keer' : 'Naar les 1') + '</button></div></div></div>';
+  $('#kpKoppel').onclick = () => go('gezinKoppel');
+  $('#kpLes1').onclick = () => go('les', GRATIS_LES);
+}
 
 // ---------- outbox met antwoorden (blijft bewaard tot de server ze heeft) ----------
 function outbox() { try { return JSON.parse(localStorage.getItem(GEZIN_SLEUTEL_OUTBOX) || '[]'); } catch (e) { return []; } }
@@ -1230,10 +1250,10 @@ function schGezinKoppel() {
 
 // ---------- abonnement gestopt ----------
 function schGezinGesloten() {
-  band('Even pauze', 'Het abonnement loopt niet meer', '');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Even pauze</span><h2>Oefenen kan nu niet</h2><p>Het abonnement van Typen op Niveau loopt niet meer. Vraag je ouder om in het ouderportaal te kijken. Alles wat je geleerd hebt, blijft bewaard.</p>' +
+  band('Even pauze', 'De toegang is verlopen', '');
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Even pauze</span><h2>Oefenen kan nu niet</h2><p>De toegang tot Typen op Niveau is verlopen. Vraag je ouder om in het ouderportaal te kijken. Alles wat je geleerd hebt, blijft bewaard.</p>' +
     '<div class="rij" style="margin-top:12px"><button class="knop" id="gzOpnieuw">Opnieuw proberen</button><a class="knop zacht" href="' + GEZIN.portaal + '" target="_blank" rel="noopener">Naar het ouderportaal</a></div></div></div>';
-  $('#gzOpnieuw').onclick = async () => { await sync(); if (gezinToegang()) go('home'); else toast('Het abonnement loopt nog niet.'); };
+  $('#gzOpnieuw').onclick = async () => { await sync(); if (gezinToegang()) go('home'); else toast('De toegang is nog niet verlengd.'); };
 }
 
 // ---------- opslaan bij de ouderomgeving ----------
@@ -1334,13 +1354,13 @@ const VP_WERKT = [
 ];
 const vpIcoon = d => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 function vpNaar(id) { const d = $('#' + id); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-function vpBegin() { go(gezinAan() ? 'gezinKoppel' : 'welkom'); }
+function vpBegin() { go('welkom'); }
 
 function schVoorpagina() {
   const b = VP.basis;
   band(esc(VP.app) + ' · ' + esc(VP.doelgroep), esc(VP.kop), esc(VP.intro));
   const bh = $('#bandhero'); if (bh) bh.insertAdjacentHTML('beforeend',
-    '<div class="rij vpknoppen"><button class="knop groot oranje" id="vpBegin" type="button">Begin gratis met de thuisrij</button><button class="knop groot rand" id="vpFilmknop" type="button">▶ Bekijk het filmpje</button></div>' +
+    '<div class="rij vpknoppen"><button class="knop groot oranje" id="vpBegin" type="button">Probeer de eerste les gratis</button><button class="knop groot rand" id="vpFilmknop" type="button">▶ Bekijk het filmpje</button></div>' +
     '<ul class="vpusp">' + VP.usp.map(u => '<li>' + esc(u) + '</li>').join('') + '</ul>');
   app().innerHTML = '<main class="vp">' +
     '<section class="vpblok" id="filmpje"><div class="vpin vpstaand"><figure class="vpfilm kaart"><video controls preload="metadata" playsinline muted poster="' + VP.film.poster + '" width="1080" height="1920"><source src="' + VP.film.src + '" type="video/mp4"></video><figcaption>' + esc(VP.film.tekst) + '</figcaption></figure>' +
@@ -1355,8 +1375,8 @@ function schVoorpagina() {
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Voor wie en welke niveaus?</span><h2>Van ' + esc(VP.doelgroep) + '</h2>' +
     '<p class="vplead">' + esc(VP.niveaus) + '</p><ol class="vpladder vpladder7" aria-label="De zeven niveaus">' + VP.ladder.map((g, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(g) + '</span></li>').join('') + '</ol>' +
     '<p class="zacht vpnoot">Op school? Typen op Niveau is er ook voor hele klassen en scholen: een kwartier per dag in de klas en thuis extra oefenen. <a href="' + b + '#scholen">Meer voor scholen</a></p></div></section>' +
-    '<section class="vpblok vpgrijs" id="aan-de-slag"><div class="vpin"><div class="kaart vpstartblok"><div><span class="eyebrow">Aan de slag</span><h2>Begin gratis met de thuisrij</h2>' +
-    '<p>De eerste lessen zijn gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
+    '<section class="vpblok vpgrijs" id="aan-de-slag"><div class="vpin"><div class="kaart vpstartblok"><div><span class="eyebrow">Aan de slag</span><h2>Probeer de eerste les gratis</h2>' +
+    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang. Met de koppelcode uit het ouderportaal gaat uw kind daarna verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
     '<div class="rij vprij"><button class="knop oranje" id="vpBegin2" type="button">Begin met typen</button><a class="knop zacht" href="' + b + 'prijzen.html">Prijzen</a><a class="knop zacht" href="' + b + 'account.html">Ouderportaal</a></div></div></div></section>' +
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Ook Op Niveau</span><h2>Combineer met een andere app</h2>' +
     '<div class="vpzussen">' + VP_VAKKEN.filter(v => v[0] !== VP.vak).map(([k, n, g, x, u]) => '<a class="kaart vpzuskaart" data-vak="' + k + '" href="' + u + '"><span class="eyebrow">' + esc(g) + '</span><h3>' + esc(n) + '</h3><p>' + esc(x) + '</p><b>Meer over ' + esc(n.replace(' op Niveau', '')) + ' →</b></a>').join('') + '</div>' +

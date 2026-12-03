@@ -1,4 +1,4 @@
-const BOUW = '61d18367dc';
+const BOUW = 'a7b38ce87f';
 /* ===== Woorden, zinnen en teksten (eigen teksten van Op Niveau; alleen tekens die op een gewoon toetsenbord staan) ===== */
 const WOORDEN = (
   // thuisrij
@@ -469,7 +469,12 @@ function haasTempo() {
   const basis = Math.max(best, vl ? vl.doel : 120, 20);
   return Math.round(basis * (1.05 + .05 * Math.min(4, S.haas || 0)));
 }
-function haasTekst() { const set = mijnTekens(); return heeftShift(set) && set.has('.') ? zinnenTekst(set, 160) : mix(set, '', 120); }
+function haasTekst() {
+  const set = mijnTekens(); if (heeftShift(set) && set.has('.')) return zinnenTekst(set, 160);
+  // alleen echte woorden: bij tempo-training geen losse lettercombinaties
+  const ws = schud(woordenMet(set).filter(w => w.length >= 2)); if (ws.length < 8) return mix(set, '', 120);
+  let s = ''; for (const w of ws) { if (s.length >= 120) break; s += (s ? ' ' : '') + w; } return s;
+}
 
 // ---------- reeks: dagen op rij geoefend ----------
 function reeks() {

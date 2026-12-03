@@ -1,4 +1,4 @@
-const BOUW = 'd265f86da7';
+const BOUW = 'd13e065656';
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
    pas je een link aan, kopieer het bestand dan naar alle repo's (zie de README van op-niveau.nl).
@@ -1290,7 +1290,7 @@ const VP = {
   usp: ['Echt blind typen', 'Oefent waar het nodig is', 'Typdiploma A, B en C'],
   film: {
     src: 'media/promo-typen.mp4', poster: 'media/promo-typen-poster.jpg',
-    tekst: 'Echte beelden uit de app, 40 seconden, zonder geluid.',
+    tekst: 'Echte beelden uit de app, 45 seconden, zonder geluid.',
     punten: [
       ['Elke les een paar nieuwe toetsen', 'De toets en de vinger die erbij hoort lichten op. Bij een fout ziet uw kind meteen welke vinger het had moeten gebruiken.'],
       ['Race tegen de haas', 'De haas loopt net iets sneller dan uw kind. Zo wordt typen vanzelf vlotter, zonder dat het slordig wordt.'],

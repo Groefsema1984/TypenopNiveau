@@ -327,6 +327,13 @@ body[data-doelgroep=vo] .knop.oranje{background:var(--navy)}
 body[data-doelgroep=vo] .spel.hoofd{background:var(--acc);border-color:var(--acc)}
 body[data-doelgroep=vo] .kaart{border-radius:8px}
 body[data-doelgroep=vo] .bandhero h1{font-weight:700}
+/* Socialemediaknoppen in de voettekst (js/sociaal.js); overal hetzelfde: ronde knop, rustige lichte kleur op navy */
+.on-sociaal{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.on-sociaal a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid rgba(220,227,245,.35);color:#DCE3F5;text-decoration:none;transition:background-color .15s,border-color .15s}
+.on-sociaal a:hover{background:rgba(255,255,255,.12);border-color:rgba(220,227,245,.75);color:#fff}
+.on-sociaal a:focus-visible{outline:2px solid #F7C948;outline-offset:2px}
+.on-sociaal svg{display:block;width:18px;height:18px}
+@media print{.on-sociaal{display:none}}
 
 </style>
 </head>
@@ -349,8 +356,8 @@ body[data-doelgroep=vo] .bandhero h1{font-weight:700}
  <div class="bandhero" id="bandhero"></div>
 </header>
 <div id="app"></div>
-<footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau · Typen op Niveau</span></div></footer>
-<script src="app.e28241e1db.js"></script>
+<footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau · Typen op Niveau</span><span data-sociaal></span></div></footer>
+<script src="app.7ae60a1cfa.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

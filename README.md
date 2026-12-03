@@ -2,7 +2,7 @@
 
 Blind typen met tien vingers, van groep 5 tot en met volwassen. Onderdeel van **Op Niveau** (naast Rekenen, Taal, Engels, Topo, Geschiedenis en Woordjes op Niveau).
 
-**Testfase:** niet vindbaar (`robots.txt` Disallow, `meta noindex`), geen domein, nergens naar linken. Pas bij de lancering weghalen.
+**Live:** vindbaar in Google (robots.txt, sitemap.xml, canonical) sinds 3-12-2026.
 
 ## Wat zit erin
 

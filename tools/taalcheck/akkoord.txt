@@ -1,0 +1,30 @@
+# Goedgekeurde taalcheck-meldingen: nagekeken, geen fout (bijv. eigennaam, vakterm of bewust foute zin in een oefening).
+# Elke regel: regel | gemarkeerd woord | tekst
+DE_HET | de het | de het een en van in is dat op te zijn voor met niet aan er die maar om ook als dan bij nog uit wat al of je ik we hij zij ze naar kan wel was hebben worden ove
+DUTCH_WRONG_WORD_IN_CONTEXT_FIETS_FLETS | fiets | de die dief lief kies fee heel geel heks deel dik dikke ijs ijsje kijk lijk fiets hij zij gek leek sein
+JA_KOMMA | ja al | als las sla dal das kas laf lak jas dak kaas kalf klas gas glas hal half had dag lag haas kaal hals slag gala ja al
+MORFOLOGIK_RULE_NL_NL | %goed | %goed (nodig:
+MORFOLOGIK_RULE_NL_NL | Cmd | Met sneltoetsen werk je veel sneller in Word, Google Docs en op je Chromebook. Houd Ctrl ingedrukt (op een Mac: Cmd) en tik de letter.
+MORFOLOGIK_RULE_NL_NL | any-pointer | (any-pointer: fine)
+MORFOLOGIK_RULE_NL_NL | apm | Beste apm
+MORFOLOGIK_RULE_NL_NL | apm | beste snelheid (apm)
+MORFOLOGIK_RULE_NL_NL | coarse | (pointer: coarse)
+MORFOLOGIK_RULE_NL_NL | is-gelijk | Plus en is-gelijk zitten rechtsboven, procent boven de 5 en het sterretje boven de 8.
+MORFOLOGIK_RULE_NL_NL | lestoets | Doel voor de lestoets:
+MORFOLOGIK_RULE_NL_NL | linker-Shift | Het vraagteken zit boven de / (rechterpink + linker-Shift), het uitroepteken boven de 1 (linkerpink + rechter-Shift).
+MORFOLOGIK_RULE_NL_NL | linker-Shift | Hoofdletter met je rechterhand? Houd met je linkerpink de linker-Shift ingedrukt.
+MORFOLOGIK_RULE_NL_NL | rechter-Shift | Het vraagteken zit boven de / (rechterpink + linker-Shift), het uitroepteken boven de 1 (linkerpink + rechter-Shift).
+MORFOLOGIK_RULE_NL_NL | rechter-Shift | Hoofdletter met je linkerhand? Houd met je rechterpink de rechter-Shift ingedrukt. Altijd de Shift van de andere hand.
+MORFOLOGIK_RULE_NL_NL | ♥♥♥Typ | Punten 0Levens ♥♥♥Typ het woord voordat het de grond raakt
+NL_SIMPLE_REPLACE_DONDERDAG_VRIJDAG_ZATERDAG_ZONDAG | donderdag vrijdag zaterdag zondag | maandag dinsdag woensdag donderdag vrijdag zaterdag zondag
+NL_SIMPLE_REPLACE_FIETSEN_LOPEN | fietsen lopen | kind kinderen school klasgenoot meester lezen rekenen schrijven tekenen spelen fietsen lopen rennen springen
+NL_SIMPLE_REPLACE_GEMEENTE_PROVINCIE | gemeente provincie | gemeente provincie hoofdstad rivier
+NL_SIMPLE_REPLACE_GESCHIEDENIS_AARDRIJKSKUNDE | geschiedenis aardrijkskunde | geschiedenis aardrijkskunde natuurkunde wiskunde biologie
+NL_SIMPLE_REPLACE_GING_KWAM | ging kwam | de het een en van in is dat op te zijn voor met niet aan er die maar om ook als dan bij nog uit wat al of je ik we hij zij ze naar kan wel was hebben worden ove
+NL_SIMPLE_REPLACE_HART_HOOFD | hart hoofd | deur dier fles fruit gras groot groep gitaar hart hoofd iets joggen kast kleur koffer ladder lepel
+NL_SIMPLE_REPLACE_NEE_NIET | nee niet | een en nu nee niet nog naam neus nacht nieuw noord
+NL_SIMPLE_REPLACE_ROOD_BLAUW | rood blauw | rood blauw groen geel oranje paars roze bruin grijs
+NL_SIMPLE_REPLACE_TAXI_EXAMEN | taxi examen | taxi examen extra
+NL_SIMPLE_REPLACE_WINTER_LENTE | winter lente | winter lente herfst sneeuw wind storm
+T | t | De t is voor je linkerwijsvinger, de o voor je rechterringvinger.
+ZON_ZO_N | zon | zon zee zak zout zand zeven zeggen zitten zomer zwart zwemmen

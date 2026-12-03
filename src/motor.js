@@ -34,7 +34,7 @@ const NIVEAUS = [
   { nr: 3, naam: 'De onderste rij', groep: 'groep 5 en 6', uitleg: 'Nu ken je straks alle letters van het alfabet.' },
   { nr: 4, naam: 'Hoofdletters en leestekens', groep: 'groep 6 en 7', uitleg: 'Met Shift maak je hoofdletters en leestekens. Echte zinnen typen!' },
   { nr: 5, naam: 'De cijfers', groep: 'groep 6 en 7', uitleg: 'De bovenste rij met cijfers: voor data, tijden en bedragen.' },
-  { nr: 6, naam: 'Vlot typen', groep: 'groep 7 en 8', uitleg: 'Je kent alle toetsen. Nu wordt je sneller en zekerder, met woorden, zinnen en teksten.' },
+  { nr: 6, naam: 'Vlot typen', groep: 'groep 7 en 8', uitleg: 'Je kent alle toetsen. Nu word je sneller en zekerder, met woorden, zinnen en teksten.' },
   { nr: 7, naam: 'Typen voor school', groep: 'groep 8 en de brugklas', uitleg: 'Speciale tekens, sneltoetsen en nette teksten, zoals je die nodig hebt op de middelbare school.' },
 ];
 const LESSEN = [

@@ -24,3 +24,13 @@ Alle woorden, zinnen, e-mails en teksten zijn eigen teksten van Op Niveau. Ze be
 ## Privacy
 
 De app bewaart alles op het apparaat (localStorage). Alleen als een ouder de app koppelt met een koppelcode gaat de voortgang naar de ouderomgeving van Op Niveau (Supabase, EU). Er worden geen toetsaanslagen of getypte teksten verstuurd, alleen samenvattingen per oefening (snelheid, percentage goed, duur) en per toets het aantal goede en foute aanslagen. De pincode van de ouderhoek blijft op het apparaat.
+
+
+## Didactiek en onderzoek (3-12-2026)
+
+- **Kort en verspreid oefenen.** Baddeley & Longman (1978, *Ergonomics* 21(8)): 1 uur per dag leerde sneller en nauwkeuriger dan 2 uur per dag; massaal oefenen was het slechtst, al vonden deelnemers het prettiger. Daarom: korte rondes, dagmissie van 3 oefeningen, reeks dagen op rij.
+- **Eerst de plek van de letters, dan nauwkeurigheid en snelheid.** Daarom per les 90% goed als eis, foutloos-training, en snelheidsdoelen die pas later oplopen.
+- **Blind typen toetsen.** Logan, Ulrich & Lindsey (2016, *JEP: HPP*): wie echt blind typt, blijft even snel als het toetsenbord verborgen is; wie kijkt, niet. Daarom niveautoetsen en diploma's zonder toetsenbord op het scherm.
+- **Adaptief en per toets.** Van den Bergh e.a. (2015, *Perceptual and Motor Skills* 121(3)): vingers per toets worden eerst snel beter, woorden later. Daarom beheersing per toets, lastige toetsen in elke les en woorden/zinnen pas na de losse toetsen.
+- **Vergeten.** Na 9 maanden zonder oefenen is zo'n 30% van de snelheid weg (Baddeley & Longman). Daarom gespreide herhaling (1 tot 8 dagen rust per toets).
+- **Fijne motoriek.** McGlashan e.a. (2017, *Human Movement Science* 56): kinderen van 8-10 jaar gingen na 4 weken typspel (10 min, 5x per week) vooruit in handvaardigheid (kleine groep). Startleeftijd: rond 8 jaar / groep 5.

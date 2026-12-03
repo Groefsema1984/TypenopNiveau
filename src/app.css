@@ -372,3 +372,24 @@ body[data-scherm=voorpagina] .bandhero h1{font-size:clamp(30px,4.4vw,48px);max-w
 .kopen h2{margin:6px 0 10px}
 .kooplijst{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;font-weight:600}
 .kooplijst li::before{content:"✓ ";color:var(--goed)}
+
+/* Als app gebruiken (src/installeren.js), zelfde opbouw als Rekenen en Taal op Niveau */
+
+.vpinstall{text-align:center;margin:22px 0 0}
+.vpinstall a{color:inherit}
+.inststappen{margin:8px 0 0;padding-left:22px;line-height:1.55}
+.inststappen li{margin:6px 0}
+body[data-scherm=installeren] details.kaart{margin-top:10px}
+body[data-scherm=installeren] details.kaart summary{cursor:pointer}
+
+/* ===== Boven- en onderkant gelijk aan op-niveau.nl (3-12): zelfde breedte, maten en letters ===== */
+.topnav .rij1,.bandhero,.onder .in{max-width:1120px;padding-left:max(16px,24px,env(safe-area-inset-left));padding-right:max(16px,24px,env(safe-area-inset-right))}
+body[data-scherm=voorpagina] .bandhero{padding-top:28px;padding-bottom:52px}
+body[data-scherm=voorpagina] .bandhero h1{font-size:clamp(30px,4.6vw,48px);line-height:1.15;letter-spacing:normal;max-width:19ch;margin:6px 0 14px}
+body[data-scherm=voorpagina] .bandhero p{font-size:17.9px;line-height:1.6;max-width:56ch;margin:0 0 22px}
+body[data-scherm=voorpagina] .bandhero .vpknoppen{display:flex;gap:11px;flex-wrap:wrap}
+body[data-scherm=voorpagina] .bandhero .vpknoppen .knop.groot{font-size:16px;padding:12px 20px;min-height:0;width:auto;line-height:1.2}
+.topnav .golven{right:-20px;bottom:-30px;width:min(38%,420px);opacity:.95}
+.onder .wm img{height:34px}
+@media (max-width:560px){.topnav .rij1,.bandhero,.onder .in{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
+@media (min-width:641px){.topnav .menu a{font-size:14.4px;padding:6px 13px}}

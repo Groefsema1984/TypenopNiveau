@@ -5,7 +5,7 @@ function drieSterren(n) { return '<span class="drie">' + [0, 1, 2].map(i => ster
 function go(s, a, b) {
   s = gezinBlok(s, a); stopTyp(); SCHERM = s; document.querySelectorAll('.feest').forEach(f => f.remove()); try { speechSynthesis.cancel(); } catch (e) { }
   window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.doelgroep = S.doelgroep || 'po'; profiel(); band('');
-  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten })[s](a, b);
+  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren })[s](a, b);
 }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
@@ -364,5 +364,5 @@ function start() {
   laadToestand();
   $('#logo').onclick = () => go(S.naam ? 'home' : 'voorpagina');
   const gz = gezinStart();
-  go(gz || (S.naam ? 'home' : 'voorpagina'));
+  go(gz || (location.hash === '#installeren' ? 'installeren' : S.naam ? 'home' : 'voorpagina'));
 }

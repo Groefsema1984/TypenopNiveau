@@ -15,10 +15,10 @@ function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return
 // Proefles: zonder gekoppeld ouderaccount is alleen les 1 open (keuze Sander 3-12: "een les gratis").
 // De cursus zelf koopt de ouder op op-niveau.nl (eenmalig, twee jaar); daarna koppelt het kind de app met de koppelcode.
 const GRATIS_LES = 'l1';
-const GRATIS_SCHERMEN = ['voorpagina', 'welkom', 'home', 'houding', 'ouder', 'gezinKoppel', 'kopen'];
+const GRATIS_SCHERMEN = ['voorpagina', 'welkom', 'home', 'houding', 'ouder', 'gezinKoppel', 'kopen', 'installeren'];
 const gratisModus = () => (gezinAan() || (typeof window !== 'undefined' && window.TYPEN_SLOT === true)) && !S.gezin && !S.master;
 function gezinBlok(naam, arg) {
-  if (S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom', 'voorpagina'].includes(naam)) return 'gezinGesloten';
+  if (S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom', 'voorpagina', 'installeren'].includes(naam)) return 'gezinGesloten';
   if (gratisModus() && !GRATIS_SCHERMEN.includes(naam) && !(naam === 'les' && arg === GRATIS_LES)) return 'kopen';
   return naam;
 }

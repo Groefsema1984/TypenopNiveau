@@ -1,5 +1,5 @@
 """Bouwt index.html + app.<bouw>.js uit src/. Gebruik: python3 src/build.py"""
-import os, glob, hashlib, re
+import os, glob, hashlib, re, base64
 d = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(d, '..')
 r = lambda f: open(os.path.join(d, f), encoding='utf-8').read()
 delen = ['woorden.js', 'motor.js', 'typ.js', 'schermen.js', 'gezin.js']
@@ -11,6 +11,14 @@ js = js.replace("const BOUW = '/*BOUW*/';", "const BOUW = '%s';" % bouw)
 naam = 'app.%s.js' % bouw
 out = shell.replace('<script>\n/*JS*/\n', '<script src="%s"></script>\n<script>\n' % naam, 1)
 assert naam in out
+# Beveiligingsregel (CSP): alleen eigen scripts plus het ene opstartscript (via zijn hash), verbinding alleen met de eigen server
+m = re.search(r'<script>(.*?)</script>', out, re.S)
+h = base64.b64encode(hashlib.sha256(m.group(1).encode('utf-8')).digest()).decode()
+csp = ("default-src 'self'; script-src 'self' 'sha256-%s'; connect-src 'self' https://pgdnappzbdlukhtjpkhk.supabase.co; "
+       "img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob:; "
+       "manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'") % h
+out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="%s">' % csp, 1)
+assert 'Content-Security-Policy' in out
 for oud in glob.glob(os.path.join(root, 'app.*.js')):
     if re.fullmatch(r'app\.[0-9a-f]{10}\.js', os.path.basename(oud)) and os.path.basename(oud) != naam:
         os.remove(oud)

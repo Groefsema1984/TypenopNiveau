@@ -1,3 +1,5 @@
 bron/
 __pycache__/
 node_modules/
+tools/taalcheck/lt/
+taalcheck-rapport.txt

@@ -1,2 +1,7 @@
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /tools/
+Disallow: /tests/
+Disallow: /src/
+
+Sitemap: https://typenopniveau.nl/sitemap.xml

@@ -172,7 +172,7 @@ function mix(set, nadruk, lengte) {
   const uit = []; let lengteNu = 0, vorige = '';
   while (lengteNu < lengte) {
     let w;
-    if (pool.length >= 3 && Math.random() < .8) { do { w = kies(pool); } while (w === vorige && pool.length > 1); }
+    if (pool.length >= 3 && (pool.length >= 12 || Math.random() < .8)) { do { w = kies(pool); } while (w === vorige && pool.length > 1); }
     else { const t = [...(nadruk.length ? nadruk : set)].filter(c => c !== ' ' && c !== '\n'); w = ''; const n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) w += kies(t); }
     vorige = w; uit.push(w); lengteNu += w.length + 1;
   }

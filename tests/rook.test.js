@@ -21,6 +21,13 @@ async function typAlles(p) {
       const p = await b.newPage({ viewport: { width: breed, height: 900 } });
       p.on('pageerror', e => fouten.push(breed + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') fouten.push(breed + ': ' + m.text()); });
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      // voorpagina (format A): filmpje en zes schermafbeeldingen, daarna via "Begin gratis" naar het welkomscherm
+      if (await p.evaluate(() => SCHERM) !== 'voorpagina') throw new Error(breed + ': start niet op de voorpagina');
+      const vp = await p.evaluate(() => ({ film: !!document.querySelector('#filmpje video source[src="media/promo-typen.mp4"]'), n: document.querySelectorAll('.vpschermen img').length, breed: document.documentElement.scrollWidth }));
+      if (!vp.film || vp.n !== 6) throw new Error(breed + ': voorpagina mist filmpje of schermen ' + JSON.stringify(vp));
+      if (vp.breed > breed) throw new Error(breed + ': voorpagina is breder dan het scherm (' + vp.breed + ')');
+      await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-voorpagina.png'), fullPage: true });
+      await p.click('#vpBegin'); await wacht(150);
       if (breed === 390) await p.click('[data-doel="vo"]');
       await p.fill('#nm', 'Test'); await p.click('#ok'); await wacht(200);
       if (breed === 390) await p.evaluate(() => { S.open = true; bewaar(); });

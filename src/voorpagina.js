@@ -56,13 +56,13 @@ const VP_WERKT = [
 ];
 const vpIcoon = d => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 function vpNaar(id) { const d = $('#' + id); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-function vpBegin() { go(gezinAan() ? 'gezinKoppel' : 'welkom'); }
+function vpBegin() { go('welkom'); }
 
 function schVoorpagina() {
   const b = VP.basis;
   band(esc(VP.app) + ' · ' + esc(VP.doelgroep), esc(VP.kop), esc(VP.intro));
   const bh = $('#bandhero'); if (bh) bh.insertAdjacentHTML('beforeend',
-    '<div class="rij vpknoppen"><button class="knop groot oranje" id="vpBegin" type="button">Begin gratis met de thuisrij</button><button class="knop groot rand" id="vpFilmknop" type="button">▶ Bekijk het filmpje</button></div>' +
+    '<div class="rij vpknoppen"><button class="knop groot oranje" id="vpBegin" type="button">Probeer de eerste les gratis</button><button class="knop groot rand" id="vpFilmknop" type="button">▶ Bekijk het filmpje</button></div>' +
     '<ul class="vpusp">' + VP.usp.map(u => '<li>' + esc(u) + '</li>').join('') + '</ul>');
   app().innerHTML = '<main class="vp">' +
     '<section class="vpblok" id="filmpje"><div class="vpin vpstaand"><figure class="vpfilm kaart"><video controls preload="metadata" playsinline muted poster="' + VP.film.poster + '" width="1080" height="1920"><source src="' + VP.film.src + '" type="video/mp4"></video><figcaption>' + esc(VP.film.tekst) + '</figcaption></figure>' +
@@ -77,8 +77,8 @@ function schVoorpagina() {
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Voor wie en welke niveaus?</span><h2>Van ' + esc(VP.doelgroep) + '</h2>' +
     '<p class="vplead">' + esc(VP.niveaus) + '</p><ol class="vpladder vpladder7" aria-label="De zeven niveaus">' + VP.ladder.map((g, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(g) + '</span></li>').join('') + '</ol>' +
     '<p class="zacht vpnoot">Op school? Typen op Niveau is er ook voor hele klassen en scholen: een kwartier per dag in de klas en thuis extra oefenen. <a href="' + b + '#scholen">Meer voor scholen</a></p></div></section>' +
-    '<section class="vpblok vpgrijs" id="aan-de-slag"><div class="vpin"><div class="kaart vpstartblok"><div><span class="eyebrow">Aan de slag</span><h2>Begin gratis met de thuisrij</h2>' +
-    '<p>De eerste lessen zijn gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
+    '<section class="vpblok vpgrijs" id="aan-de-slag"><div class="vpin"><div class="kaart vpstartblok"><div><span class="eyebrow">Aan de slag</span><h2>Probeer de eerste les gratis</h2>' +
+    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang. Met de koppelcode uit het ouderportaal gaat uw kind daarna verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
     '<div class="rij vprij"><button class="knop oranje" id="vpBegin2" type="button">Begin met typen</button><a class="knop zacht" href="' + b + 'prijzen.html">Prijzen</a><a class="knop zacht" href="' + b + 'account.html">Ouderportaal</a></div></div></div></section>' +
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Ook Op Niveau</span><h2>Combineer met een andere app</h2>' +
     '<div class="vpzussen">' + VP_VAKKEN.filter(v => v[0] !== VP.vak).map(([k, n, g, x, u]) => '<a class="kaart vpzuskaart" data-vak="' + k + '" href="' + u + '"><span class="eyebrow">' + esc(g) + '</span><h3>' + esc(n) + '</h3><p>' + esc(x) + '</p><b>Meer over ' + esc(n.replace(' op Niveau', '')) + ' →</b></a>').join('') + '</div>' +

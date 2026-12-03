@@ -19,6 +19,7 @@ async function typAlles(p) {
   try {
     for (const breed of [1280, 390]) {
       const p = await b.newPage({ viewport: { width: breed, height: 900 } });
+      await p.addInitScript(() => { window.GEZIN_URL = ''; });   // zonder ouderomgeving: alles open
       p.on('pageerror', e => fouten.push(breed + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') fouten.push(breed + ': ' + m.text()); });
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
       // voorpagina (format A): filmpje en zes schermafbeeldingen, daarna via "Begin gratis" naar het welkomscherm
@@ -100,6 +101,20 @@ async function typAlles(p) {
       await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-houding.png'), fullPage: true });
       const breder = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       assert.ok(!breder, breed + ': pagina is breder dan het scherm');
+      await p.close();
+    }
+    // proefles: zonder koppeling (bij de lancering) is alleen les 1 open, de rest toont het kopen-scherm
+    {
+      const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+      p.on('pageerror', e => fouten.push('proefles: ' + e.message));
+      await p.addInitScript(() => { window.GEZIN_URL = ''; window.TYPEN_SLOT = true; });
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      await p.click('#vpBegin'); await wacht(100); await p.fill('#nm', 'Proef'); await p.click('#ok'); await wacht(150);
+      const r = await p.evaluate(() => { const uit = {}; for (const [s, a] of [['les', 'l1'], ['les', 'l2'], ['haas'], ['snel'], ['niveautoets', 1], ['home']]) { go(s, a); uit[s + (a || '')] = SCHERM; } return uit; });
+      const moet = { lesl1: 'les', lesl2: 'kopen', haas: 'kopen', snel: 'kopen', niveautoets1: 'kopen', home: 'home' };
+      for (const k in moet) if (r[k] !== moet[k]) throw new Error('proefles: ' + k + ' gaf ' + r[k] + ', verwacht ' + moet[k]);
+      await p.evaluate(() => go('kopen')); await p.screenshot({ path: path.join(MAP, 'typen-kopen.png') });
+      if (!(await p.$('a[href="https://op-niveau.nl/account.html?kopen=typen"]'))) throw new Error('proefles: kopen-link ontbreekt');
       await p.close();
     }
   } finally { await b.close(); srv.kill(); }

@@ -1,4 +1,4 @@
-const BOUW = '7c8fed79a2';
+const BOUW = '741aeeaff5';
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
    pas je een link aan, kopieer het bestand dan naar alle repo's (zie de README van op-niveau.nl).
@@ -1255,7 +1255,7 @@ function schKopen() {
   band(tg('Je proefles', 'Proefles'), klaar ? tg('Goed gedaan! Les 1 zit erop', 'Les 1 afgerond') : 'De rest van de cursus', '');
   app().innerHTML = '<div class="wrap smal"><div class="kaart kopen"><span class="eyebrow">De hele typcursus</span><h2>' + tg('Wil je verder leren typen?', 'Verder met de cursus?') + '</h2>' +
     '<p>' + tg('Les 1 is gratis. Met de hele cursus leer je alle toetsen in 37 lessen, race je tegen de haas en haal je je typdiploma.', 'Les 1 is gratis. De hele cursus heeft 37 lessen, niveautoetsen, trainingen en de typdiploma\'s A, B en C.') + '</p>' +
-    '<ul class="kooplijst"><li>Eén keer betalen, geen abonnement</li><li>Twee jaar toegang</li><li>Geen e-mailadres of wachtwoord nodig voor ' + tg('jou', 'de leerling') + '</li></ul>' +
+    '<ul class="kooplijst"><li>Eenmalig €39, geen abonnement</li><li>Twee jaar toegang voor alle kinderen in het gezin</li><li>Geen e-mailadres of wachtwoord nodig voor ' + tg('jou', 'de leerling') + '</li></ul>' +
     '<p class="zacht">' + tg('Vraag je ouder om de cursus te kopen op op-niveau.nl. Daarna krijg je een koppelcode, en ga je verder waar je gebleven was.', 'Koop de cursus op op-niveau.nl. Daarna krijgt u een koppelcode, en de voortgang van les 1 blijft bewaard.') + '</p>' +
     '<div class="rij" style="margin-top:14px;flex-wrap:wrap;gap:10px"><a class="knop oranje" href="https://op-niveau.nl/account.html?kopen=typen" target="_blank" rel="noopener">Naar op-niveau.nl</a><button class="knop zacht" id="kpKoppel">Ik heb een koppelcode</button><button class="knop zacht" id="kpLes1">' + (klaar ? 'Les 1 nog een keer' : 'Naar les 1') + '</button></div></div></div>';
   $('#kpKoppel').onclick = () => go('gezinKoppel');
@@ -1456,7 +1456,7 @@ function schVoorpagina() {
     '<p class="vplead">' + esc(VP.niveaus) + '</p><ol class="vpladder vpladder7" aria-label="De zeven niveaus">' + VP.ladder.map((g, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(g) + '</span></li>').join('') + '</ol>' +
     '<p class="zacht vpnoot">Op school? Typen op Niveau is er ook voor hele klassen en scholen: een kwartier per dag in de klas en thuis extra oefenen. <a href="' + b + '#scholen">Meer voor scholen</a></p></div></section>' +
     '<section class="vpblok vpgrijs" id="aan-de-slag"><div class="vpin"><div class="kaart vpstartblok"><div><span class="eyebrow">Aan de slag</span><h2>Probeer de eerste les gratis</h2>' +
-    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang. Met de koppelcode uit het ouderportaal gaat uw kind daarna verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
+    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl voor €39: één keer betalen, geen abonnement, twee jaar toegang voor al uw kinderen. Typen zit ook in het pakket Compleet, met Rekenen, Taal en Topo, voor €50 per jaar. Met de koppelcode uit het ouderportaal gaat uw kind daarna verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
     '<div class="rij vprij"><button class="knop oranje" id="vpBegin2" type="button">Begin met typen</button><a class="knop zacht" href="' + b + 'prijzen.html">Prijzen</a><a class="knop zacht" href="' + b + 'account.html">Ouderportaal</a></div></div></div></section>' +
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Ook Op Niveau</span><h2>Combineer met een andere app</h2>' +
     '<div class="vpzussen">' + VP_VAKKEN.filter(v => v[0] !== VP.vak).map(([k, n, g, x, u]) => '<a class="kaart vpzuskaart" data-vak="' + k + '" href="' + u + '"><span class="eyebrow">' + esc(g) + '</span><h3>' + esc(n) + '</h3><p>' + esc(x) + '</p><b>Meer over ' + esc(n.replace(' op Niveau', '')) + ' →</b></a>').join('') + '</div>' +

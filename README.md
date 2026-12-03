@@ -1,6 +1,6 @@
 # Typen op Niveau
 
-Blind typen met tien vingers, van groep 5 tot en met de brugklas. Onderdeel van **Op Niveau** (naast Rekenen, Taal, Engels, Topo, Geschiedenis en Woordjes op Niveau).
+Blind typen met tien vingers, van groep 5 tot en met volwassen. Onderdeel van **Op Niveau** (naast Rekenen, Taal, Engels, Topo, Geschiedenis en Woordjes op Niveau).
 
 **Testfase:** niet vindbaar (`robots.txt` Disallow, `meta noindex`), geen domein, nergens naar linken. Pas bij de lancering weghalen.
 
@@ -21,6 +21,13 @@ Blind typen met tien vingers, van groep 5 tot en met de brugklas. Onderdeel van 
 - **Fout typen**: de cursor blijft staan tot de goede toets komt; de app zegt welke vinger hoort bij de toets. Nauwkeurigheid = tekens die in één keer goed waren.
 - **Blind leren typen**: het toetsenbord op het scherm kan altijd, alleen bij twijfel (na 1,5 seconde of na een fout) of nooit. Lestoetsen vanaf niveau 3 en de diploma's zonder hulp.
 - **Slim oefenen** met de toetsen die voor dit kind lastig zijn (meeste fouten, traagst), **snelheidstest** van één minuut met grafiek, **woordenregen** (spel).
+- **Vrijspelen**: een les gaat open als de vorige gehaald is; een nieuw niveau gaat open met de **niveautoets** van het vorige niveau (blind, eisen per niveau, zo vaak proberen als je wilt). In de ouderhoek kan alles open.
+- **Vaardigheid per toets** (0-100%, nauwkeurigheid + vlotheid, recente aanslagen wegen zwaarder): een toetsenbord dat volloopt en een vaardigheidsbalk per niveau. Lastige oude toetsen krijgen in elke les een eigen stap (**adaptief**).
+- **Gespreide herhaling**: hoe beter je een toets kent, hoe langer hij mag rusten (1 tot 8 dagen); daarna komt hij terug in de **herhalingsronde**.
+- **Trainingen**: slim oefenen, herhalingsronde, **foutloos typen** (5 regels zonder fout, één fout = opnieuw), **snelheidstrainer** (race tegen de haas, iets sneller dan jij), snelheidstest, woordenregen.
+- **Medailles** (19) voor lessen, niveautoetsen, trainingen, snelheid, dagen op rij en diploma's; reeks dagen op rij.
+- **Twee doelgroepen**: basisschool (speels) of middelbare school en volwassenen (rustiger, "certificaat", eigen teksten). Keuze bij de start en in de ouderhoek.
+- **Klopt er iets niet in deze tekst?**: knop na een les of toets (alleen als de app gekoppeld is aan de ouderomgeving; geen vrije tekst).
 - **Typdiploma A, B en C** (2 of 3 minuten, blind): A 75 apm en 90% goed, B 120 apm en 93%, C 170 apm en 95%. Diploma om af te drukken of als pdf op te slaan. Dit zijn eigen normen van Op Niveau; er is geen landelijke norm.
 - **Goed zitten**: houding, scherm, pauzes.
 - **Ouderhoek** (pincode): lessen, snelheid, lastige toetsen, tijd per dag, wissen.
@@ -36,7 +43,7 @@ npm run rook    # typt alle 37 lessen door in Chromium, ook op telefoonbreedte
 npm run gezin   # koppelen, opslaan en pauzeren tegen de echte serverlogica (RekenenopNiveau/platform naast deze repo)
 ```
 
-Broncode in `src/`: `woorden.js` (woorden, zinnen, teksten, eigen teksten van Op Niveau), `motor.js` (toetsenbord, lessen, voortgang), `typ.js` (typmachine, toetsenbord en handen op het scherm, sneltoetsen, woordenregen), `schermen.js`, `gezin.js`, `app.css`. Niet `index.html` of `app.*.js` met de hand aanpassen.
+Broncode in `src/`: `woorden.js` (woorden, zinnen, teksten, eigen teksten van Op Niveau), `motor.js` (toetsenbord, lessen, voortgang, beheersing per toets), `reis.js` (vrijspelen, niveautoetsen, trainingen, medailles, doelgroep, meldknop), `typ.js` (typmachine, toetsenbord en handen op het scherm, sneltoetsen, woordenregen), `schermen.js`, `gezin.js`, `app.css`. Niet `index.html` of `app.*.js` met de hand aanpassen.
 
 Verantwoording van de inhoud en de kerndoelen: zie `VERANTWOORDING.md`.
 

@@ -259,6 +259,46 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}
 .nt{max-width:130px;text-align:center}
 @media (max-width:480px){.topnav .wm img{height:36px}.topnav .chip{padding:5px 9px;font-size:13px}.rechts{gap:5px}.nieuwe{gap:10px}.toets.groot{width:52px;height:52px;font-size:24px}}
 
+/* ===== typreis: vrijspelen, vaardigheid, trainingen, medailles ===== */
+.niveau.dicht{background:#F7F8FB}
+.niveau.dicht h3 .nr{background:#C9CFDD}
+.vaardig{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.balk i.vg{background:linear-gradient(90deg,var(--acc),var(--roze))}
+.les.dicht{opacity:.55;background:#F7F8FB;cursor:not-allowed}
+.les.dicht:hover{border-color:var(--lijn)}
+.les.nt{border-style:dashed;border-color:var(--acc)}
+.les.nt.gehaald{border-style:solid}
+.les.nt.dicht{border-color:var(--lijn)}
+.teller{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--oranje);color:#fff;font-size:12px;margin-left:4px;vertical-align:2px}
+.vaardigtb{padding:5px;gap:3px}
+.vaardigtb .toets{height:clamp(20px,2.4vw,26px);font-size:11px}
+.vaardigtb .toets small{display:none}
+.vaardigtb .toets.uit{background:#F1F2F6;color:#B5BBC9}
+.vaardigtb .toets.gevuld{background:linear-gradient(to top,#9fdcb7 var(--b),#fff var(--b));color:var(--ink)}
+.vaardigtb .toets.herhaal::before{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--oranje)}
+.medrij{display:flex;gap:6px;flex-wrap:wrap;min-height:10px}
+.med .medsvg{width:34px;height:34px}
+.medsvg .lint{fill:#C9CFDD}.medsvg .schijf{fill:#E2E5EC}.medsvg .st{fill:#fff}
+.medsvg.goud .schijf{fill:var(--goud)}.medsvg.roze .schijf{fill:var(--acc)}.medsvg.teal .schijf{fill:var(--teal)}.medsvg.navy .schijf{fill:var(--navy2)}
+.medsvg.goud .lint,.medsvg.roze .lint,.medsvg.teal .lint,.medsvg.navy .lint{fill:var(--roze)}
+.medailles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.medaille{display:flex;gap:12px;align-items:center;padding:14px}
+.medaille .medsvg{width:52px;height:52px;flex:none}
+.medaille>div{display:flex;flex-direction:column;gap:2px}
+.medaille:not(.gehaald) .medsvg{filter:grayscale(1);opacity:.45}
+.medaille.gehaald{border-color:#bfe3cd;background:#F3FAF6}
+.haasstat{font-weight:700;color:var(--acc)}
+.c.haas{box-shadow:inset 0 -4px 0 var(--roze)}
+.c.nu.haas{box-shadow:0 2px 0 #7a2149,inset 0 -4px 0 var(--roze)}
+.meldvak{margin-top:14px;text-align:left}
+.doelkies{justify-content:center;margin-top:10px}
+/* middelbare school en volwassenen: rustiger en zakelijker */
+body[data-doelgroep=vo] .topnav .chip[title="Typ-sterren"]{display:none}
+body[data-doelgroep=vo] .les.volgende{border-color:var(--acc)}
+body[data-doelgroep=vo] .knop.oranje{background:var(--navy)}
+body[data-doelgroep=vo] .spel.hoofd{background:var(--acc);border-color:var(--acc)}
+body[data-doelgroep=vo] .kaart{border-radius:8px}
+body[data-doelgroep=vo] .bandhero h1{font-weight:700}
 /* Socialemediaknoppen in de voettekst (js/sociaal.js); overal hetzelfde: ronde knop, rustige lichte kleur op navy */
 .on-sociaal{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 .on-sociaal a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid rgba(220,227,245,.35);color:#DCE3F5;text-decoration:none;transition:background-color .15s,border-color .15s}

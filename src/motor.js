@@ -81,14 +81,14 @@ const LES = Object.fromEntries(LESSEN.map((l, i) => [l.id, Object.assign(l, { i 
 function bekend(lesId) { const n = LES[lesId].i; let s = ''; for (let i = 0; i <= n; i++) s += LESSEN[i].nieuw; return new Set(s); }
 function heeftShift(set) { return [...set].some(c => /[A-Z]/.test(c)); }
 const DIPLOMAS = [
-  { id: 'A', naam: 'Typdiploma A', na: 'l23', minuten: 2, apm: 75, nk: 90, uitleg: 'Alle letters, hoofdletters en leestekens. Past bij groep 6 en 7.' },
-  { id: 'B', naam: 'Typdiploma B', na: 'l32', minuten: 3, apm: 120, nk: 93, uitleg: 'Vlot en blind typen, ook met cijfers. Past bij groep 8.' },
-  { id: 'C', naam: 'Typdiploma C', na: 'l37', minuten: 3, apm: 170, nk: 95, uitleg: 'Snel en foutloos, met alle tekens. Klaar voor de middelbare school.' },
+  { id: 'A', naam: 'Typdiploma A', na: 'l23', minuten: 2, apm: 75, nk: 90, uitleg: 'Alle letters, hoofdletters en leestekens. Past bij groep 6 en 7.', vo: 'Certificaat A', voUitleg: 'Alle letters, hoofdletters en leestekens, blind getypt.' },
+  { id: 'B', naam: 'Typdiploma B', na: 'l32', minuten: 3, apm: 120, nk: 93, uitleg: 'Vlot en blind typen, ook met cijfers. Past bij groep 8.', vo: 'Certificaat B', voUitleg: 'Vlot en blind typen, ook met cijfers.' },
+  { id: 'C', naam: 'Typdiploma C', na: 'l37', minuten: 3, apm: 170, nk: 95, uitleg: 'Het eindexamen: snel en foutloos, met alle tekens. Klaar voor de middelbare school.', vo: 'Certificaat C: eindexamen', voUitleg: 'Het eindexamen: snel en nauwkeurig blind typen met alle tekens.' },
 ];
 
 // ---------- toestand ----------
 const SLEUTEL = 'typenopniveau-v1', DAG = 864e5;
-function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, les: {}, k: {}, best: {}, tests: [], diplomas: {}, dag: {}, tijd: {}, missie: {}, hulp: 'altijd', regen: 0, pin: '', stem: true }; }
+function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, les: {}, k: {}, best: {}, tests: [], diplomas: {}, dag: {}, tijd: {}, missie: {}, hulp: 'altijd', regen: 0, pin: '', stem: true, doelgroep: '', open: false, nt: {}, medailles: {}, foutloos: 0, haas: 0, herhaald: 0, reeksMax: 0 }; }
 let S = nieuweToestand();
 function laadToestand() { try { const r = localStorage.getItem(SLEUTEL); if (r) { const o = JSON.parse(r); if (o && o.v) S = Object.assign(nieuweToestand(), o); } } catch (e) { } }
 function bewaar() { S.upd = Date.now(); gezinVuil(); try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { } }
@@ -104,10 +104,25 @@ function mijnTekens() { const l = laatsteKlaar(); return bekend(l ? l.id : 'l1')
 function ks(t) { return S.k[t] || (S.k[t] = { g: 0, f: 0, ms: 0, n: 0 }); }
 function noteerToets(t, goed, ms) {
   if (t === ' ' || t === '\n') return; const x = ks(t);
-  if (goed) { x.g++; if (ms > 0 && ms < 4000) { x.ms += ms; x.n++; } } else x.f++;
+  if (goed) { x.g++; if (ms > 0 && ms < 4000) { x.ms += ms; x.n++; x.s = x.s ? x.s * .85 + ms * .15 : ms; } } else x.f++;
+  // recente fouten wegen zwaarder dan oude: zo zie je vooruitgang en komt een toets die weer fout gaat snel terug
+  x.e = (x.e == null ? (goed ? 0 : .3) : x.e * .9 + (goed ? 0 : .1)); x.t = Date.now();
 }
+// beheersing van een toets, 0 tot 100: nauwkeurigheid (60) + vlotheid (40), pas volledig na genoeg aanslagen
+function beheersing(t) {
+  const x = S.k[t]; if (!x || x.g + x.f === 0) return 0;
+  const e = x.e == null ? x.f / (x.g + x.f) : x.e;
+  const nauw = Math.max(0, 1 - e / .15);
+  const ms = x.s || (x.n ? x.ms / x.n : 900);
+  const vlot = Math.max(0, Math.min(1, (900 - ms) / 600));
+  const zeker = Math.min(1, (x.g + x.f) / 40);
+  return Math.round(100 * zeker * (.6 * nauw + .4 * vlot));
+}
+// herhalen op tijd (gespreide herhaling): hoe beter je een toets kent, hoe langer hij mag rusten (1 tot 8 dagen)
+function rustDagen(t) { return 1 + Math.floor(beheersing(t) / 14); }
+function moetHerhalen(t) { const x = S.k[t]; return !!(x && x.t && Date.now() - x.t > rustDagen(t) * DAG); }
 // hoe lastig is een toets voor dit kind (0 = gaat goed, hoger = meer oefenen)
-function lastig(t) { const x = S.k[t]; if (!x || x.g + x.f < 5) return 1; const fout = x.f / (x.g + x.f); const tempo = x.n ? x.ms / x.n : 400; return fout * 6 + Math.max(0, tempo - 250) / 250; }
+function lastig(t) { const x = S.k[t]; if (!x || x.g + x.f < 5) return 1; return (100 - beheersing(t)) / 25 + (moetHerhalen(t) ? 1 : 0); }
 function zwaksteToetsen(set, n) { return [...set].filter(t => t !== ' ' && t !== '\n').sort((a, b) => lastig(b) - lastig(a)).slice(0, n); }
 function lesResultaat(id, r) {
   const l = LES[id]; const o = S.les[id] || (S.les[id] = { ok: false, st: 0, apm: 0, nk: 0, n: 0 });
@@ -157,7 +172,7 @@ function mix(set, nadruk, lengte) {
   const uit = []; let lengteNu = 0, vorige = '';
   while (lengteNu < lengte) {
     let w;
-    if (pool.length >= 3 && Math.random() < .8) { do { w = kies(pool); } while (w === vorige && pool.length > 1); }
+    if (pool.length >= 3 && (pool.length >= 12 || Math.random() < .8)) { do { w = kies(pool); } while (w === vorige && pool.length > 1); }
     else { const t = [...(nadruk.length ? nadruk : set)].filter(c => c !== ' ' && c !== '\n'); w = ''; const n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) w += kies(t); }
     vorige = w; uit.push(w); lengteNu += w.length + 1;
   }
@@ -168,7 +183,7 @@ function zinnenTekst(set, lengte) {
   for (const z of zs) { if (s.length >= lengte) break; s += (s ? ' ' : '') + z; }
   return s || mix(set, '', lengte);
 }
-function tekstVoor(nv) { const t = TEKSTEN.filter(x => x.nv <= nv); return kies(t.length ? t : TEKSTEN); }
+function tekstVoor(nv) { const vo = typeof isVO === 'function' && isVO(); let t = TEKSTEN.filter(x => x.nv <= nv && (vo || !x.vo)); if (vo) { const a = t.filter(x => x.vo); if (a.length && Math.random() < .6) t = a; } return kies(t.length ? t : TEKSTEN); }
 // de stappen van een les; elke stap is een stukje tekst om te typen
 function lesStappen(id) {
   const l = LES[id], set = bekend(id), nieuw = [...l.nieuw].filter(c => c !== ' ' && c !== '\n');
@@ -182,6 +197,9 @@ function lesStappen(id) {
     st.push({ soort: 'typ', titel: 'Oude en nieuwe toetsen', tekst: drill(nieuw.length ? nieuw.concat([...set].filter(c => /[a-z;,.\/]/.test(c))) : [...set], 60) });
     if (ws.length >= 6) st.push({ soort: 'typ', titel: 'Woorden', tekst: mix(set, nieuw, 70) });
     if (zinnenMet(set).length >= 3) st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenTekst(set, 90) });
+    // adaptief: oude toetsen die voor dit kind nog lastig zijn komen in elke les terug
+    const oud = [...set].filter(c => /[a-z;,.\/]/.test(c) && !nieuw.includes(c) && S.k[c] && S.k[c].g + S.k[c].f >= 5 && lastig(c) > 1.2);
+    if (oud.length) { const zw = oud.sort((a, b) => lastig(b) - lastig(a)).slice(0, 3); st.push({ soort: 'typ', titel: 'Jouw lastige toetsen', tekst: ws.length >= 6 ? mix(set, zw, 60) : drill(zw, 50) }); }
     st.push({ soort: 'toets', titel: 'Lestoets', tekst: ws.length >= 6 ? mix(set, nieuw, 90) : drill([...set], 80) });
   } else if (l.nv === 4 || l.nv === 5) {
     if (l.nv === 5 && nieuw.length) st.push({ soort: 'typ', titel: 'Getallen', tekst: getallen(nieuw, 60) });

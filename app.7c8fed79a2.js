@@ -1,4 +1,4 @@
-const BOUW = '58b4329b0e';
+const BOUW = '7c8fed79a2';
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
    pas je een link aan, kopieer het bestand dan naar alle repo's (zie de README van op-niveau.nl).
@@ -1182,16 +1182,16 @@ const INST_PLUS=`<svg viewBox="0 0 24 24" width="22" height="22" aria-label="plu
 const INST_STAPPEN={
   ios:['iPad of iPhone (Safari)',[
     `Open deze pagina in <b>Safari</b>.`,
-    `Tik op het deel-icoon ${INST_DEEL} (op de iPad rechtsboven, op de iPhone onderin). Zie je het niet? Tik dan eerst op de drie puntjes ⋯ naast het adres.`,
-    `Scroll omlaag en kies <b>Zet op beginscherm</b> ${INST_PLUS}.`,
+    `Tik op de deelknop ${INST_DEEL} (op de iPad rechtsboven, op de iPhone onderin). Zie je het niet? Tik dan eerst op de drie puntjes ⋯ naast het adres.`,
+    `Veeg omlaag en kies <b>Zet op beginscherm</b> ${INST_PLUS}.`,
     `Laat de naam staan en tik op <b>Voeg toe</b>. Het icoon van ${'{APP}'} staat nu tussen je apps en opent zonder adresbalk.`,
     `Open de app via het nieuwe icoon en koppel of log <b>daar</b> in, niet in Safari.`]],
   'ios-ander':['iPad of iPhone (Chrome, Edge of Firefox)',[
-    `Tik op het deel-icoon ${INST_DEEL} in de adresbalk of in het menu.`,
+    `Tik op de deelknop ${INST_DEEL} in de adresbalk of in het menu.`,
     `Kies <b>Zet op beginscherm</b> ${INST_PLUS}. Staat het er niet tussen? Open de pagina dan in <b>Safari</b> en volg de stappen voor Safari.`,
     `Tik op <b>Voeg toe</b>. Open de app via het nieuwe icoon en koppel of log daar in.`]],
   chromebook:['Chromebook',[
-    `Klik rechts in de adresbalk op het installeer-icoon (een scherm met een pijltje), of open het menu ⋮ en kies <b>Casten, opslaan en delen › Pagina installeren</b> (soms heet het <b>App installeren</b>).`,
+    `Klik rechts in de adresbalk op de installeerknop (een scherm met een pijltje), of open het menu ⋮ en kies <b>Casten, opslaan en delen › Pagina installeren</b> (soms heet het <b>App installeren</b>).`,
     `Klik op <b>Installeren</b>. ${'{APP}'} staat nu in je lijst met apps en kun je vastzetten op de plank.`,
     `Lukt het niet? Op een Chromebook van school kan de beheerder installeren hebben uitgezet. Je kunt de app gewoon in Chrome gebruiken.`]],
   android:['Android-tablet of telefoon',[
@@ -1199,7 +1199,7 @@ const INST_STAPPEN={
     `Tik op het menu ⋮ rechtsboven en kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.`,
     `Tik op <b>Installeren</b>. ${'{APP}'} staat nu tussen je apps.`]],
   computer:['Computer (Chrome of Edge)',[
-    `Klik rechts in de adresbalk op het installeer-icoon, of open het menu en kies <b>App installeren</b> (Edge: <b>Apps › Deze site als app installeren</b>).`,
+    `Klik rechts in de adresbalk op de installeerknop, of open het menu en kies <b>App installeren</b> (Edge: <b>Apps › Deze site als app installeren</b>).`,
     `Klik op <b>Installeren</b>. Op een Mac met Safari: kies <b>Archief › Voeg toe aan Dock</b>.`]],
 };
 // uitlegfilmpje (zonder geluid) voor ouders: eigen kopie in media/ (de Content-Security-Policy staat geen andere sites toe)
@@ -1220,7 +1220,7 @@ function schInstalleren(){
   app().innerHTML=`<div class="wrap smal"><div class="top"><h1>Als app gebruiken</h1></div>
    <p class="zacht">Je hebt geen App Store of Play Store nodig. Zet ${esc(INST_APP)} op je beginscherm: dan opent hij met één tik, zonder adresbalk, en werkt hij ook als het internet even weg is.</p>
    ${alsApp()?'':INST_FILMBLOK()}${kop}<h3 style="margin:22px 0 8px">Ander apparaat?</h3>${rest.map(k=>instKaart(k,false)).join('')}
-   <p class="zacht klein" style="margin-top:18px"><b>Let op bij de iPad en iPhone: eerst op het beginscherm zetten, dan pas koppelen.</b> De app op je beginscherm heeft een eigen geheugen, los van Safari. Koppel of log daarom in <b>in de app op je beginscherm</b>: met de koppelcode uit het ouderportaal. Al in Safari gekoppeld? Maak dan in het ouderportaal een nieuwe koppelcode en typ die in de app op het beginscherm. Je voortgang staat op de server en komt dan gewoon terug.</p></div>`;
+   <p class="zacht klein" style="margin-top:18px"><b>Let op bij de iPad en iPhone: eerst op het beginscherm zetten, dan pas koppelen.</b> De app op je beginscherm heeft een eigen geheugen, los van Safari. Koppel daarom <b>in de app op je beginscherm</b>, met de koppelcode uit het ouderportaal. Al in Safari gekoppeld? Maak dan in het ouderportaal een nieuwe koppelcode en typ die in de app op het beginscherm. Je voortgang staat op de server en komt dan gewoon terug.</p></div>`;
 }
 
 // geen onclick in de HTML (strenge Content-Security-Policy): één luisteraar voor de installeerknoppen

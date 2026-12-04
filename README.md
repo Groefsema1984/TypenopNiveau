@@ -31,7 +31,7 @@ Blind typen met tien vingers, van groep 5 tot en met volwassen. Onderdeel van **
 - **Typdiploma A, B en C** (2 of 3 minuten, blind): A 75 apm en 90% goed, B 120 apm en 93%, C 170 apm en 95%. Diploma om af te drukken of als pdf op te slaan. Dit zijn eigen normen van Op Niveau; er is geen landelijke norm.
 - **Goed zitten**: houding, scherm, pauzes.
 - **Ouderhoek** (pincode): lessen, snelheid, lastige toetsen, tijd per dag, wissen.
-- **Ouderomgeving** (`src/gezin.js`): staat uit zolang `GEZIN.url` leeg is. Aan: koppelen met de koppelcode uit het ouderportaal (`?koppel=ABCD-EFGH`), voortgang via Supabase (functie `app?app=typen`, pakket of extra `typen`, €2,50 per maand of €20 per jaar). Loopt het abonnement niet, dan pauzeert de app; niets gaat verloren. De pincode gaat nooit mee.
+- **Ouderomgeving** (`src/gezin.js`): staat aan (Supabase). Zonder koppeling is alleen les 1 open; daarna het kopen-scherm (op-niveau.nl/account.html?kopen=typen). Koppelen met de koppellink of koppelcode van op-niveau.nl (`?koppel=ABCD-EFGH`), voortgang via de functie `app?app=typen`. Toegang: losse cursus (eenmalig, twee jaar) of Compleet; prijzen staan alleen op op-niveau.nl. Loopt de toegang af of is het apparaat ontkoppeld, dan stopt de app; niets gaat verloren. De pincode gaat nooit mee.
 - Werkt op Chromebooks, Windows en Mac (QWERTY), offline (service worker), te installeren als app. Op een tablet zonder toetsenbord zegt de app dat er een toetsenbord nodig is.
 
 ## Bouwen en testen

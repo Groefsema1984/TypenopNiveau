@@ -1,4 +1,4 @@
-const BOUW = 'c3af1d13b1';
+const BOUW = 'd773ac63c7';
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
    pas je een link aan, kopieer het bestand dan naar alle repo's (zie de README van op-niveau.nl).
@@ -1154,7 +1154,23 @@ function start() {
    - stopt het oefenen netjes als de toegang afloopt (cursus: eenmalig, twee jaar); niets gaat verloren. */
 const GEZIN = { url: typeof window !== 'undefined' && typeof window.GEZIN_URL === 'string' ? window.GEZIN_URL : 'https://pgdnappzbdlukhtjpkhk.supabase.co', portaal: 'https://op-niveau.nl/account.html', app: 'typen' };
 const GEZIN_SLEUTEL_OUTBOX = 'typenopniveau-outbox';
-const GEZIN_KOPPEL = (() => { try { return (new URLSearchParams(location.search).get('koppel') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12); } catch (e) { return ''; } })();
+const GEZIN_SCHOON = c => String(c || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12);
+// iPad/iPhone in Safari (niet vanaf het beginscherm)
+const GEZIN_IOS_SAFARI = (() => { try { const ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  return ios && !(navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; } })();
+const GEZIN_KOPPEL = (() => { try {
+  const uitLink = GEZIN_SCHOON(new URLSearchParams(location.search).get('koppel'));
+  if (uitLink && GEZIN_IOS_SAFARI) {
+    // Koppellink geopend in Safari op de iPad: zonder manifest neemt iOS bij "Zet op beginscherm" dit adres (met de code) als startadres.
+    // Zo koppelt de app op het beginscherm zichzelf bij de eerste keer openen. Als reserve bewaren we de code ook 7 dagen in een cookie.
+    document.querySelectorAll('link[rel="manifest"]').forEach(l => l.remove());
+    document.cookie = 'opn-koppel=' + uitLink + ';max-age=604800;path=/;SameSite=Lax;Secure';
+  }
+  if (uitLink) return uitLink;
+  const m = GEZIN_IOS_SAFARI ? null : document.cookie.match(/(?:^|;\s*)opn-koppel=([A-Z0-9-]{8,12})/);
+  return m ? GEZIN_SCHOON(m[1]) : '';
+} catch (e) { return ''; } })();
+function gezinKoekjeWeg() { try { document.cookie = 'opn-koppel=;max-age=0;path=/;SameSite=Lax;Secure'; } catch (e) { } }
 let syncStatus = '', syncFout = '', _syncBezig = null, _vuil = false;
 
 const gezinAan = () => !!GEZIN.url;
@@ -1231,21 +1247,35 @@ async function gezinKoppel(code) {
   S.naam = j.naam || S.naam;
   if (j.staat) gezinNeemOver(j.staat);
   gezinStand(j.toegang); S.upd = Date.now(); bewaar(); _vuil = true;
-  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+  gezinKoekjeWeg(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
   return j;
 }
+// iPad/iPhone in de browser: de app op het beginscherm heeft een eigen geheugen, los van Safari.
+// Daarom eerst op het beginscherm zetten en dan in die app koppelen, anders moet het twee keer.
+function gezinEerstBeginscherm() { return GEZIN_IOS_SAFARI; }
+function gezinBeginschermUitleg() {
+  const deel = '<svg viewBox="0 0 24 24" width="22" height="22" aria-label="deel-icoon" style="vertical-align:-5px"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6v9h12v-9h-2" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linejoin="round"/></svg>';
+  return '<div class="kaart" id="gzIos" style="border:2px solid var(--knop);text-align:left;margin:12px 0"><h3 style="margin-top:0">📲 Zet Typen op Niveau op je beginscherm</h3><ol>' +
+    '<li>Tik op het deel-icoon ' + deel + ' en kies <b>Zet op beginscherm</b>, daarna <b>Voeg toe</b>.</li>' +
+    '<li>Open Typen op Niveau vanaf het beginscherm. De app koppelt dan vanzelf. Je hoeft niets te typen.</li></ol>' +
+    (GEZIN_KOPPEL ? '<p class="klein zacht">Vraagt de app toch om een code? Typ dan <b style="letter-spacing:1px">' + esc(GEZIN_KOPPEL) + '</b>. De code werkt 7 dagen, één keer.</p>' : '') + '</div>';
+}
 function schGezinKoppel() {
+  const ios = gezinEerstBeginscherm();
   band('Ouderaccount', 'Koppel dit apparaat', 'Met de koppelcode uit het ouderportaal bewaar je je voortgang veilig, ook op andere apparaten.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2><p class="zacht">Je ouder maakt de code in het ouderportaal. Hij is 15 minuten geldig.</p>' +
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2>' + (ios ? gezinBeginschermUitleg() + '<p class="zacht">Liever gewoon hier in de browser oefenen? Dat kan ook: koppel dan hieronder.</p>' : (GEZIN_KOPPEL ? '<p class="zacht">Even geduld, we koppelen dit apparaat…</p>' : '<p class="zacht">Je ouder maakt de code in het ouderportaal. Hij is 7 dagen geldig.</p>')) +
     '<input class="invoer" id="gzCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="12" value="' + esc(GEZIN_KOPPEL) + '">' +
-    '<div class="rij" style="margin-top:12px"><button class="knop" id="gzStart">Koppelen</button>' + (S.naam ? '<button class="terug" id="gzTerug">← Terug</button>' : '') + '</div><div id="gzMelding"></div></div></div>';
+    '<div class="rij" style="margin-top:12px"><button class="knop' + (ios ? ' zacht' : '') + '" id="gzStart">' + (ios ? 'Toch hier in de browser koppelen' : 'Koppelen') + '</button><button class="terug" id="gzTerug">← Terug</button></div><div id="gzMelding"></div>' +
+    '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? Maak een koppelcode in het <a href="' + GEZIN.portaal + '">ouderportaal</a> op op-niveau.nl. Nog geen cursus? <a href="' + GEZIN.portaal + '?kopen=typen">Koop de cursus</a>.</p></div></div>';
   const doe = async () => {
     const b = $('#gzStart'); b.disabled = true; $('#gzMelding').innerHTML = '';
     try { await gezinKoppel($('#gzCode').value); toast('Gekoppeld! Welkom, ' + S.naam + '.'); go('home'); }
-    catch (e) { $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze koppelcode klopt niet.') + '</div>'; b.disabled = false; }
+    catch (e) { if (navigator.onLine !== false) gezinKoekjeWeg(); $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze koppelcode klopt niet.') + '</div>'; b.disabled = false; }
   };
   $('#gzStart').onclick = doe; $('#gzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); });
-  const t = $('#gzTerug'); if (t) t.onclick = () => go('home');
+  const t = $('#gzTerug'); if (t) t.onclick = () => go(S.naam ? 'home' : 'voorpagina');
+  // koppellink op een laptop, Android of in de app op het beginscherm: meteen koppelen, niets typen
+  if (GEZIN_KOPPEL && !ios && !S.gezin && $('#gzCode').value) setTimeout(doe, 60);
 }
 
 // ---------- abonnement gestopt ----------
@@ -1291,7 +1321,9 @@ function gezinStart() {
   if (!gezinAan()) return null;
   setInterval(() => { if (_vuil || outbox().length) sync(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sync(); });
-  if (GEZIN_KOPPEL) return 'gezinKoppel';
+  // al gekoppeld (de app op het beginscherm opent altijd met hetzelfde adres): de code stil negeren
+  if (GEZIN_KOPPEL && S.gezin) { gezinKoekjeWeg(); try { if (location.search) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
+  else if (GEZIN_KOPPEL) return 'gezinKoppel';
   if (S.gezin) sync().then(() => { if (!gezinToegang() && SCHERM !== 'gezinGesloten') go('gezinGesloten'); });
   return null;
 }

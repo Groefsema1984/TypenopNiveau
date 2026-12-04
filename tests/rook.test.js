@@ -117,6 +117,58 @@ async function typAlles(p) {
       if (!(await p.$('a[href="https://op-niveau.nl/account.html?kopen=typen"]'))) throw new Error('proefles: kopen-link ontbreekt');
       await p.close();
     }
+    // koppelen via op-niveau.nl: iPad in Safari eerst naar het beginscherm, elders (en in de beginscherm-app) meteen automatisch
+    {
+      const IPAD = 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+      const nieuw = async (ua, standalone, antwoord) => {
+        const ctx = await b.newContext({ viewport: { width: 1024, height: 900 }, userAgent: ua });
+        const posts = [];
+        await ctx.route('https://pgdnappzbdlukhtjpkhk.supabase.co/**', async r => {
+          const d = JSON.parse(r.request().postData() || '{}'); posts.push(d.actie);
+          if (d.actie === 'koppel' && antwoord === 'fout') return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ fout: 'Deze koppelcode klopt niet.' }) });
+          const tot = new Date(Date.now() + 864e5 * 700).toISOString();
+          r.fulfill({ contentType: 'application/json', body: JSON.stringify(d.actie === 'koppel' ? { id: 'k1', code: 'geheim', naam: 'Proef', klas: '', toegang: { ok: true, tot, status: 'gekocht' } } : { toegang: { ok: true, tot }, verwerkt: [] }) });
+        });
+        await ctx.addInitScript(s => { if (s) Object.defineProperty(navigator, 'standalone', { get: () => true }); }, standalone);
+        return { ctx, posts };
+      };
+      const open = async (ctx, url, label) => { const p = await ctx.newPage(); p.on('pageerror', e => fouten.push(label + ': ' + e.message)); await p.goto('http://127.0.0.1:' + POORT + url); await wacht(400); return p; };
+      const koekje = async ctx => ((await ctx.cookies()).find(c => c.name === 'opn-koppel') || {}).value || '';
+      // 1. iPad in Safari: niet koppelen, manifest weg, code 7 dagen in het cookie, uitleg beginscherm
+      { const { ctx, posts } = await nieuw(IPAD, false);
+        const p = await open(ctx, '/?koppel=abcd-efgh', 'ipad-safari');
+        const r = await p.evaluate(() => ({ s: SCHERM, ios: !!document.querySelector('#gzIos'), mani: document.querySelectorAll('link[rel="manifest"]').length, code: document.querySelector('#gzIos').innerText.includes('ABCD-EFGH'), url: location.search }));
+        await p.screenshot({ path: path.join(MAP, 'typen-koppel-ipad.png') });
+        const c = (await ctx.cookies()).find(x => x.name === 'opn-koppel');
+        if (r.s !== 'gezinKoppel' || !r.ios || r.mani !== 0 || !r.code || r.url !== '?koppel=abcd-efgh') throw new Error('ipad-safari: ' + JSON.stringify(r));
+        if (!c || c.value !== 'ABCD-EFGH' || c.sameSite !== 'Lax' || !c.secure || c.expires - Date.now() / 1000 < 604000) throw new Error('ipad-safari: cookie ' + JSON.stringify(c));
+        if (posts.includes('koppel')) throw new Error('ipad-safari: koppelde al in Safari');
+        // ook zonder code in de link gebruikt Safari het cookie niet
+        const p2 = await open(ctx, '/', 'ipad-safari-2'); if (await p2.evaluate(() => SCHERM) !== 'voorpagina' || posts.includes('koppel')) throw new Error('ipad-safari: cookie gebruikt in Safari');
+        await ctx.close(); }
+      // 2. iPad vanaf het beginscherm met de code in het startadres: meteen koppelen, cookie en ?koppel weg; daarna code stil negeren
+      { const { ctx, posts } = await nieuw(IPAD, true);
+        await ctx.addCookies([{ name: 'opn-koppel', value: 'ABCD-EFGH', url: 'http://127.0.0.1:' + POORT }]);
+        const p = await open(ctx, '/?koppel=ABCD-EFGH', 'ipad-app'); await wacht(300);
+        const r = await p.evaluate(() => ({ s: SCHERM, g: !!S.gezin, url: location.search, mani: document.querySelectorAll('link[rel="manifest"]').length }));
+        if (r.s !== 'home' || !r.g || r.url !== '' || r.mani !== 1 || await koekje(ctx)) throw new Error('ipad-app: ' + JSON.stringify(r));
+        const n = posts.filter(x => x === 'koppel').length;
+        const p2 = await open(ctx, '/?koppel=ABCD-EFGH', 'ipad-app-2');
+        const r2 = await p2.evaluate(() => ({ s: SCHERM, url: location.search }));
+        if (r2.s === 'gezinKoppel' || r2.url !== '' || posts.filter(x => x === 'koppel').length !== n) throw new Error('ipad-app: al gekoppeld, maar ' + JSON.stringify(r2));
+        await ctx.close(); }
+      // 3. laptop: code uit het cookie koppelt meteen; bij een foute code gaat het cookie weg
+      { const { ctx, posts } = await nieuw(undefined, false);
+        await ctx.addCookies([{ name: 'opn-koppel', value: 'ABCD-EFGH', url: 'http://127.0.0.1:' + POORT }]);
+        const p = await open(ctx, '/', 'laptop'); await wacht(300);
+        if (await p.evaluate(() => SCHERM) !== 'home' || !posts.includes('koppel') || await koekje(ctx)) throw new Error('laptop: cookie koppelde niet');
+        await ctx.close(); }
+      { const { ctx } = await nieuw(undefined, false, 'fout');
+        const p = await open(ctx, '/?koppel=ABCD-EFGH', 'laptop-fout'); await wacht(300);
+        const r = await p.evaluate(() => ({ s: SCHERM, m: document.querySelector('#gzMelding').innerText }));
+        if (r.s !== 'gezinKoppel' || !r.m.includes('klopt niet') || await koekje(ctx)) throw new Error('laptop-fout: ' + JSON.stringify(r));
+        await ctx.close(); }
+    }
   } finally { await b.close(); srv.kill(); }
   assert.deepStrictEqual(fouten, [], fouten.join('\n'));
   console.log('rooktest geslaagd');

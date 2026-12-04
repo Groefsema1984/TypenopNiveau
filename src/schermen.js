@@ -12,7 +12,7 @@ function profiel() {
   const m = $('#menu');
   if (m) m.innerHTML = SCHERM === 'voorpagina' ? '<a href="' + VP.basis + '#apps">De apps</a><a href="#zo-werkt-het" id="menuZo">Zo werkt het</a><a href="' + VP.basis + 'prijzen.html">Prijzen</a><a href="' + VP.basis + '#scholen">Voor scholen</a>' : '';
   const mz = $('#menuZo'); if (mz) mz.onclick = e => { e.preventDefault(); vpNaar('zo-werkt-het'); };
-  if (SCHERM === 'voorpagina') { p.innerHTML = '<a class="kopnavlink" href="' + VP.basis + 'account.html">Ouderportaal</a><a class="knop oranje kopaanmeld" href="#inloggen" id="kopInloggen">Inloggen leerling</a>'; $('#kopInloggen').onclick = e => { e.preventDefault(); go(gezinAan() ? 'gezinKoppel' : 'welkom'); }; return; }
+  if (SCHERM === 'voorpagina') { p.innerHTML = '<a class="kopnavlink" href="' + VP.basis + 'account.html">Inloggen</a><a class="knop oranje kopaanmeld" href="' + VP.basis + 'account.html?aanmelden=1">Aanmelden</a>'; return; }
   p.innerHTML = S.naam ? '<span class="chip" title="Typ-sterren">' + ster(1) + ' ' + S.sterren + '</span><button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '" title="Geluid aan of uit">' + (S.stem ? '🔊' : '🔇') + '</button><button class="chip knopje" id="ouderknop">Ouders</button>' : '';
   const st = $('#stemknop'); if (st) st.onclick = () => { S.stem = !S.stem; bewaar(); profiel(); };
   const ok = $('#ouderknop'); if (ok) ok.onclick = () => go('ouder');

@@ -28,6 +28,10 @@ async function typAlles(p) {
       if (!vp.film || vp.n !== 6) throw new Error(breed + ': voorpagina mist filmpje of schermen ' + JSON.stringify(vp));
       if (vp.breed > breed) throw new Error(breed + ': voorpagina is breder dan het scherm (' + vp.breed + ')');
       await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-voorpagina.png'), fullPage: true });
+      // kop en "Al een account?" zoals de andere apps: Inloggen en Aanmelden op op-niveau.nl, geen ouderportaal
+      const kop = await p.evaluate(() => ({ kop: [...document.querySelectorAll('#profiel a')].map(a => a.textContent + '|' + a.getAttribute('href')), tekst: document.body.innerText, koppel: !!document.querySelector('#vpKoppel') }));
+      if (kop.kop.join() !== 'Inloggen|https://op-niveau.nl/account.html,Aanmelden|https://op-niveau.nl/account.html?aanmelden=1') throw new Error(breed + ': kop ' + kop.kop.join());
+      if (/ouderportaal|inloggen leerling/i.test(kop.tekst) || !kop.koppel) throw new Error(breed + ': voorpagina noemt ouderportaal of mist de koppellink');
       await p.click('#vpBegin'); await wacht(150);
       if (breed === 390) await p.click('[data-doel="vo"]');
       await p.fill('#nm', 'Test'); await p.click('#ok'); await wacht(200);
@@ -133,6 +137,14 @@ async function typAlles(p) {
         return { ctx, posts };
       };
       const open = async (ctx, url, label) => { const p = await ctx.newPage(); p.on('pageerror', e => fouten.push(label + ': ' + e.message)); await p.goto('http://127.0.0.1:' + POORT + url); await wacht(400); return p; };
+      // codeveld: hoofdletters en streepje vanzelf, plakken met tekst eromheen werkt
+      { const { ctx } = await nieuw(undefined, false); const p = await open(ctx, '/', 'codeveld');
+        await p.evaluate(() => go('gezinKoppel')); await p.click('#gzCode'); await p.keyboard.type('abcdefgh');
+        const getypt = await p.inputValue('#gzCode');
+        await p.fill('#gzCode', ''); await p.evaluate(() => { const el = document.querySelector('#gzCode'); el.value = 'Code: wxyz 1234 (7 dagen)'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+        const geplakt = await p.inputValue('#gzCode');
+        if (getypt !== 'ABCD-EFGH' || geplakt !== 'WXYZ-1234') throw new Error('codeveld: ' + getypt + ' / ' + geplakt);
+        await ctx.close(); }
       const koekje = async ctx => ((await ctx.cookies()).find(c => c.name === 'opn-koppel') || {}).value || '';
       // 1. iPad in Safari: niet koppelen, manifest weg, code 7 dagen in het cookie, uitleg beginscherm
       { const { ctx, posts } = await nieuw(IPAD, false);

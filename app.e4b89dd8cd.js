@@ -1,4 +1,4 @@
-const BOUW = '164c8ae4be';
+const BOUW = 'e4b89dd8cd';
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
    pas je een link aan, kopieer het bestand dan naar alle repo's (zie de README van op-niveau.nl).
@@ -1336,6 +1336,8 @@ async function gezinPost(d) {
   if (!r.ok || j.fout) { const f = new Error(j.fout || j.error || ('Fout ' + r.status)); f.status = r.status; throw f; }
   return j;
 }
+// de server kent dit apparaat niet meer: de ouder ontkoppelde het of verwijderde het account
+const gezinOntkoppeld = () => !!(S.gezin && S.toegang && S.toegang.status === 'ontkoppeld');
 function gezinStand(t) { if (!t) return; const was = gezinToegang(); S.toegang = { ok: !!t.ok, tot: t.tot ? +new Date(t.tot) || t.tot : 0, status: t.status || '' }; try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { } return was; }
 
 // ---------- koppelen ----------
@@ -1373,11 +1375,17 @@ function schGezinKoppel() {
   $('#gzStart').onclick = doe; $('#gzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); });
   const t = $('#gzTerug'); if (t) t.onclick = () => go(S.naam ? 'home' : 'voorpagina');
   // koppellink op een laptop, Android of in de app op het beginscherm: meteen koppelen, niets typen
-  if (GEZIN_KOPPEL && !ios && !S.gezin && $('#gzCode').value) setTimeout(doe, 60);
+  if (GEZIN_KOPPEL && !ios && (!S.gezin || gezinOntkoppeld()) && $('#gzCode').value) setTimeout(doe, 60);
 }
 
 // ---------- abonnement gestopt ----------
 function schGezinGesloten() {
+  if (gezinOntkoppeld()) {
+    band('Niet meer gekoppeld', 'Dit apparaat is niet meer gekoppeld', '');
+    app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Niet meer gekoppeld</span><h2>Dit apparaat is niet meer gekoppeld</h2><p>Je ouder of verzorger heeft dit apparaat losgekoppeld of het account gestopt. Wil je weer oefenen? Vraag je ouder om een nieuwe koppellink van op-niveau.nl en open die op dit apparaat.</p>' +
+      '<div class="rij" style="margin-top:12px"><button class="knop" id="gzNieuw">Ik heb een nieuwe code</button></div></div></div>';
+    $('#gzNieuw').onclick = () => go('gezinKoppel'); return;
+  }
   band('Even pauze', 'De toegang is verlopen', '');
   app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Even pauze</span><h2>Oefenen kan nu niet</h2><p>De toegang tot Typen op Niveau is verlopen. Vraag je ouder om in te loggen op op-niveau.nl. Alles wat je geleerd hebt, blijft bewaard.</p>' +
     '<div class="rij" style="margin-top:12px"><button class="knop" id="gzOpnieuw">Opnieuw proberen</button><a class="knop zacht" href="' + GEZIN.portaal + '" target="_blank" rel="noopener">Inloggen op op-niveau.nl</a></div></div></div>';
@@ -1400,7 +1408,12 @@ function sync() {
       }
       syncStatus = 'ok'; syncFout = '';
       if (was && !gezinToegang() && SCHERM !== 'gezinGesloten') go('gezinGesloten');
-    } catch (e) { syncStatus = 'fout'; syncFout = e.message || ''; }
+    } catch (e) {
+      if (e.status === 401) {   // niet (meer) gekoppeld: hier stopt het oefenen
+        S.toegang = { ok: false, tot: 0, status: 'ontkoppeld' }; zetOutbox([]); try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (_) { }
+        syncStatus = 'ok'; syncFout = ''; if (SCHERM !== 'gezinGesloten') go('gezinGesloten');
+      } else { syncStatus = 'fout'; syncFout = e.message || ''; }
+    }
     finally { _syncBezig = null; }
   })();
   return _syncBezig;
@@ -1420,7 +1433,7 @@ function gezinStart() {
   setInterval(() => { if (_vuil || outbox().length) sync(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sync(); });
   // al gekoppeld (de app op het beginscherm opent altijd met hetzelfde adres): de code stil negeren
-  if (GEZIN_KOPPEL && S.gezin) { gezinKoekjeWeg(); try { if (location.search) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
+  if (GEZIN_KOPPEL && S.gezin && !gezinOntkoppeld()) { gezinKoekjeWeg(); try { if (location.search) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
   else if (GEZIN_KOPPEL) return 'gezinKoppel';
   if (S.gezin) sync().then(() => { if (!gezinToegang() && SCHERM !== 'gezinGesloten') go('gezinGesloten'); });
   return null;

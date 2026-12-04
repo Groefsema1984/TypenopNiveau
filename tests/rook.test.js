@@ -132,15 +132,16 @@ async function typAlles(p) {
       const IPAD = 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
       const nieuw = async (ua, standalone, antwoord) => {
         const ctx = await b.newContext({ viewport: { width: 1024, height: 900 }, userAgent: ua });
-        const posts = [];
+        const posts = []; const stand = { los: false };
         await ctx.route('https://pgdnappzbdlukhtjpkhk.supabase.co/**', async r => {
           const d = JSON.parse(r.request().postData() || '{}'); posts.push(d.actie);
+          if (d.actie === 'sync2' && stand.los) return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ fout: 'Dit apparaat is niet (meer) gekoppeld.' }) });
           if (d.actie === 'koppel' && antwoord === 'fout') return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ fout: 'Deze koppelcode klopt niet.' }) });
           const tot = new Date(Date.now() + 864e5 * 700).toISOString();
           r.fulfill({ contentType: 'application/json', body: JSON.stringify(d.actie === 'koppel' ? { id: 'k1', code: 'geheim', naam: 'Proef', klas: '', toegang: { ok: true, tot, status: 'gekocht' } } : { toegang: { ok: true, tot }, verwerkt: [] }) });
         });
         await ctx.addInitScript(s => { if (s) Object.defineProperty(navigator, 'standalone', { get: () => true }); }, standalone);
-        return { ctx, posts };
+        return { ctx, posts, stand };
       };
       const open = async (ctx, url, label) => { const p = await ctx.newPage(); p.on('pageerror', e => fouten.push(label + ': ' + e.message)); await p.goto('http://127.0.0.1:' + POORT + url); await wacht(400); return p; };
       // codeveld: hoofdletters en streepje vanzelf, plakken met tekst eromheen werkt
@@ -180,6 +181,17 @@ async function typAlles(p) {
         await ctx.addCookies([{ name: 'opn-koppel', value: 'ABCD-EFGH', url: 'http://127.0.0.1:' + POORT }]);
         const p = await open(ctx, '/', 'laptop'); await wacht(300);
         if (await p.evaluate(() => SCHERM) !== 'home' || !posts.includes('koppel') || await koekje(ctx)) throw new Error('laptop: cookie koppelde niet');
+        await ctx.close(); }
+      // 4. ouder ontkoppelt of verwijdert het account: server geeft 401, de app stopt; een nieuwe koppellink werkt weer
+      { const { ctx, posts, stand } = await nieuw(undefined, false);
+        const p = await open(ctx, '/?koppel=ABCD-EFGH', 'ontkoppeld'); await wacht(300);
+        stand.los = true; await p.evaluate(() => sync()); await wacht(200);
+        const r = await p.evaluate(() => ({ s: SCHERM, st: S.toegang && S.toegang.status, t: document.querySelector('#app').textContent, les: (go('les', 'l2'), SCHERM) }));
+        if (r.s !== 'gezinGesloten' || r.st !== 'ontkoppeld' || !r.t.includes('niet meer gekoppeld') || r.les !== 'gezinGesloten') throw new Error('ontkoppeld: ' + JSON.stringify({ s: r.s, st: r.st, les: r.les }));
+        stand.los = false; const n = posts.filter(x => x === 'koppel').length;
+        const p2 = await open(ctx, '/?koppel=WXYZ-1234', 'ontkoppeld-2'); await wacht(300);
+        const r2 = await p2.evaluate(() => ({ s: SCHERM, ok: gezinToegang() }));
+        if (r2.s !== 'home' || !r2.ok || posts.filter(x => x === 'koppel').length !== n + 1) throw new Error('ontkoppeld: nieuwe link koppelt niet ' + JSON.stringify(r2));
         await ctx.close(); }
       { const { ctx } = await nieuw(undefined, false, 'fout');
         const p = await open(ctx, '/?koppel=ABCD-EFGH', 'laptop-fout'); await wacht(300);

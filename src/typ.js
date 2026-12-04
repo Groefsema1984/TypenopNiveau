@@ -83,6 +83,8 @@ function typSessie(houder, tekst, opt) {
     if (opt.seconden && T.start) { s.ms = opt.seconden * 1000; s.apm = apmVan(T.i, s.ms); }
     if (opt.haas) s.haasWint = !(T.i >= tekst.length && s.ms <= tekst.length / opt.haas * 60000);
     const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + Math.round(s.ms / 1000);
+    // groeilijn voor ouders: de hoogste snelheid van vandaag (alleen een getal per dag)
+    if (T.start && s.ms >= 20000 && s.nk >= 85 && s.apm > 0) { S.apmDag = S.apmDag || {}; S.apmDag[d] = Math.max(S.apmDag[d] || 0, s.apm); }
     if (T.start) gezinEvent({ t: 'item', soort: opt.soort || 'typ', goed: s.nk >= 90, sec: Math.round(s.ms / 1000), apm: s.apm, nk: s.nk });
     bewaar();
     vang.blur(); markeer(hulpvak, null);

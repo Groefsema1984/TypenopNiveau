@@ -425,6 +425,14 @@ body[data-scherm=voorpagina] .bandhero .vpknoppen .knop.groot{font-size:16px;pad
 .onder .wm img{height:34px}
 @media (max-width:560px){.topnav .rij1,.bandhero,.onder .in{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
 @media (min-width:641px){.topnav .menu a{font-size:14.4px;padding:6px 13px}}
+/* Voor ouders: oefentijd per dag en groeilijn (zelfde als Rekenen en Taal) */
+.og-kop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.og-wissel{display:inline-flex;border:1px solid var(--lijn);border-radius:999px;overflow:hidden}
+.og-knop{border:0;background:transparent;color:inherit;font:inherit;font-size:14px;padding:5px 14px;cursor:pointer;min-height:32px}
+.og-knop.aan{background:var(--knop);color:#fff;font-weight:700}
+.og-staaf{width:100%;max-width:420px;height:auto;display:block}
+.og-groei{width:100%;height:auto;display:block;margin-top:6px}
+.og-as{font-size:11px;fill:var(--zacht)}
 
 </style>
 </head>
@@ -449,7 +457,7 @@ body[data-scherm=voorpagina] .bandhero .vpknoppen .knop.groot{font-size:16px;pad
 </header>
 <div id="app"></div>
 <footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span data-sociaal></span></div></footer>
-<script src="app.3883f017a4.js"></script>
+<script src="app.164c8ae4be.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

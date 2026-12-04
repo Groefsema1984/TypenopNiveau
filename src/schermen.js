@@ -340,19 +340,19 @@ function schOuder() {
     });
     toon(); return;
   }
-  const dagen = Object.keys(S.tijd).sort().slice(-14), totaal = Object.values(S.tijd).reduce((a, b) => a + b, 0);
+  const totaal = Object.values(S.tijd).reduce((a, b) => a + b, 0);
   const zwak = zwaksteToetsen(mijnTekens(), 6).filter(t => S.k[t] && S.k[t].g + S.k[t].f >= 5);
   let h = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<h1>Voortgang van ' + esc(S.naam) + '</h1></div>' +
     '<div class="kaart"><div class="cijfers links"><div><b>' + LESSEN.filter(l => lesKlaar(l.id)).length + '/' + LESSEN.length + '</b><span>lessen gehaald</span></div><div><b>' + (S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : '-') + '</b><span>beste snelheid (apm)</span></div><div><b>' + Math.round(totaal / 60) + '</b><span>minuten getypt</span></div><div><b>' + DIPLOMAS.filter(d => S.diplomas[d.id]).map(d => d.id).join(', ') + (DIPLOMAS.some(d => S.diplomas[d.id]) ? '' : '-') + '</b><span>diploma\'s</span></div></div></div>' +
+    ogKaart(S.naam) +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Snelheid per test</span>' + grafiek(S.tests.slice(-20)) + '<p class="klein zacht" style="margin:8px 0 0">Aanslagen per minuut tellen alleen goed getypte tekens. Ter vergelijking: na een typcursus typen kinderen in groep 7 en 8 vaak 100 tot 150 aanslagen per minuut.</p></div>' +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Lessen</span><table><thead><tr><th>Les</th><th>Gehaald</th><th>Beste apm</th><th>Beste % goed</th></tr></thead><tbody>' + LESSEN.filter(l => S.les[l.id]).map(l => '<tr><td>' + (l.i + 1) + '. ' + esc(l.naam) + '</td><td>' + (lesKlaar(l.id) ? drieSterren(lesSterren(l.id)) : 'nog niet') + '</td><td>' + (l.sneltoets ? '-' : S.les[l.id].apm) + '</td><td>' + S.les[l.id].nk + '%</td></tr>').join('') + '</tbody></table>' + (Object.keys(S.les).length ? '' : '<p class="zacht klein">Nog geen lessen gedaan.</p>') + '</div>' +
     (zwak.length ? '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Toetsen die nog lastig zijn</span><p class="klein" style="margin:8px 0 0">' + zwak.map(t => '<span class="kbd">' + esc(t) + '</span> ' + Math.round(100 * S.k[t].f / (S.k[t].g + S.k[t].f)) + '% fout').join(' · ') + '</p><p class="klein zacht" style="margin:6px 0 0">Met Slim oefenen komen deze toetsen vaker terug.</p></div>' : '') +
-    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Tijd per dag (laatste 14 dagen)</span><div class="dagen">' + (dagen.length ? dagen.map(d => '<div><i style="height:' + Math.min(100, S.tijd[d] / 12) + '%"></i><span>' + d.slice(8) + '-' + d.slice(5, 7) + '</span></div>').join('') : '<p class="zacht klein">Nog niets geoefend.</p>') + '</div></div>' +
     gezinOuderKaart() +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Instellingen</span><p class="klein" style="margin:10px 0 6px"><b>Voor wie?</b> Dit verandert de toon en de look.</p><div class="kiezer"><button class="chip knopje' + (isVO() ? '' : ' aan') + '" data-zetdoel="po">Basisschool</button><button class="chip knopje' + (isVO() ? ' aan' : '') + '" data-zetdoel="vo">Middelbare school of volwassen</button></div>' +
     '<p class="klein" style="margin:14px 0 6px"><b>Lessen op slot?</b> Normaal gaat een les open als de vorige gehaald is. Kan uw kind al een beetje typen, dan kunt u alles openzetten.</p><div class="kiezer"><button class="chip knopje' + (S.open ? '' : ' aan') + '" data-open="0">Stap voor stap vrijspelen</button><button class="chip knopje' + (S.open ? ' aan' : '') + '" data-open="1">Alles open</button></div>' +
     '<div class="rij" style="margin-top:14px"><button class="knop zacht klein" id="pinWeg">Pincode wijzigen</button><button class="knop zacht klein" id="wis">Alle voortgang wissen</button></div><div id="wisvak"></div></div></div>';
-  app().innerHTML = h; knoppenTerug(); gezinOuderKnoppen();
+  app().innerHTML = h; knoppenTerug(); gezinOuderKnoppen(); ogKnoppen();
   document.querySelectorAll('[data-zetdoel]').forEach(b => b.onclick = () => { S.doelgroep = b.dataset.zetdoel; bewaar(); go('ouder'); });
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { S.open = b.dataset.open === '1'; bewaar(); go('ouder'); });
   $('#pinWeg').onclick = () => { S.pin = ''; bewaar(); OUDER_OK = false; go('ouder'); };

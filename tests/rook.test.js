@@ -100,6 +100,12 @@ async function typAlles(p) {
       await p.evaluate(() => go('home')); await wacht(100);
       await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-home.png'), fullPage: true });
       await p.click('#ouderknop'); for (const k of '1234') await p.click('[data-p="' + k + '"]'); await wacht(200);
+      // Voor ouders: "Zo oefende" (week/maand) en "Zo groeit" (aanslagen per minuut), zoals Rekenen en Taal
+      { const og = await p.evaluate(() => ({ staaf: document.querySelectorAll('#ogStaaf rect').length, tekst: document.body.textContent }));
+        if (og.staaf !== 7 || !og.tekst.includes('Zo oefende') || !og.tekst.includes('Zo groeit')) throw new Error(breed + ': oudergrafiek ' + og.staaf);
+        await p.click('.og-knop[data-m="maand"]'); if (await p.evaluate(() => document.querySelectorAll('#ogStaaf rect').length) !== 30) throw new Error(breed + ': maand toont geen 30 dagen');
+        const lijn = await p.evaluate(() => { const d = n => vandaag(Date.now() - n * 864e5); S.apmDag = { [d(9)]: 40, [d(5)]: 55, [d(1)]: 70 }; go('ouder'); return document.querySelectorAll('.og-groei circle').length; });
+        if (lijn < 3) throw new Error(breed + ': groeilijn heeft ' + lijn + ' punten'); }
       await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-ouders.png'), fullPage: true });
       await p.evaluate(() => go('houding')); await wacht(100);
       await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-houding.png'), fullPage: true });

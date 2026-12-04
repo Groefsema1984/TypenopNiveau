@@ -1,4 +1,4 @@
-const BOUW = '3883f017a4';
+const BOUW = '164c8ae4be';
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
    pas je een link aan, kopieer het bestand dan naar alle repo's (zie de README van op-niveau.nl).
@@ -659,6 +659,8 @@ function typSessie(houder, tekst, opt) {
     if (opt.seconden && T.start) { s.ms = opt.seconden * 1000; s.apm = apmVan(T.i, s.ms); }
     if (opt.haas) s.haasWint = !(T.i >= tekst.length && s.ms <= tekst.length / opt.haas * 60000);
     const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + Math.round(s.ms / 1000);
+    // groeilijn voor ouders: de hoogste snelheid van vandaag (alleen een getal per dag)
+    if (T.start && s.ms >= 20000 && s.nk >= 85 && s.apm > 0) { S.apmDag = S.apmDag || {}; S.apmDag[d] = Math.max(S.apmDag[d] || 0, s.apm); }
     if (T.start) gezinEvent({ t: 'item', soort: opt.soort || 'typ', goed: s.nk >= 90, sec: Math.round(s.ms / 1000), apm: s.apm, nk: s.nk });
     bewaar();
     vang.blur(); markeer(hulpvak, null);
@@ -1119,19 +1121,19 @@ function schOuder() {
     });
     toon(); return;
   }
-  const dagen = Object.keys(S.tijd).sort().slice(-14), totaal = Object.values(S.tijd).reduce((a, b) => a + b, 0);
+  const totaal = Object.values(S.tijd).reduce((a, b) => a + b, 0);
   const zwak = zwaksteToetsen(mijnTekens(), 6).filter(t => S.k[t] && S.k[t].g + S.k[t].f >= 5);
   let h = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<h1>Voortgang van ' + esc(S.naam) + '</h1></div>' +
     '<div class="kaart"><div class="cijfers links"><div><b>' + LESSEN.filter(l => lesKlaar(l.id)).length + '/' + LESSEN.length + '</b><span>lessen gehaald</span></div><div><b>' + (S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : '-') + '</b><span>beste snelheid (apm)</span></div><div><b>' + Math.round(totaal / 60) + '</b><span>minuten getypt</span></div><div><b>' + DIPLOMAS.filter(d => S.diplomas[d.id]).map(d => d.id).join(', ') + (DIPLOMAS.some(d => S.diplomas[d.id]) ? '' : '-') + '</b><span>diploma\'s</span></div></div></div>' +
+    ogKaart(S.naam) +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Snelheid per test</span>' + grafiek(S.tests.slice(-20)) + '<p class="klein zacht" style="margin:8px 0 0">Aanslagen per minuut tellen alleen goed getypte tekens. Ter vergelijking: na een typcursus typen kinderen in groep 7 en 8 vaak 100 tot 150 aanslagen per minuut.</p></div>' +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Lessen</span><table><thead><tr><th>Les</th><th>Gehaald</th><th>Beste apm</th><th>Beste % goed</th></tr></thead><tbody>' + LESSEN.filter(l => S.les[l.id]).map(l => '<tr><td>' + (l.i + 1) + '. ' + esc(l.naam) + '</td><td>' + (lesKlaar(l.id) ? drieSterren(lesSterren(l.id)) : 'nog niet') + '</td><td>' + (l.sneltoets ? '-' : S.les[l.id].apm) + '</td><td>' + S.les[l.id].nk + '%</td></tr>').join('') + '</tbody></table>' + (Object.keys(S.les).length ? '' : '<p class="zacht klein">Nog geen lessen gedaan.</p>') + '</div>' +
     (zwak.length ? '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Toetsen die nog lastig zijn</span><p class="klein" style="margin:8px 0 0">' + zwak.map(t => '<span class="kbd">' + esc(t) + '</span> ' + Math.round(100 * S.k[t].f / (S.k[t].g + S.k[t].f)) + '% fout').join(' · ') + '</p><p class="klein zacht" style="margin:6px 0 0">Met Slim oefenen komen deze toetsen vaker terug.</p></div>' : '') +
-    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Tijd per dag (laatste 14 dagen)</span><div class="dagen">' + (dagen.length ? dagen.map(d => '<div><i style="height:' + Math.min(100, S.tijd[d] / 12) + '%"></i><span>' + d.slice(8) + '-' + d.slice(5, 7) + '</span></div>').join('') : '<p class="zacht klein">Nog niets geoefend.</p>') + '</div></div>' +
     gezinOuderKaart() +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Instellingen</span><p class="klein" style="margin:10px 0 6px"><b>Voor wie?</b> Dit verandert de toon en de look.</p><div class="kiezer"><button class="chip knopje' + (isVO() ? '' : ' aan') + '" data-zetdoel="po">Basisschool</button><button class="chip knopje' + (isVO() ? ' aan' : '') + '" data-zetdoel="vo">Middelbare school of volwassen</button></div>' +
     '<p class="klein" style="margin:14px 0 6px"><b>Lessen op slot?</b> Normaal gaat een les open als de vorige gehaald is. Kan uw kind al een beetje typen, dan kunt u alles openzetten.</p><div class="kiezer"><button class="chip knopje' + (S.open ? '' : ' aan') + '" data-open="0">Stap voor stap vrijspelen</button><button class="chip knopje' + (S.open ? ' aan' : '') + '" data-open="1">Alles open</button></div>' +
     '<div class="rij" style="margin-top:14px"><button class="knop zacht klein" id="pinWeg">Pincode wijzigen</button><button class="knop zacht klein" id="wis">Alle voortgang wissen</button></div><div id="wisvak"></div></div></div>';
-  app().innerHTML = h; knoppenTerug(); gezinOuderKnoppen();
+  app().innerHTML = h; knoppenTerug(); gezinOuderKnoppen(); ogKnoppen();
   document.querySelectorAll('[data-zetdoel]').forEach(b => b.onclick = () => { S.doelgroep = b.dataset.zetdoel; bewaar(); go('ouder'); });
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { S.open = b.dataset.open === '1'; bewaar(); go('ouder'); });
   $('#pinWeg').onclick = () => { S.pin = ''; bewaar(); OUDER_OK = false; go('ouder'); };
@@ -1423,6 +1425,66 @@ function gezinStart() {
   if (S.gezin) sync().then(() => { if (!gezinToegang() && SCHERM !== 'gezinGesloten') go('gezinGesloten'); });
   return null;
 }
+
+// ===== Voor ouders: oefentijd per dag (deze week of deze maand) en de groeilijn van de typsnelheid =====
+// Zelfde blokken als in Rekenen en Taal. Alles komt uit wat al op het apparaat staat: S.tijd (seconden per dag),
+// S.apmDag (beste aanslagen per minuut per dag), S.tests (snelheidstests) en S.diplomas. Geen namen of andere persoonsgegevens.
+let OG_MODUS = 'week';
+function ogDagen(n) {
+  const nu = new Date(), l = [];
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() - i); l.push({ d, m: Math.round(((S.tijd || {})[vandaag(d.getTime())] || 0) / 60) }); }
+  return l;
+}
+function ogStaafjes(modus) {
+  const n = modus === 'maand' ? 30 : 7, l = ogDagen(n), max = Math.max(15, ...l.map(x => x.m));
+  const B = n > 7 ? 10 : 34, G = n > 7 ? 3 : 12, H = 90, W = n * (B + G) - G;
+  const label = (x, i) => n === 7 ? x.d.toLocaleDateString('nl-NL', { weekday: 'short' }).replace('.', '') : (x.d.getDay() === 1 || i === n - 1 ? String(x.d.getDate()) : '');
+  const o = l.map((x, i) => { const h = x.m ? Math.max(3, Math.round(H * x.m / max)) : 0, X = i * (B + G);
+    return '<g><title>' + x.d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }) + ': ' + x.m + ' min</title>'
+      + '<rect x="' + X + '" y="' + (H - h + 14) + '" width="' + B + '" height="' + Math.max(h, 1) + '" rx="' + (n > 7 ? 2 : 4) + '" fill="' + (x.m ? (i === n - 1 ? 'var(--knop)' : 'var(--acc)') : 'var(--lijn)') + '"></rect>'
+      + (x.m && n === 7 ? '<text x="' + (X + B / 2) + '" y="' + (H - h + 10) + '" text-anchor="middle" class="og-as">' + x.m + '</text>' : '')
+      + '<text x="' + (X + B / 2) + '" y="' + (H + 30) + '" text-anchor="middle" class="og-as">' + label(x, i) + '</text></g>'; }).join('');
+  const tot = l.reduce((t, x) => t + x.m, 0), dagen = l.filter(x => x.m).length;
+  return '<svg class="og-staaf" viewBox="0 0 ' + W + ' ' + (H + 36) + '" role="img" aria-label="Minuten geoefend per dag">' + o + '</svg>' +
+    '<p class="klein" style="margin:4px 0 0"><b>' + tot + (tot === 1 ? ' minuut' : ' minuten') + '</b> geoefend, op ' + dagen + ' van de ' + n + ' dagen.' + (n === 30 ? ' Onder de staafjes staan de maandagen.' : '') + '</p>';
+}
+// per dag de hoogste snelheid uit lessen, trainingen, snelheidstests en diploma's
+function ogGroeiPunten() {
+  const per = {};
+  const zet = (dag, apm) => { if (apm > 0 && (!per[dag] || apm > per[dag])) per[dag] = apm; };
+  Object.entries(S.apmDag || {}).forEach(([d, a]) => zet(d, +a));
+  (S.tests || []).forEach(x => x && x.t && zet(vandaag(x.t), x.apm));
+  Object.values(S.diplomas || {}).forEach(x => x && x.t && zet(vandaag(x.t), x.apm));
+  return Object.keys(per).sort().map(d => ({ t: +new Date(d + 'T12:00:00'), y: per[d], d }));
+}
+function ogGroei(naam) {
+  const p = ogGroeiPunten(), DAG_MS = 864e5;
+  if (p.length < 2 || p[p.length - 1].t - p[0].t < 3 * DAG_MS) return '<p class="zacht">Na een paar dagen oefenen ziet u hier hoe ' + esc(naam) + ' groeit.</p>';
+  const W = 360, H = 190, L = 40, R = 8, T = 8, Bm = 26;
+  const t0 = p[0].t, t1 = Math.max(p[p.length - 1].t, t0 + DAG_MS);
+  const stap = Math.max(...p.map(q => q.y)) > 120 ? 50 : 25, y1 = Math.max(stap * 2, Math.ceil(Math.max(...p.map(q => q.y)) / stap) * stap);
+  const X = t => L + (W - L - R) * (t - t0) / (t1 - t0), Y = y => T + (H - T - Bm) * (1 - y / y1);
+  let o = '';
+  for (let k = 0; k <= y1; k += stap) o += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(k).toFixed(1) + '" y2="' + Y(k).toFixed(1) + '" stroke="var(--lijn)"></line><text x="' + (L - 6) + '" y="' + (Y(k) + 4).toFixed(1) + '" text-anchor="end" class="og-as">' + k + '</text>';
+  const fmt = t => new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+  o += '<text x="' + L + '" y="' + (H - 8) + '" class="og-as">' + fmt(t0) + '</text><text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" class="og-as">' + fmt(t1) + '</text>';
+  o += '<polyline points="' + p.map(q => X(q.t).toFixed(1) + ',' + Y(q.y).toFixed(1)).join(' ') + '" fill="none" stroke="var(--knop)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polyline>';
+  o += p.map(q => '<circle cx="' + X(q.t).toFixed(1) + '" cy="' + Y(q.y).toFixed(1) + '" r="4" fill="var(--knop)"><title>' + esc(fmt(q.t)) + ': ' + q.y + ' aanslagen per minuut</title></circle>').join('');
+  return '<svg class="og-groei" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Groeilijn: de typsnelheid van ' + esc(naam) + ' over de tijd">' + o + '</svg>' +
+    '<p class="klein zacht" style="margin:4px 0 0">Elke stip is de hoogste snelheid van die dag, in aanslagen per minuut. Alleen goed getypte tekens tellen mee.</p>';
+}
+function ogModus(m) {
+  OG_MODUS = m; const el = $('#ogStaaf'); if (el) el.innerHTML = ogStaafjes(m);
+  document.querySelectorAll('.og-knop').forEach(b => b.classList.toggle('aan', b.dataset.m === m));
+}
+function ogKaart(naam) {
+  return '<div class="kaart" style="margin-top:16px"><div class="og-kop"><span class="eyebrow">Zo oefende ' + esc(naam) + '</span>' +
+    '<span class="og-wissel"><button class="og-knop' + (OG_MODUS === 'week' ? ' aan' : '') + '" data-m="week" type="button">Week</button><button class="og-knop' + (OG_MODUS === 'maand' ? ' aan' : '') + '" data-m="maand" type="button">Maand</button></span></div>' +
+    '<div id="ogStaaf">' + ogStaafjes(OG_MODUS) + '</div></div>' +
+    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Zo groeit ' + esc(naam) + '</span>' + ogGroei(naam) + '</div>';
+}
+// geen onclick in de HTML (strenge Content-Security-Policy)
+function ogKnoppen() { document.querySelectorAll('.og-knop').forEach(b => b.onclick = () => ogModus(b.dataset.m)); }
 
 /* ===== Voorpagina Typen op Niveau =====
    Vaste opbouw van elke vakpagina (zelfde als Rekenen, Taal en Topo; keuze Sander 2-12, "format A"):

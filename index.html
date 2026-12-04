@@ -49,7 +49,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oranje);outline
 /* banner met woordmerk */
 .topnav{background:linear-gradient(120deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
 .raster{background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(120deg,var(--navy) 0%,var(--navy2) 100%);background-size:44px 44px,44px 44px,auto}
-.topnav .golven{position:absolute;right:-20px;bottom:-30px;width:min(40%,420px);height:auto;pointer-events:none;opacity:.9}
 .topnav .rij1{max-width:1280px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:14px;min-height:68px;position:relative}
 .wm{display:inline-flex;align-items:center;gap:.7em;position:relative;isolation:isolate;border:0;background:none;padding:0;text-align:left;color:#fff;font-size:16px}
 .wm img{height:46px;width:auto;display:block}
@@ -67,7 +66,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oranje);outline
 .bandhero .eyb{font:700 12px var(--kop);letter-spacing:.14em;color:var(--roze);text-transform:uppercase}
 .bandhero h1{font-size:clamp(26px,3.4vw,38px);font-weight:800;margin:4px 0}
 .bandhero p{margin:0;color:#C9D2EA;max-width:60ch}
-body[data-scherm=typen] .bandhero,body[data-scherm=typen] .golven{display:none}
+body[data-scherm=typen] .kop{display:none}
 body[data-scherm=typen] .topnav .rij1{min-height:52px;padding-block:6px}
 body[data-scherm=typen] .wm{font-size:13px}
 .onder{background:var(--navy);color:#AEB8D6;font-size:14px;margin-top:40px}
@@ -421,7 +420,6 @@ body[data-scherm=voorpagina] .bandhero h1{font-size:clamp(30px,4.6vw,48px);line-
 body[data-scherm=voorpagina] .bandhero p{font-size:17.9px;line-height:1.6;max-width:56ch;margin:0 0 22px}
 body[data-scherm=voorpagina] .bandhero .vpknoppen{display:flex;gap:11px;flex-wrap:wrap}
 body[data-scherm=voorpagina] .bandhero .vpknoppen .knop.groot{font-size:16px;padding:12px 20px;min-height:0;width:auto;line-height:1.2}
-.topnav .golven{right:-20px;bottom:-30px;width:min(38%,420px);opacity:.95}
 .onder .wm img{height:34px}
 @media (max-width:560px){.topnav .rij1,.bandhero,.onder .in{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
 @media (min-width:641px){.topnav .menu a{font-size:14.4px;padding:6px 13px}}
@@ -433,6 +431,51 @@ body[data-scherm=voorpagina] .bandhero .vpknoppen .knop.groot{font-size:16px;pad
 .og-staaf{width:100%;max-width:420px;height:auto;display:block}
 .og-groei{width:100%;height:auto;display:block;margin-top:6px}
 .og-as{font-size:11px;fill:var(--zacht)}
+
+/* ===== Bovenbalk in de app: gelijk aan Rekenen en Taal op Niveau (4-12) =====
+   Balk met het raster (streepjes): logo + ondertitel + rechts naam en stand; daaronder het menu.
+   Daaronder de kop als effen donkerblauw vlak met de golvende pijl. Op de voorpagina blijft alles één rastervlak. */
+.topnav .kopbalk{position:relative;z-index:1}
+.topnav .rij2{border-top:1px solid rgba(255,255,255,.12)}
+.topnav .rij2:has(.appmenu:empty){display:none}
+.appmenu{max-width:1120px;margin:0 auto;padding:10px max(16px,24px,env(safe-area-inset-left));display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.appmenu::-webkit-scrollbar{display:none}
+.appmenu button{border:0;background:none;border-radius:999px;padding:9px 18px;font:700 15px var(--kop);color:#DCE3F5;white-space:nowrap}
+.appmenu button:hover{background:rgba(255,255,255,.08);color:#fff}
+.appmenu button.aan{background:rgba(255,255,255,.16);color:#fff}
+.appmenu .rechtsaf{margin-left:auto}
+.kopvak{font:700 14px/1.2 var(--kop);color:#C9D2EA;border-left:1px solid rgba(255,255,255,.25);padding-left:12px;margin-left:4px}
+.kopvak:empty{display:none}
+.profiel{display:flex;align-items:center;gap:10px;border:2px solid rgba(255,255,255,.45);border-radius:8px;background:none;padding:5px 12px 5px 5px;color:#fff;font:700 15px var(--kop);max-width:260px;cursor:pointer}
+.profiel>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:5px}
+.profiel svg{width:17px;height:17px;flex:none}
+.profiel .avatar{width:32px;height:32px;border-radius:6px;background:var(--oranje);color:#1B1206;display:grid;place-items:center;font:800 14px var(--kop);flex:none}
+.topnav .kop{position:relative;overflow:hidden}
+body:not([data-scherm=voorpagina]) .topnav .kop{background:linear-gradient(120deg,var(--navy) 0%,var(--navy2) 100%)}
+body:not([data-scherm=voorpagina]) .topnav .bandhero{padding-top:26px;padding-bottom:30px}
+.topnav .kop:has(.bandhero:empty){display:none}
+.topnav .kop .golven{position:absolute;right:-20px;bottom:-30px;width:min(38%,420px);height:auto;pointer-events:none;opacity:.95}
+body:not([data-scherm=voorpagina]) .topnav .kop .golven{width:min(34%,380px)}
+body[data-scherm=spel] .topnav .rij2,body[data-scherm=typen] .topnav .rij2{display:none}
+@media (max-width:820px){.kopvak{display:none}.profiel>span:last-child{display:none}.profiel{padding:5px}}
+@media (max-width:560px){.appmenu{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}.appmenu button{padding:8px 13px;font-size:14px}}
+
+/* ===== Cirkeldiagram en badges: zelfde weergave als Rekenen en Taal op Niveau (4-12) ===== */
+.kaartkop{font:800 15px var(--kop);text-transform:uppercase;letter-spacing:.06em;margin:0 0 14px;color:var(--ink)}
+.donut{display:block;flex:none}
+.donutgetal{font-family:var(--kop);font-weight:800;fill:var(--ink)}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.badges span{aspect-ratio:1;display:grid;place-items:center;font-size:28px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,var(--kaart));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--lijn))}
+.badges span.nee{filter:grayscale(1);opacity:.35;background:var(--bg);border-color:var(--lijn)}
+/* Account */
+.accountkaart .rij{gap:14px}
+.avatar.groot{width:64px;height:64px;border-radius:14px;background:var(--oranje);color:#1B1206;display:grid;place-items:center;font:800 28px var(--kop)}
+.acijfers{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--lijn);margin:18px -20px -20px}
+.acijfers div{padding:14px 8px;text-align:center}
+.acijfers div+div{border-left:1px solid var(--lijn)}
+.acijfers b{display:block;font:800 24px var(--kop)}
+.acijfers small{color:var(--zacht);font-size:13px}
+@media (max-width:520px){.acijfers{grid-template-columns:1fr 1fr}.acijfers div:nth-child(3){border-left:0}.acijfers div:nth-child(n+3){border-top:1px solid var(--lijn)}}
 
 </style>
 </head>
@@ -447,17 +490,20 @@ body[data-scherm=voorpagina] .bandhero .vpknoppen .knop.groot{font-size:16px;pad
 <symbol id="draad" viewBox="0 0 1200 14" preserveAspectRatio="none"><g fill="none" stroke-width="2.2"><path d="M0 4 C300 12 600 0 1200 6" stroke="#F28C28"/><path d="M0 7 C300 13 600 3 1200 9" stroke="#F7C948"/><path d="M0 10 C300 15 600 6 1200 12" stroke="#22B8A7"/><path d="M0 13 C300 16 600 9 1200 14" stroke="#7B55D6"/></g></symbol>
 </defs></svg>
 <header class="topnav raster">
- <img class="golven" src="huisstijl/logo/golfpijl.svg" alt="" aria-hidden="true">
- <div class="rij1">
-  <button class="wm" id="logo" aria-label="Typen op Niveau, naar het begin"><img src="huisstijl/logo/woordmerk-typen-licht.svg" alt="Typen op Niveau"></button>
-  <nav class="menu" id="menu" aria-label="Hoofdmenu"></nav>
-  <div class="rechts" id="profiel"></div>
+ <div class="kopbalk">
+  <div class="rij1">
+   <button class="wm" id="logo" aria-label="Typen op Niveau, naar het begin"><img src="huisstijl/logo/woordmerk-typen-licht.svg" alt="Typen op Niveau"></button>
+   <span class="kopvak" id="kopvak"></span>
+   <nav class="menu" id="menu" aria-label="Hoofdmenu"></nav>
+   <div class="rechts" id="profiel"></div>
+  </div>
+  <div class="rij2"><nav class="appmenu" id="appmenu" aria-label="Menu"></nav></div>
  </div>
- <div class="bandhero" id="bandhero"></div>
+ <div class="kop"><img class="golven" src="huisstijl/logo/golfpijl.svg" alt="" aria-hidden="true"><div class="bandhero" id="bandhero"></div></div>
 </header>
 <div id="app"></div>
 <footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span data-sociaal></span></div></footer>
-<script src="app.e4b89dd8cd.js"></script>
+<script src="app.1a08e7f440.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

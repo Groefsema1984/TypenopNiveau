@@ -31,7 +31,7 @@ async function typAlles(p) {
       // kop en "Al een account?" zoals de andere apps: Inloggen en Aanmelden op op-niveau.nl, geen ouderportaal
       const kop = await p.evaluate(() => ({ kop: [...document.querySelectorAll('#profiel a')].map(a => a.textContent + '|' + a.getAttribute('href')), tekst: document.body.innerText, koppel: !!document.querySelector('#vpKoppel') }));
       if (kop.kop.join() !== 'Inloggen|https://op-niveau.nl/account.html,Aanmelden|https://op-niveau.nl/account.html?aanmelden=1') throw new Error(breed + ': kop ' + kop.kop.join());
-      if (/ouderportaal|inloggen leerling/i.test(kop.tekst) || !kop.koppel) throw new Error(breed + ': voorpagina noemt ouderportaal of mist de koppellink');
+      if (/ouderportaal|inloggen leerling|€/i.test(kop.tekst) || !kop.koppel) throw new Error(breed + ': voorpagina noemt ouderportaal of een bedrag, of mist de koppellink');
       await p.click('#vpBegin'); await wacht(150);
       if (breed === 390) await p.click('[data-doel="vo"]');
       await p.fill('#nm', 'Test'); await p.click('#ok'); await wacht(200);
@@ -125,6 +125,7 @@ async function typAlles(p) {
       for (const k in moet) if (r[k] !== moet[k]) throw new Error('proefles: ' + k + ' gaf ' + r[k] + ', verwacht ' + moet[k]);
       await p.evaluate(() => go('kopen')); await p.screenshot({ path: path.join(MAP, 'typen-kopen.png') });
       if (!(await p.$('a[href="https://op-niveau.nl/account.html?kopen=typen"]'))) throw new Error('proefles: kopen-link ontbreekt');
+      if ((await p.textContent('#app')).includes('€')) throw new Error('proefles: kopen-scherm noemt een bedrag (prijzen alleen op op-niveau.nl)');
       await p.close();
     }
     // koppelen via op-niveau.nl: iPad in Safari eerst naar het beginscherm, elders (en in de beginscherm-app) meteen automatisch

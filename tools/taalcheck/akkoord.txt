@@ -2,6 +2,7 @@
 # Elke regel: regel | gemarkeerd woord | tekst
 DE_HET | de het | de het een en van in is dat op te zijn voor met niet aan er die maar om ook als dan bij nog uit wat al of je ik we hij zij ze naar kan wel was hebben worden ove
 DUTCH_WRONG_WORD_IN_CONTEXT_FIETS_FLETS | fiets | de die dief lief kies fee heel geel heks deel dik dikke ijs ijsje kijk lijk fiets hij zij gek leek sein
+HET_FIETS | het deel-icoon | Tik op het deel-icoon
 JA_KOMMA | ja al | als las sla dal das kas laf lak jas dak kaas kalf klas gas glas hal half had dag lag haas kaal hals slag gala ja al
 MORFOLOGIK_RULE_NL_NL | %goed | %goed (nodig:
 MORFOLOGIK_RULE_NL_NL | Cmd | Met sneltoetsen werk je veel sneller in Word, Google Docs en op je Chromebook. Houd Ctrl ingedrukt (op een Mac: Cmd) en tik de letter.

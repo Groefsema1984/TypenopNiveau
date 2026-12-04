@@ -96,7 +96,7 @@ try {
   ok((await q('select count(*)::int n from public.leer_events where kind_id = $1', [kind]))[0].n === 5, 'bewaard antwoord alsnog verstuurd');
 
   // ouderhoek toont de koppeling
-  await page.click('#ouderknop'); for (const k of '1234') await page.click('[data-p="' + k + '"]');
+  await page.click('[data-kop=ouder]'); for (const k of '1234') await page.click('[data-p="' + k + '"]');
   ok((await page.textContent('#app')).includes('Gekoppeld als'), 'ouderhoek toont het ouderaccount');
 
   // ontkoppeld door de ouder

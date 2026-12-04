@@ -6,9 +6,9 @@
 const VP = {
   app: 'Typen op Niveau', vak: 'typen',
   basis: 'https://op-niveau.nl/',
-  doelgroep: 'groep 5 tot en met volwassen',
+  doelgroep: 'groep 5 tot volwassen',
   kop: 'Blind typen met tien vingers, stap voor stap',
-  intro: 'Typen op Niveau is een complete online typcursus. Uw kind leert alle toetsen in een vaste volgorde, typt zonder naar de handen te kijken en haalt een typdiploma. Zonder coach, gewoon thuis op de laptop of Chromebook.',
+  intro: 'Typen op Niveau is een complete online typcursus die meegroeit, van groep 5 tot volwassen. Uw kind leert alle toetsen in een vaste volgorde, typt zonder naar de handen te kijken en haalt typdiploma A, B of C. Gewoon thuis, op de laptop of Chromebook.',
   usp: ['Echt blind typen', 'Oefent waar het nodig is', 'Typdiploma A, B en C'],
   film: {
     src: 'media/promo-typen.mp4', poster: 'media/promo-typen-poster.jpg',
@@ -27,8 +27,8 @@ const VP = {
   werkt: [
     'Zeven niveaus die na elkaar opengaan. Aan het eind van elk niveau staat een korte niveautoets: pas als die goed gaat, komt het volgende niveau vrij.',
     'Bij elke fout lichten de goede toets en de goede vinger op. Een zachte tik, geen rood scherm. Uw kind ziet meteen hoe het wel moet.',
-    'De app houdt per toets bij hoe zeker en hoe snel uw kind is. Toetsen die nog lastig zijn, komen vaker terug, en een paar dagen later nog een keer.',
-    'Een snelheidstest van een minuut, niveautoetsen en het typdiploma A, B of C, met aanslagen per minuut en het percentage goed.'
+    'De app houdt per toets bij hoe zeker en hoe snel uw kind is. Toetsen die nog lastig zijn, komen vaker terug, en een paar dagen later nog een keer. Zo onthouden de vingers de toetsen blijvend.',
+    'Per niveau ziet uw kind welke toetsen al goed gaan. Een snelheidstest van een minuut, niveautoetsen en het typdiploma A, B of C laten zien hoe snel en precies het al typt.'
   ],
   schermen: [
     ['home', 'Toetsen die vollopen', 'Per niveau ziet uw kind hoe ver het is en welke toetsen al goed gaan. Een nieuw niveau gaat open na de niveautoets.'],
@@ -38,21 +38,22 @@ const VP = {
     ['diploma', 'Het typdiploma', 'Diploma A, B of C met het aantal aanslagen per minuut en het percentage goed. Om af te drukken of te bewaren als pdf.'],
     ['medailles', 'Medailles en een reeks', 'Negentien medailles en een reeks voor elke dag dat uw kind oefent. Een kwartier per dag is genoeg.']
   ],
-  niveaus: 'Uw kind begint bij de thuisrij en gaat pas verder als het vorige niveau goed gaat. Voor de basisschool is de cursus speels, met sterren en medailles. Op de middelbare school en voor volwassenen zijn de teksten en de vormgeving rustiger en zakelijker. Typdiploma A past bij groep 6 en 7, diploma B bij groep 8 en diploma C is het eindexamen.',
+  niveaus: 'Uw kind begint bij de thuisrij en gaat pas verder als het vorige niveau goed gaat. Voor de basisschool is de cursus speels, met sterren en medailles. Op de middelbare school en voor volwassenen zijn de teksten en de vormgeving rustiger en zakelijker. Typdiploma A past bij groep 6 en 7, diploma B bij groep 8. Diploma C is het hoogste diploma van de cursus.',
   ladder: ['Thuisrij', 'Bovenste rij', 'Onderste rij', 'Shift en leestekens', 'Cijfers', 'Vlot typen', 'Typen voor school']
 };
-// De andere vakken, in dezelfde volgorde en met dezelfde tekst als op op-niveau.nl
+// De vier vakken, in dezelfde volgorde en met dezelfde tekst als op op-niveau.nl
 const VP_VAKKEN = [
   ['rekenen', 'Rekenen op Niveau', 'Groep 3 tot en met 6 vwo', 'Getallen, verhoudingen, meten en meetkunde, verbanden.', 'https://rekenenopniveau.nl/'],
   ['taal', 'Taal op Niveau', 'Groep 3 tot en met 6 vwo', 'Lezen, woordenschat, spelling en grammatica, met voorleesknop.', 'https://taal-op-niveau.nl/'],
-  ['topo', 'Topo op Niveau', 'Groep 4 tot en met de brugklas', 'Nederland, Europa en de wereld op een echte kaart.', 'https://topoopniveau.nl/']
+  ['topo', 'Topo op Niveau', 'Groep 4 tot en met de brugklas', 'Nederland, Europa en de wereld op een echte kaart.', 'https://topoopniveau.nl/'],
+  ['typen', 'Typen op Niveau', 'Groep 5 tot volwassen', 'Blind typen met tien vingers, tot het typdiploma.', 'https://typenopniveau.nl/']
 ];
 // Vier vaste kaarten "Zo werkt het" (koppen en iconen zijn in elk vak gelijk)
 const VP_WERKT = [
-  ['Op het eigen niveau', '<path d="M4 18h4v-4h4v-4h4V6h4"/><path d="M16 6h4v4"/>'],
-  ['Uitleg bij elke fout', '<path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/><path d="M9.5 19h5M10.5 21.5h3"/>'],
-  ['Slim herhalen', '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>'],
-  ['Toetsen', '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="m9.5 14 2 2 4-4.5"/>']
+  ['Groeit met uw kind mee', '<path d="M4 18h4v-4h4v-4h4V6h4"/><path d="M16 6h4v4"/>'],
+  ['Leren van fouten', '<path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/><path d="M9.5 19h5M10.5 21.5h3"/>'],
+  ['Blijvend onthouden', '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>'],
+  ['Zelf zien dat je groeit', '<path d="M4 20h16"/><path d="M7 16v-3M12 16V9M17 16V5"/>']
 ];
 const vpIcoon = d => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 function vpNaar(id) { const d = $('#' + id); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -66,7 +67,7 @@ function schVoorpagina() {
     '<ul class="vpusp">' + VP.usp.map(u => '<li>' + esc(u) + '</li>').join('') + '</ul>');
   app().innerHTML = '<main class="vp">' +
     '<section class="vpblok" id="filmpje"><div class="vpin vpstaand"><figure class="vpfilm kaart"><video controls preload="metadata" playsinline muted poster="' + VP.film.poster + '" width="1080" height="1920"><source src="' + VP.film.src + '" type="video/mp4"></video><figcaption>' + esc(VP.film.tekst) + '</figcaption></figure>' +
-    '<div><span class="eyebrow">Het filmpje</span><h2>Zo ziet typen leren eruit</h2><p class="vplead">Geen beloftes, maar de app zelf: zo oefent uw kind echt.</p>' +
+    '<div><span class="eyebrow">Het filmpje</span><h2>Zo ziet typen leren eruit</h2><p class="vplead">Echte beelden uit de app: zo oefent uw kind.</p>' +
     '<ol class="vpfilmpunten">' + VP.film.punten.map(([t, x]) => '<li><b>' + esc(t) + '</b><span>' + esc(x) + '</span></li>').join('') + '</ol></div></div></section>' +
     '<section class="vpblok vpgrijs"><div class="vpin"><span class="eyebrow">Wat oefent uw kind?</span><h2>Alle toetsen, in een vaste volgorde</h2>' +
     '<div class="vponderdelen">' + VP.onderdelen.map(([t, x]) => '<div class="kaart vponderdeel"><h3>' + esc(t) + '</h3><p>' + esc(x) + '</p></div>').join('') + '</div></div></section>' +
@@ -78,11 +79,11 @@ function schVoorpagina() {
     '<p class="vplead">' + esc(VP.niveaus) + '</p><ol class="vpladder vpladder7" aria-label="De zeven niveaus">' + VP.ladder.map((g, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(g) + '</span></li>').join('') + '</ol>' +
     '<p class="zacht vpnoot">Op school? Typen op Niveau is er ook voor hele klassen en scholen: een kwartier per dag in de klas en thuis extra oefenen. <a href="' + b + '#scholen">Meer voor scholen</a></p></div></section>' +
     '<section class="vpblok vpgrijs" id="aan-de-slag"><div class="vpin"><div class="kaart vpstartblok"><div><span class="eyebrow">Aan de slag</span><h2>Probeer de eerste les gratis</h2>' +
-    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang. Met de koppelcode uit het ouderportaal gaat uw kind daarna verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
+    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl voor €39: één keer betalen, geen abonnement, twee jaar toegang voor al uw kinderen. Typen zit ook in het pakket Compleet, met Rekenen, Taal en Topo, voor €50 per jaar. Met de koppelcode uit het ouderportaal gaat uw kind daarna verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
     '<div class="rij vprij"><button class="knop oranje" id="vpBegin2" type="button">Begin met typen</button><a class="knop zacht" href="' + b + 'prijzen.html">Prijzen</a><a class="knop zacht" href="' + b + 'account.html">Ouderportaal</a></div></div></div></section>' +
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Ook Op Niveau</span><h2>Combineer met een andere app</h2>' +
     '<div class="vpzussen">' + VP_VAKKEN.filter(v => v[0] !== VP.vak).map(([k, n, g, x, u]) => '<a class="kaart vpzuskaart" data-vak="' + k + '" href="' + u + '"><span class="eyebrow">' + esc(g) + '</span><h3>' + esc(n) + '</h3><p>' + esc(x) + '</p><b>Meer over ' + esc(n.replace(' op Niveau', '')) + ' →</b></a>').join('') + '</div>' +
-    '</div></section></main>';
+    installLink() + '</div></section></main>';
   $('#vpBegin').onclick = vpBegin; $('#vpBegin2').onclick = vpBegin;
   $('#vpFilmknop').onclick = () => { vpNaar('filmpje'); const v = $('#filmpje video'); if (v) v.play().catch(() => { }); };
 }

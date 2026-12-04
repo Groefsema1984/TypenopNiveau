@@ -1,9 +1,9 @@
-const BOUW = 'd773ac63c7';
+const BOUW = '76af6e1853';
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
    pas je een link aan, kopieer het bestand dan naar alle repo's (zie de README van op-niveau.nl).
    - TikTok: de gebruikersnaam kan pas na 31-12-2026 worden gewijzigd; pas daarna de link hieronder aan.
-   - LinkedIn: er is nog geen bedrijfspagina. Zolang url leeg is, wordt het icoon niet getoond.
+   - LinkedIn: bedrijfspagina Op Niveau.
    Iconen: Simple Icons (CC0). Ze nemen de tekstkleur over (currentColor), dus de rustige kleur van de voettekst. */
 var OP_NIVEAU_SOCIAAL = [
   { naam: 'Instagram', url: 'https://www.instagram.com/op_niveau.nl/',
@@ -12,7 +12,7 @@ var OP_NIVEAU_SOCIAAL = [
     pad: 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z' },
   { naam: 'TikTok', url: 'https://www.tiktok.com/@taalenrekenenopniveau',
     pad: 'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z' },
-  { naam: 'LinkedIn', url: '',
+  { naam: 'LinkedIn', url: 'https://www.linkedin.com/company/op-niveau/',
     pad: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z' }
 ];
 
@@ -784,7 +784,7 @@ function drieSterren(n) { return '<span class="drie">' + [0, 1, 2].map(i => ster
 function go(s, a, b) {
   s = gezinBlok(s, a); stopTyp(); SCHERM = s; document.querySelectorAll('.feest').forEach(f => f.remove()); try { speechSynthesis.cancel(); } catch (e) { }
   window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.doelgroep = S.doelgroep || 'po'; profiel(); band('');
-  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten })[s](a, b);
+  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren })[s](a, b);
 }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
@@ -803,7 +803,7 @@ function knoppenTerug() { document.querySelectorAll('[data-terug]').forEach(b =>
 const geenToetsenbord = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 
 function schWelkom() {
-  band('Groep 5 tot en met volwassen', 'Blind typen met tien vingers', 'Stap voor stap alle toetsen leren, sneller worden en je typdiploma halen.');
+  band('Groep 5 tot volwassen', 'Blind typen met tien vingers', 'Stap voor stap alle toetsen leren, sneller worden en je typdiploma halen.');
   app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Typen op Niveau</h1><p class="zacht">Leer typen met tien vingers zonder naar je handen te kijken. Elke les leer je een paar nieuwe toetsen.</p><div class="kiezer doelkies" id="doelkies"><button class="chip knopje aan" data-doel="po">Ik zit op de basisschool</button><button class="chip knopje" data-doel="vo">Middelbare school of volwassen</button></div><p class="zacht klein" style="margin:14px 0 6px">Kies een bijnaam (geen echte naam nodig). Die blijft op dit apparaat.</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button>' +
     (gezinAan() ? '<button class="terug" id="gzWelkom" style="margin-top:8px">Ik heb een koppelcode van mijn ouder</button>' : '') +
     (geenToetsenbord() ? '<div class="melding">Typen leer je op een computer, laptop of Chromebook met een echt toetsenbord. Op een tablet kan het alleen met een los toetsenbord.</div>' : '') + '</div></div>';
@@ -1143,8 +1143,88 @@ function start() {
   laadToestand();
   $('#logo').onclick = () => go(S.naam ? 'home' : 'voorpagina');
   const gz = gezinStart();
-  go(gz || (S.naam ? 'home' : 'voorpagina'));
+  go(gz || (location.hash === '#installeren' ? 'installeren' : S.naam ? 'home' : 'voorpagina'));
 }
+
+// © 2026 Op Niveau · De app installeren: op de iPad (Safari: Zet op beginscherm), Chromebook, Android en computer.
+// Overgenomen uit Rekenen op Niveau (src/installeren.js); hier als los scherm 'installeren'. Geen tracking: alleen een vlag op het apparaat.
+const INST={prompt:null,klaar:false};
+const INST_APP=(document.querySelector('meta[name="apple-mobile-web-app-title"]')||{}).content||document.title;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); INST.prompt=e; if(typeof SCHERM!=='undefined'&&SCHERM==='installeren') go('installeren') });
+window.addEventListener('appinstalled',()=>{ INST.prompt=null; INST.klaar=true; if(typeof SCHERM!=='undefined'&&SCHERM==='installeren') go('installeren') });
+// Geopend vanuit de Google Play-app (Trusted Web Activity start met ?bron=play): onthouden op dit apparaat,
+// zodat de app daar geen betaalscherm toont (Google Play staat betalen buiten Play om niet toe).
+(function(){ try{ const b=new URLSearchParams(location.search).get('bron'); if(b==='play') localStorage.setItem('opniveau-bron','play'); if(b==='web') localStorage.removeItem('opniveau-bron') }catch(e){} })();
+function inStoreApp(){ try{ return localStorage.getItem('opniveau-bron')==='play'||/^android-app:\/\//.test(document.referrer) }catch(e){ return false } }
+function alsApp(){ return INST.klaar||inStoreApp()||navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches) }
+function apparaat(){
+  const ua=navigator.userAgent||'';
+  const ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);   // iPadOS doet zich voor als Mac
+  if(ios) return /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)?'ios-ander':'ios';
+  if(/CrOS/.test(ua)) return 'chromebook';
+  if(/Android/.test(ua)) return 'android';
+  return 'computer';
+}
+async function installeerNu(){
+  if(!INST.prompt) return go('installeren');
+  INST.prompt.prompt(); const k=await INST.prompt.userChoice.catch(()=>({})); INST.prompt=null;
+  if(k&&k.outcome==='accepted'){ INST.klaar=true }
+  go('installeren');
+}
+// korte link voor het welkomstscherm, het pilotscherm en Account (niet tonen als de app al geïnstalleerd is)
+function installLink(){
+  if(alsApp()) return '';
+  const a=apparaat(), w=a==='ios'||a==='ios-ander'?'op je iPad of iPhone':a==='chromebook'?'op je Chromebook':a==='android'?'op je tablet of telefoon':'op je apparaat';
+  return `<p class="zacht mid klein vpinstall">📲 <a href="#installeren" data-inst="scherm">Zet ${esc(INST_APP)} als app ${w}</a></p>`;
+}
+const INST_DEEL=`<svg viewBox="0 0 24 24" width="22" height="22" aria-label="deel-icoon" style="vertical-align:-5px"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6v9h12v-9h-2" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const INST_PLUS=`<svg viewBox="0 0 24 24" width="22" height="22" aria-label="plus-icoon" style="vertical-align:-5px"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const INST_STAPPEN={
+  ios:['iPad of iPhone (Safari)',[
+    `Open deze pagina in <b>Safari</b>.`,
+    `Tik op de deelknop ${INST_DEEL} (op de iPad rechtsboven, op de iPhone onderin). Zie je het niet? Tik dan eerst op de drie puntjes ⋯ naast het adres.`,
+    `Veeg omlaag en kies <b>Zet op beginscherm</b> ${INST_PLUS}.`,
+    `Laat de naam staan en tik op <b>Voeg toe</b>. Het icoon van ${'{APP}'} staat nu tussen je apps en opent zonder adresbalk.`,
+    `Open de app via het nieuwe icoon en koppel of log <b>daar</b> in, niet in Safari.`]],
+  'ios-ander':['iPad of iPhone (Chrome, Edge of Firefox)',[
+    `Tik op de deelknop ${INST_DEEL} in de adresbalk of in het menu.`,
+    `Kies <b>Zet op beginscherm</b> ${INST_PLUS}. Staat het er niet tussen? Open de pagina dan in <b>Safari</b> en volg de stappen voor Safari.`,
+    `Tik op <b>Voeg toe</b>. Open de app via het nieuwe icoon en koppel of log daar in.`]],
+  chromebook:['Chromebook',[
+    `Klik rechts in de adresbalk op de installeerknop (een scherm met een pijltje), of open het menu ⋮ en kies <b>Casten, opslaan en delen › Pagina installeren</b> (soms heet het <b>App installeren</b>).`,
+    `Klik op <b>Installeren</b>. ${'{APP}'} staat nu in je lijst met apps en kun je vastzetten op de plank.`,
+    `Lukt het niet? Op een Chromebook van school kan de beheerder installeren hebben uitgezet. Je kunt de app gewoon in Chrome gebruiken.`]],
+  android:['Android-tablet of telefoon',[
+    `Open deze pagina in <b>Chrome</b>.`,
+    `Tik op het menu ⋮ rechtsboven en kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.`,
+    `Tik op <b>Installeren</b>. ${'{APP}'} staat nu tussen je apps.`]],
+  computer:['Computer (Chrome of Edge)',[
+    `Klik rechts in de adresbalk op de installeerknop, of open het menu en kies <b>App installeren</b> (Edge: <b>Apps › Deze site als app installeren</b>).`,
+    `Klik op <b>Installeren</b>. Op een Mac met Safari: kies <b>Archief › Voeg toe aan Dock</b>.`]],
+};
+// uitlegfilmpje (zonder geluid) voor ouders: eigen kopie in media/ (de Content-Security-Policy staat geen andere sites toe)
+const INST_FILM='media/installeren-v4.mp4', INST_POSTER='media/installeren-poster-v4.jpg';
+function INST_FILMBLOK(){ return `<details class="kaart instfilm"><summary><b>Bekijk het filmpje: zo zet u de app op uw apparaat</b> <span class="zacht">(2 min., zonder geluid)</span></summary><video controls playsinline preload="none" poster="${INST_POSTER}" style="width:100%;border-radius:10px;margin-top:12px;background:#0C1D48"><source src="${INST_FILM}" type="video/mp4">Uw browser kan dit filmpje niet afspelen.</video></details>` }
+function instKaart(k,open){
+  const [titel,stappen]=INST_STAPPEN[k];
+  const lijst=`<ol class="inststappen">${stappen.map(s=>`<li>${s.split('{APP}').join(esc(INST_APP))}</li>`).join('')}</ol>`;
+  return open?`<div class="kaart"><h2 style="margin-top:0">${titel}</h2>${lijst}</div>`:`<details class="kaart"><summary><b>${titel}</b></summary>${lijst}</details>`;
+}
+function schInstalleren(){
+  band('');
+  const a=apparaat();
+  const kop=alsApp()?`<div class="kaart"><h2 style="margin-top:0">✓ ${esc(INST_APP)} staat als app op dit apparaat</h2><p style="margin:0">Je kunt hem openen via het icoon tussen je apps. Je voortgang blijft gewoon bewaard.</p></div>`
+    :INST.prompt?`<div class="kaart mid"><h2 style="margin-top:0">Installeren met één klik</h2><p>Dit apparaat kan ${esc(INST_APP)} direct installeren.</p><div class="voet" style="justify-content:center"><button class="knop" type="button" data-inst="nu">Installeer ${esc(INST_APP)}</button></div></div>`
+    :instKaart(a,true);
+  const rest=Object.keys(INST_STAPPEN).filter(k=>k!==a||alsApp()||INST.prompt);
+  app().innerHTML=`<div class="wrap smal"><div class="top"><h1>Als app gebruiken</h1></div>
+   <p class="zacht">Je hebt geen App Store of Play Store nodig. Zet ${esc(INST_APP)} op je beginscherm: dan opent hij met één tik, zonder adresbalk, en werkt hij ook als het internet even weg is.</p>
+   ${alsApp()?'':INST_FILMBLOK()}${kop}<h3 style="margin:22px 0 8px">Ander apparaat?</h3>${rest.map(k=>instKaart(k,false)).join('')}
+   <p class="zacht klein" style="margin-top:18px"><b>Let op bij de iPad en iPhone: eerst op het beginscherm zetten, dan pas koppelen.</b> De app op je beginscherm heeft een eigen geheugen, los van Safari. Koppel daarom <b>in de app op je beginscherm</b>, met de koppelcode uit het ouderportaal. Al in Safari gekoppeld? Maak dan in het ouderportaal een nieuwe koppelcode en typ die in de app op het beginscherm. Je voortgang staat op de server en komt dan gewoon terug.</p></div>`;
+}
+
+// geen onclick in de HTML (strenge Content-Security-Policy): één luisteraar voor de installeerknoppen
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-inst]'); if (!t) return; e.preventDefault(); if (t.dataset.inst === 'nu') installeerNu(); else go('installeren'); });
 
 /* ===== Ouderomgeving Op Niveau: koppelen met een ouderaccount, voortgang bewaren, abonnement =====
    Staat aan (GEZIN.url = het Supabase-project, zoals bij Topo). Met window.GEZIN_URL = '' (tests) staat hij uit
@@ -1179,10 +1259,10 @@ function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return
 // Proefles: zonder gekoppeld ouderaccount is alleen les 1 open (keuze Sander 3-12: "een les gratis").
 // De cursus zelf koopt de ouder op op-niveau.nl (eenmalig, twee jaar); daarna koppelt het kind de app met de koppelcode.
 const GRATIS_LES = 'l1';
-const GRATIS_SCHERMEN = ['voorpagina', 'welkom', 'home', 'houding', 'ouder', 'gezinKoppel', 'kopen'];
+const GRATIS_SCHERMEN = ['voorpagina', 'welkom', 'home', 'houding', 'ouder', 'gezinKoppel', 'kopen', 'installeren'];
 const gratisModus = () => (gezinAan() || (typeof window !== 'undefined' && window.TYPEN_SLOT === true)) && !S.gezin && !S.master;
 function gezinBlok(naam, arg) {
-  if (S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom', 'voorpagina'].includes(naam)) return 'gezinGesloten';
+  if (S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom', 'voorpagina', 'installeren'].includes(naam)) return 'gezinGesloten';
   if (gratisModus() && !GRATIS_SCHERMEN.includes(naam) && !(naam === 'les' && arg === GRATIS_LES)) return 'kopen';
   return naam;
 }
@@ -1191,7 +1271,7 @@ function schKopen() {
   band(tg('Je proefles', 'Proefles'), klaar ? tg('Goed gedaan! Les 1 zit erop', 'Les 1 afgerond') : 'De rest van de cursus', '');
   app().innerHTML = '<div class="wrap smal"><div class="kaart kopen"><span class="eyebrow">De hele typcursus</span><h2>' + tg('Wil je verder leren typen?', 'Verder met de cursus?') + '</h2>' +
     '<p>' + tg('Les 1 is gratis. Met de hele cursus leer je alle toetsen in 37 lessen, race je tegen de haas en haal je je typdiploma.', 'Les 1 is gratis. De hele cursus heeft 37 lessen, niveautoetsen, trainingen en de typdiploma\'s A, B en C.') + '</p>' +
-    '<ul class="kooplijst"><li>Eén keer betalen, geen abonnement</li><li>Twee jaar toegang</li><li>Geen e-mailadres of wachtwoord nodig voor ' + tg('jou', 'de leerling') + '</li></ul>' +
+    '<ul class="kooplijst"><li>Eenmalig €39, geen abonnement</li><li>Twee jaar toegang voor alle kinderen in het gezin</li><li>Geen e-mailadres of wachtwoord nodig voor ' + tg('jou', 'de leerling') + '</li></ul>' +
     '<p class="zacht">' + tg('Vraag je ouder om de cursus te kopen op op-niveau.nl. Daarna krijg je een koppelcode, en ga je verder waar je gebleven was.', 'Koop de cursus op op-niveau.nl. Daarna krijgt u een koppelcode, en de voortgang van les 1 blijft bewaard.') + '</p>' +
     '<div class="rij" style="margin-top:14px;flex-wrap:wrap;gap:10px"><a class="knop oranje" href="https://op-niveau.nl/account.html?kopen=typen" target="_blank" rel="noopener">Naar op-niveau.nl</a><button class="knop zacht" id="kpKoppel">Ik heb een koppelcode</button><button class="knop zacht" id="kpLes1">' + (klaar ? 'Les 1 nog een keer' : 'Naar les 1') + '</button></div></div></div>';
   $('#kpKoppel').onclick = () => go('gezinKoppel');
@@ -1336,9 +1416,9 @@ function gezinStart() {
 const VP = {
   app: 'Typen op Niveau', vak: 'typen',
   basis: 'https://op-niveau.nl/',
-  doelgroep: 'groep 5 tot en met volwassen',
+  doelgroep: 'groep 5 tot volwassen',
   kop: 'Blind typen met tien vingers, stap voor stap',
-  intro: 'Typen op Niveau is een complete online typcursus. Uw kind leert alle toetsen in een vaste volgorde, typt zonder naar de handen te kijken en haalt een typdiploma. Zonder coach, gewoon thuis op de laptop of Chromebook.',
+  intro: 'Typen op Niveau is een complete online typcursus die meegroeit, van groep 5 tot volwassen. Uw kind leert alle toetsen in een vaste volgorde, typt zonder naar de handen te kijken en haalt typdiploma A, B of C. Gewoon thuis, op de laptop of Chromebook.',
   usp: ['Echt blind typen', 'Oefent waar het nodig is', 'Typdiploma A, B en C'],
   film: {
     src: 'media/promo-typen.mp4', poster: 'media/promo-typen-poster.jpg',
@@ -1357,8 +1437,8 @@ const VP = {
   werkt: [
     'Zeven niveaus die na elkaar opengaan. Aan het eind van elk niveau staat een korte niveautoets: pas als die goed gaat, komt het volgende niveau vrij.',
     'Bij elke fout lichten de goede toets en de goede vinger op. Een zachte tik, geen rood scherm. Uw kind ziet meteen hoe het wel moet.',
-    'De app houdt per toets bij hoe zeker en hoe snel uw kind is. Toetsen die nog lastig zijn, komen vaker terug, en een paar dagen later nog een keer.',
-    'Een snelheidstest van een minuut, niveautoetsen en het typdiploma A, B of C, met aanslagen per minuut en het percentage goed.'
+    'De app houdt per toets bij hoe zeker en hoe snel uw kind is. Toetsen die nog lastig zijn, komen vaker terug, en een paar dagen later nog een keer. Zo onthouden de vingers de toetsen blijvend.',
+    'Per niveau ziet uw kind welke toetsen al goed gaan. Een snelheidstest van een minuut, niveautoetsen en het typdiploma A, B of C laten zien hoe snel en precies het al typt.'
   ],
   schermen: [
     ['home', 'Toetsen die vollopen', 'Per niveau ziet uw kind hoe ver het is en welke toetsen al goed gaan. Een nieuw niveau gaat open na de niveautoets.'],
@@ -1368,21 +1448,22 @@ const VP = {
     ['diploma', 'Het typdiploma', 'Diploma A, B of C met het aantal aanslagen per minuut en het percentage goed. Om af te drukken of te bewaren als pdf.'],
     ['medailles', 'Medailles en een reeks', 'Negentien medailles en een reeks voor elke dag dat uw kind oefent. Een kwartier per dag is genoeg.']
   ],
-  niveaus: 'Uw kind begint bij de thuisrij en gaat pas verder als het vorige niveau goed gaat. Voor de basisschool is de cursus speels, met sterren en medailles. Op de middelbare school en voor volwassenen zijn de teksten en de vormgeving rustiger en zakelijker. Typdiploma A past bij groep 6 en 7, diploma B bij groep 8 en diploma C is het eindexamen.',
+  niveaus: 'Uw kind begint bij de thuisrij en gaat pas verder als het vorige niveau goed gaat. Voor de basisschool is de cursus speels, met sterren en medailles. Op de middelbare school en voor volwassenen zijn de teksten en de vormgeving rustiger en zakelijker. Typdiploma A past bij groep 6 en 7, diploma B bij groep 8. Diploma C is het hoogste diploma van de cursus.',
   ladder: ['Thuisrij', 'Bovenste rij', 'Onderste rij', 'Shift en leestekens', 'Cijfers', 'Vlot typen', 'Typen voor school']
 };
-// De andere vakken, in dezelfde volgorde en met dezelfde tekst als op op-niveau.nl
+// De vier vakken, in dezelfde volgorde en met dezelfde tekst als op op-niveau.nl
 const VP_VAKKEN = [
   ['rekenen', 'Rekenen op Niveau', 'Groep 3 tot en met 6 vwo', 'Getallen, verhoudingen, meten en meetkunde, verbanden.', 'https://rekenenopniveau.nl/'],
   ['taal', 'Taal op Niveau', 'Groep 3 tot en met 6 vwo', 'Lezen, woordenschat, spelling en grammatica, met voorleesknop.', 'https://taal-op-niveau.nl/'],
-  ['topo', 'Topo op Niveau', 'Groep 4 tot en met de brugklas', 'Nederland, Europa en de wereld op een echte kaart.', 'https://topoopniveau.nl/']
+  ['topo', 'Topo op Niveau', 'Groep 4 tot en met de brugklas', 'Nederland, Europa en de wereld op een echte kaart.', 'https://topoopniveau.nl/'],
+  ['typen', 'Typen op Niveau', 'Groep 5 tot volwassen', 'Blind typen met tien vingers, tot het typdiploma.', 'https://typenopniveau.nl/']
 ];
 // Vier vaste kaarten "Zo werkt het" (koppen en iconen zijn in elk vak gelijk)
 const VP_WERKT = [
-  ['Op het eigen niveau', '<path d="M4 18h4v-4h4v-4h4V6h4"/><path d="M16 6h4v4"/>'],
-  ['Uitleg bij elke fout', '<path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/><path d="M9.5 19h5M10.5 21.5h3"/>'],
-  ['Slim herhalen', '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>'],
-  ['Toetsen', '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="m9.5 14 2 2 4-4.5"/>']
+  ['Groeit met uw kind mee', '<path d="M4 18h4v-4h4v-4h4V6h4"/><path d="M16 6h4v4"/>'],
+  ['Leren van fouten', '<path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/><path d="M9.5 19h5M10.5 21.5h3"/>'],
+  ['Blijvend onthouden', '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>'],
+  ['Zelf zien dat je groeit', '<path d="M4 20h16"/><path d="M7 16v-3M12 16V9M17 16V5"/>']
 ];
 const vpIcoon = d => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 function vpNaar(id) { const d = $('#' + id); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -1396,7 +1477,7 @@ function schVoorpagina() {
     '<ul class="vpusp">' + VP.usp.map(u => '<li>' + esc(u) + '</li>').join('') + '</ul>');
   app().innerHTML = '<main class="vp">' +
     '<section class="vpblok" id="filmpje"><div class="vpin vpstaand"><figure class="vpfilm kaart"><video controls preload="metadata" playsinline muted poster="' + VP.film.poster + '" width="1080" height="1920"><source src="' + VP.film.src + '" type="video/mp4"></video><figcaption>' + esc(VP.film.tekst) + '</figcaption></figure>' +
-    '<div><span class="eyebrow">Het filmpje</span><h2>Zo ziet typen leren eruit</h2><p class="vplead">Geen beloftes, maar de app zelf: zo oefent uw kind echt.</p>' +
+    '<div><span class="eyebrow">Het filmpje</span><h2>Zo ziet typen leren eruit</h2><p class="vplead">Echte beelden uit de app: zo oefent uw kind.</p>' +
     '<ol class="vpfilmpunten">' + VP.film.punten.map(([t, x]) => '<li><b>' + esc(t) + '</b><span>' + esc(x) + '</span></li>').join('') + '</ol></div></div></section>' +
     '<section class="vpblok vpgrijs"><div class="vpin"><span class="eyebrow">Wat oefent uw kind?</span><h2>Alle toetsen, in een vaste volgorde</h2>' +
     '<div class="vponderdelen">' + VP.onderdelen.map(([t, x]) => '<div class="kaart vponderdeel"><h3>' + esc(t) + '</h3><p>' + esc(x) + '</p></div>').join('') + '</div></div></section>' +
@@ -1408,11 +1489,11 @@ function schVoorpagina() {
     '<p class="vplead">' + esc(VP.niveaus) + '</p><ol class="vpladder vpladder7" aria-label="De zeven niveaus">' + VP.ladder.map((g, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(g) + '</span></li>').join('') + '</ol>' +
     '<p class="zacht vpnoot">Op school? Typen op Niveau is er ook voor hele klassen en scholen: een kwartier per dag in de klas en thuis extra oefenen. <a href="' + b + '#scholen">Meer voor scholen</a></p></div></section>' +
     '<section class="vpblok vpgrijs" id="aan-de-slag"><div class="vpin"><div class="kaart vpstartblok"><div><span class="eyebrow">Aan de slag</span><h2>Probeer de eerste les gratis</h2>' +
-    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang. Met de koppelcode uit het ouderportaal gaat uw kind daarna verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
+    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl voor €39: één keer betalen, geen abonnement, twee jaar toegang voor al uw kinderen. Typen zit ook in het pakket Compleet, met Rekenen, Taal en Topo, voor €50 per jaar. Met de koppelcode uit het ouderportaal gaat uw kind daarna verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
     '<div class="rij vprij"><button class="knop oranje" id="vpBegin2" type="button">Begin met typen</button><a class="knop zacht" href="' + b + 'prijzen.html">Prijzen</a><a class="knop zacht" href="' + b + 'account.html">Ouderportaal</a></div></div></div></section>' +
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Ook Op Niveau</span><h2>Combineer met een andere app</h2>' +
     '<div class="vpzussen">' + VP_VAKKEN.filter(v => v[0] !== VP.vak).map(([k, n, g, x, u]) => '<a class="kaart vpzuskaart" data-vak="' + k + '" href="' + u + '"><span class="eyebrow">' + esc(g) + '</span><h3>' + esc(n) + '</h3><p>' + esc(x) + '</p><b>Meer over ' + esc(n.replace(' op Niveau', '')) + ' →</b></a>').join('') + '</div>' +
-    '</div></section></main>';
+    installLink() + '</div></section></main>';
   $('#vpBegin').onclick = vpBegin; $('#vpBegin2').onclick = vpBegin;
   $('#vpFilmknop').onclick = () => { vpNaar('filmpje'); const v = $('#filmpje video'); if (v) v.play().catch(() => { }); };
 }

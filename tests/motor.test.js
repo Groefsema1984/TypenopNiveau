@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const ctx = { console, Math, Date, JSON, Set, Object, Array, String, Number, localStorage: { getItem: () => null, setItem: () => { } }, document: {}, gezinVuil() { }, gezinEvent() { }, sync() { }, toast() { }, piep() { }, setTimeout: () => 0, speechSynthesis: { getVoices: () => [] } };
 vm.createContext(ctx);
-vm.runInContext(src('woorden.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n;this.X={lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
+vm.runInContext(src('woorden.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n;this.X={lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
 const X = ctx.X; let n = 0;
 const ok = (v, t) => { assert.ok(v, t); n++; };
 // alle tekens in de teksten staan op het toetsenbord
@@ -32,6 +32,11 @@ ok(X.woordenMet(X.bekend('l4')).length >= 5, 'l4 heeft al een paar echte woorden
 // lesresultaat: gehaald bij doel en 90% goed, sterren
 let r = X.lesResultaat('l1', { apm: 10, nk: 99 }); ok(!r.gehaald, 'te langzaam is niet gehaald');
 r = X.lesResultaat('l1', { apm: 40, nk: 85 }); ok(!r.gehaald, 'te veel fouten is niet gehaald');
+{ // dyslexiemodus: geen snelheidsdoel, wel 90% goed
+  const s0 = X.S(); const kopie = JSON.parse(JSON.stringify(s0)); s0.leessteun = true;
+  let d = X.lesResultaat('l2', { apm: 5, nk: 95 }); ok(d.gehaald && d.st === 2, 'dyslexiemodus: langzaam maar nauwkeurig is gehaald');
+  d = X.lesResultaat('l3', { apm: 5, nk: 85 }); ok(!d.gehaald, 'dyslexiemodus: te veel fouten is nog steeds niet gehaald');
+  X.setS(kopie); }
 r = X.lesResultaat('l1', { apm: 22, nk: 92 }); ok(r.gehaald && r.st === 1 && r.nieuw, 'gehaald met 1 ster');
 r = X.lesResultaat('l1', { apm: 40, nk: 99 }); ok(r.gehaald && r.st === 3 && !r.nieuw, 'drie sterren');
 ok(X.S().les.l1.ok && X.S().les.l1.st === 3, 'voortgang bewaard');

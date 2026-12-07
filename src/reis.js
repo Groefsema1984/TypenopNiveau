@@ -39,7 +39,7 @@ function ntTekst(nv) {
 }
 function ntResultaat(nv, r) {
   const t = NIVEAUTOETS[nv], o = S.nt[nv] || (S.nt[nv] = { ok: false, apm: 0, nk: 0, n: 0 });
-  const ok = r.nk >= t.nk && r.apm >= t.apm; const nieuw = ok && !o.ok;
+  const ok = r.nk >= t.nk && r.apm >= apmDoel(t.apm); const nieuw = ok && !o.ok;
   o.n++; o.apm = Math.max(o.apm, r.apm); o.nk = Math.max(o.nk, r.nk); if (ok) { o.ok = true; o.t = Date.now(); }
   gezinEvent({ t: 'niveautoets', nv, apm: r.apm, nk: r.nk, ok }); bewaar();
   return { ok, nieuw };

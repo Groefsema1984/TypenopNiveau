@@ -116,6 +116,7 @@ async function gezinKoppel(code) {
   S.gezin = { id: j.id, code: j.code, naam: j.naam, klas: j.klas };
   S.naam = j.naam || S.naam;
   if (j.staat) gezinNeemOver(j.staat);
+  if (j.steun) steunVanServer(j.steun);
   gezinStand(j.toegang); S.upd = Date.now(); bewaar(); _vuil = true;
   gezinKoekjeWeg(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
   return j;
@@ -172,6 +173,7 @@ function sync() {
     try {
       const j = await gezinPost({ actie: 'sync2', id: S.gezin.id, code: S.gezin.code, staat: teVersturen(), events: ev });
       const was = gezinStand(j.toegang);
+      if (j.steun) steunVanServer(j.steun);
       if (j.toegang && j.toegang.ok) {
         const klaar = new Set(j.verwerkt || []); zetOutbox(outbox().filter(e => !klaar.has(e.eid)));
         if (j.staat) gezinNeemOver(j.staat);

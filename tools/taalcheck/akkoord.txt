@@ -10,7 +10,11 @@ MORFOLOGIK_RULE_NL_NL | any-pointer | (any-pointer: fine)
 MORFOLOGIK_RULE_NL_NL | apm | Beste apm
 MORFOLOGIK_RULE_NL_NL | apm | beste snelheid (apm)
 MORFOLOGIK_RULE_NL_NL | coarse | (pointer: coarse)
+MORFOLOGIK_RULE_NL_NL | fff | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
+MORFOLOGIK_RULE_NL_NL | fjf | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
 MORFOLOGIK_RULE_NL_NL | is-gelijk | Plus en is-gelijk zitten rechtsboven, procent boven de 5 en het sterretje boven de 8.
+MORFOLOGIK_RULE_NL_NL | jfj | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
+MORFOLOGIK_RULE_NL_NL | jjj | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
 MORFOLOGIK_RULE_NL_NL | lestoets | Doel voor de lestoets:
 MORFOLOGIK_RULE_NL_NL | linker-Shift | Het vraagteken zit boven de / (rechterpink + linker-Shift), het uitroepteken boven de 1 (linkerpink + rechter-Shift).
 MORFOLOGIK_RULE_NL_NL | linker-Shift | Hoofdletter met je rechterhand? Houd met je linkerpink de linker-Shift ingedrukt.
@@ -28,4 +32,5 @@ NL_SIMPLE_REPLACE_ROOD_BLAUW | rood blauw | rood blauw groen geel oranje paars r
 NL_SIMPLE_REPLACE_TAXI_EXAMEN | taxi examen | taxi examen extra
 NL_SIMPLE_REPLACE_WINTER_LENTE | winter lente | winter lente herfst sneeuw wind storm
 T | t | De t is voor je linkerwijsvinger, de o voor je rechterringvinger.
+T | t | Niveau 2 De bovenste rij: e, i, r, u, t en o.
 ZON_ZO_N | zon | zon zee zak zout zand zeven zeggen zitten zomer zwart zwemmen

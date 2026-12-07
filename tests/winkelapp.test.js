@@ -32,8 +32,13 @@ const POORT = 8798, root = path.join(__dirname, '..');
     await p.goto('http://localhost:' + POORT + '/'); await p.waitForTimeout(800);
     assert.equal(await p.evaluate(() => document.body.dataset.scherm), 'home');
     assert(await p.isVisible('#opnAlle'), 'knop Alle vakken zichtbaar');
-    assert.equal(await p.getAttribute('#opnAlle', 'href'), 'https://op-niveau.nl/app/?winkel=1');
+    assert.match(await p.getAttribute('#opnAlle', 'href'), /^https:\/\/op-niveau\.nl\/app\/\?winkel=1&vg=[a-z]+~\d+~\d+~[\d.]+$/, 'knop Alle vakken neemt de voortgang mee');
     assert(await p.evaluate(() => inStoreApp() && alsApp()), 'winkel-app telt als app zonder betaalscherm');
+    // 3b. Slimme Start (?slim=15): meteen Slim oefenen, knopje met de minuten
+    await p.goto('http://localhost:' + POORT + '/?slim=15'); await p.waitForTimeout(1500);
+    assert(await p.evaluate(() => SCHERM === 'oefen'), 'Slimme Start begint meteen met Slim oefenen');
+    assert.match(await p.textContent('#opnSlim'), /nog 15 min/, 'Slimme Start: knopje met de minuten');
+    await p.evaluate(() => sessionStorage.removeItem('opn-slim-tot'));
     // 4. al gekoppeld en weer een koppellink in de keten: meteen door naar het terug-adres
     await p.goto('http://localhost:' + POORT + '/?koppel=ABCD-EFGH&terug=' + encodeURIComponent(terug));
     await p.waitForURL(u => String(u).startsWith('https://op-niveau.nl/koppel.html'), { timeout: 10000 });

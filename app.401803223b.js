@@ -1,4 +1,4 @@
-const BOUW = 'dca6f151fc';
+const BOUW = '401803223b';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -32,6 +32,55 @@ let OPN_KOPPELEN = OPN_APP && (() => { try { return /[?&]koppelen=1/.test(locati
 const opnSlimDeel = () => { try { return sessionStorage.getItem('opn-slim-deel') || ''; } catch (e) { return ''; } };
 const opnSlimVolgend = () => { try { return sessionStorage.getItem('opn-slim-volgend') || ''; } catch (e) { return ''; } };
 const opnSlimTot = () => { try { return +sessionStorage.getItem('opn-slim-tot') || 0; } catch (e) { return 0; } };
+// Gratis niveautest (?test=1, vanaf het startscherm bij een vak dat nog niet open is): zonder account één keer per vak
+// per apparaat de instaptoets (Typen: de proefles). Daarna gaat het vak dicht: uitslag en "vraag je ouder om te koppelen".
+// Er gaat niets naar de server; de uitslag (alleen getallen) staat in localStorage 'opn-test-<vak>'. Zie OPN_VAK.test.
+let OPN_TEST = OPN_SCHIL && (() => { try {
+  if (/[?&]test=1/.test(location.search)) sessionStorage.setItem('opn-test', '1');
+  return sessionStorage.getItem('opn-test') === '1';
+} catch (e) { return false; } })();
+const opnTestSleutel = () => 'opn-test-' + (typeof OPN_VAK !== 'undefined' ? OPN_VAK.id : '');
+function opnTestUitslag() { try { return JSON.parse(localStorage.getItem(opnTestSleutel()) || 'null'); } catch (e) { return null; } }
+// true: dit scherm is overgenomen door de niveautest (beginnen of het dichte vak)
+function opnTestStap(scherm) {
+  const T = typeof OPN_VAK !== 'undefined' && OPN_VAK.test;
+  if (!T || typeof document === 'undefined' || !document.body) return false;
+  if (T.heeftAccount()) { if (OPN_TEST) { OPN_TEST = false; try { sessionStorage.removeItem('opn-test'); } catch (e) { } } return false; }
+  if (scherm === 'gezinKoppel') return false;   // koppelen mag altijd: dan vervangt het account de test
+  // gewone browser zonder startscherm: de voorpagina en inloggen blijven gewoon bereikbaar (bijvoorbeeld voor de ouder)
+  if (!OPN_SCHIL && ['voorpagina', 'welkom', 'inloggen', 'installeren', 'kopen'].includes(scherm)) return false;
+  if (!T.isTest()) {
+    if (!OPN_TEST) return false;
+    if (!opnTestUitslag()) { setTimeout(() => T.start(), 0); return true; }
+    opnTestDicht(); return true;                  // de test is op dit apparaat al gedaan
+  }
+  if (T.klaar() && !opnTestUitslag()) {
+    const u = T.uitslag(); u.t = Date.now();
+    try { localStorage.setItem(opnTestSleutel(), JSON.stringify(u)); } catch (e) { }
+    if (scherm === T.uitslagScherm) return false;   // eerst de gewone uitslag van de toets laten zien
+  }
+  if (opnTestUitslag()) { opnTestDicht(); return true; }
+  if (!T.mag(scherm)) { setTimeout(() => T.start(), 0); return true; }
+  return false;
+}
+function opnTestDicht() {
+  const u = opnTestUitslag() || {}, naam = OPN_VAK.naam || '', wat = OPN_VAK.test.wat || 'niveautest', el = document.getElementById('app') || document.body;
+  const esc2 = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const delen = (u.delen || []).map(([d, n]) => '<li style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(12,29,72,.1)"><span>' + esc2(d) + '</span><b>' + (typeof n === 'number' ? 'niveau ' + n : esc2(n || '–')) + '</b></li>').join('');
+  el.innerHTML = '<div style="max-width:560px;margin:28px auto 90px;padding:0 16px"><div style="background:#fff;border:1px solid rgba(12,29,72,.12);border-radius:18px;padding:24px 20px;text-align:center;box-shadow:0 6px 24px rgba(12,29,72,.08);color:#0C1D48">' +
+    '<div style="font:700 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#C8651A">Gratis ' + wat + '</div>' +
+    '<h2 style="margin:10px 0 14px">' + (u.t ? 'Je ' + wat + ' voor ' + esc2(naam) + ' is klaar!' : 'Je hebt de ' + wat + ' voor ' + esc2(naam) + ' al gedaan') + '</h2>' +
+    (u.n ? '<div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:50%;border:10px solid #F28C28;font:800 40px/1 system-ui,sans-serif">' + u.n + '</div><p style="margin:8px 0 0"><b>Jij zit op niveau ' + u.n + '</b> van de 12 niveaus.</p>' : '') +
+    (delen ? '<ul style="list-style:none;padding:0;margin:16px auto;max-width:340px;text-align:left">' + delen + '</ul>' : '') +
+    '<p style="margin:16px 0 6px">Wil je verder oefenen op jouw niveau? Vraag je ouder of verzorger om ' + esc2(naam) + ' te koppelen.</p>' +
+    (OPN_APP ? '' : '<p style="margin:0 0 6px;font-size:15px;color:#4A5578">Voor ouders: op <a href="https://op-niveau.nl/" style="color:#0C1D48;font-weight:700">op-niveau.nl</a> kunt u alle vakken 7 dagen gratis proberen.</p>') +
+    '<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><button type="button" id="opnTestKoppel" style="font:700 16px system-ui,sans-serif;min-height:48px;border-radius:12px;border:0;background:#F28C28;color:#0C1D48;cursor:pointer">Ik heb een koppelcode</button>' +
+    '<a id="opnTestTerug" href="' + esc2(opnStartUrl()) + '" style="font:700 16px/48px system-ui,sans-serif;min-height:48px;border-radius:12px;border:2px solid #0C1D48;color:#0C1D48;text-decoration:none">← Alle vakken</a></div>' +
+    '<p style="margin:14px 0 0;font-size:14px;color:#4A5578">De gratis ' + wat + ' kun je één keer per vak doen.</p></div></div>';
+  const k = document.getElementById('opnTestKoppel'); if (k) k.onclick = () => { if (typeof go === 'function') go('gezinKoppel'); };
+  const a = document.getElementById('opnAlle'); if (a) a.hidden = true;
+  window.scrollTo(0, 0);
+}
 // Het adres van het startscherm, met de voortgang van dit vak erbij (alleen getallen: niveau, procent, per onderdeel).
 function opnStartUrl() {
   let u = OPN_APP ? OPN_START : 'https://op-niveau.nl/app/';
@@ -46,6 +95,7 @@ function opnNaKoppelen() { if (!OPN_TERUG) return false; try { sessionStorage.re
 // knop "Alle vakken" (in de winkel-app en vanaf het startscherm, alleen op het beginscherm van het vak).
 // reclame: dit scherm is de voorpagina of het koopscherm van het vak (standaard: schermnaam 'voorpagina' of 'kopen').
 function opnKnop(scherm, reclame) {
+  if (opnTestStap(scherm)) return;
   if (!OPN_SCHIL || typeof document === 'undefined' || !document.body) return;
   if (OPN_KOPPELEN && scherm !== 'gezinKoppel') {
     OPN_KOPPELEN = false;
@@ -1774,7 +1824,7 @@ function schVoorpagina() {
 // Niveau op de schaal 1 t/m 12 van Op Niveau, via de groep van elk cursusniveau (NIVEAUS): groep 5 = 3, groep 5-6 = 4,
 // groep 6-7 = 5, groep 7-8 = 6, groep 8 en brugklas = 7. p = hoeveel lessen van dat niveau gehaald zijn.
 const OPN_VAK = {
-  id: 'typen',
+  id: 'typen', naam: 'Typen',
   OP: { 1: 3, 2: 4, 3: 4, 4: 5, 5: 5, 6: 6, 7: 7 },
   voortgang() {
     if (typeof S === 'undefined' || !S || !S.naam || !S.les) return null;
@@ -1786,5 +1836,15 @@ const OPN_VAK = {
   },
   slim() { go('oefen'); },
   // Slimme Start deel 1 (herhalen): de herhalingsronde met toetsen die een tijdje niet geoefend zijn; anders slim oefenen
-  herhaal() { if (teHerhalen().length) go('herhaal'); else go('oefen'); }
+  herhaal() { if (teHerhalen().length) go('herhaal'); else go('oefen'); },
+  // Gratis proefles in de app (zie opnapp.js): les 1 zonder account, daarna dicht (in de app zonder kooplink).
+  test: {
+    wat: 'proefles', uitslagScherm: 'les',
+    heeftAccount() { return !!(S.gezin || S.master); },
+    isTest() { return !!S.opnTest; },
+    start() { if (!S.naam) S.naam = 'Gast'; S.opnTest = true; bewaar(); go('les', GRATIS_LES); },
+    klaar() { return !!(S.opnTest && lesKlaar(GRATIS_LES)); },
+    mag(scherm) { return ['les', 'houding'].includes(scherm); },
+    uitslag() { return { n: 0, delen: [['Les 1', 'klaar']] }; }
+  }
 };

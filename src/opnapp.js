@@ -11,16 +11,17 @@ const OPN_TERUG = (() => { try {
 } catch (e) { return ''; } })();
 // na het koppelen (of als dit apparaat al gekoppeld was): terug naar de koppelpagina op op-niveau.nl voor het volgende vak
 function opnNaKoppelen() { if (!OPN_TERUG) return false; try { sessionStorage.removeItem('opn-terug'); } catch (e) { } location.href = OPN_TERUG; return true; }
-// knop "Alle vakken" (alleen in de winkel-app, alleen op het beginscherm van het vak)
-function opnKnop(scherm) {
+// knop "Alle vakken" (alleen in de winkel-app, alleen op het beginscherm van het vak).
+// reclame: dit scherm is de voorpagina of het koopscherm van het vak (standaard: schermnaam 'voorpagina' of 'kopen').
+function opnKnop(scherm, reclame) {
   if (!OPN_APP || typeof document === 'undefined' || !document.body) return;
   // de voorpagina en het koopscherm van een vak (met prijzen en aanmelden) horen niet in de winkel-app: terug naar alle vakken
-  if (scherm === 'voorpagina' || scherm === 'kopen') { location.replace(OPN_START); return; }
+  if (reclame === undefined ? (scherm === 'voorpagina' || scherm === 'kopen') : reclame) { location.replace(OPN_START); return; }
   let a = document.getElementById('opnAlle');
   if (!a) {
     a = document.createElement('a'); a.id = 'opnAlle'; a.href = OPN_START; a.textContent = '← Alle vakken';
     a.style.cssText = 'position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;background:#0C1D48;color:#fff;font:700 15px/1 system-ui,sans-serif;padding:12px 16px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)';
     document.body.appendChild(a);
   }
-  a.hidden = !['home', 'welkom', 'voorpagina'].includes(scherm);
+  a.hidden = !['home', 'welkom', 'voorpagina', 'instapIntro'].includes(scherm);
 }

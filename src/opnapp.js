@@ -9,12 +9,20 @@ const OPN_TERUG = (() => { try {
   if (/^https:\/\/op-niveau\.nl\/[^\s<>"']*$/.test(t)) sessionStorage.setItem('opn-terug', t);
   return sessionStorage.getItem('opn-terug') || '';
 } catch (e) { return ''; } })();
+// ?koppelen=1: de app opent dit vak om een koppelcode in te typen (knop op het startscherm van de app)
+let OPN_KOPPELEN = OPN_APP && (() => { try { return /[?&]koppelen=1/.test(location.search); } catch (e) { return false; } })();
 // na het koppelen (of als dit apparaat al gekoppeld was): terug naar de koppelpagina op op-niveau.nl voor het volgende vak
 function opnNaKoppelen() { if (!OPN_TERUG) return false; try { sessionStorage.removeItem('opn-terug'); } catch (e) { } location.href = OPN_TERUG; return true; }
 // knop "Alle vakken" (alleen in de winkel-app, alleen op het beginscherm van het vak).
 // reclame: dit scherm is de voorpagina of het koopscherm van het vak (standaard: schermnaam 'voorpagina' of 'kopen').
 function opnKnop(scherm, reclame) {
   if (!OPN_APP || typeof document === 'undefined' || !document.body) return;
+  if (OPN_KOPPELEN && scherm !== 'gezinKoppel') {
+    OPN_KOPPELEN = false;
+    const al = typeof S !== 'undefined' && S && S.gezin;
+    if (al && opnNaKoppelen()) return;   // al gekoppeld: meteen terug
+    if (!al && typeof go === 'function') { setTimeout(() => go('gezinKoppel'), 0); return; }
+  }
   // de voorpagina en het koopscherm van een vak (met prijzen en aanmelden) horen niet in de winkel-app: terug naar alle vakken
   if (reclame === undefined ? (scherm === 'voorpagina' || scherm === 'kopen') : reclame) { location.replace(OPN_START); return; }
   let a = document.getElementById('opnAlle');

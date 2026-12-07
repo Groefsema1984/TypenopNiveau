@@ -17,6 +17,11 @@ const POORT = 8798, root = path.join(__dirname, '..');
     // 1. zonder koppeling: de voorpagina (met prijzen) wordt overgeslagen, terug naar alle vakken
     await p.goto('http://localhost:' + POORT + '/');
     await p.waitForURL(/op-niveau\.nl\/app\//); assert(p.url().includes('winkel=1'));
+    // 1b. knop 'Ik heb een koppelcode' in de app: ?koppelen=1 opent het koppelscherm, na koppelen terug
+    await p.goto('http://localhost:' + POORT + '/?koppelen=1&terug=' + encodeURIComponent('https://op-niveau.nl/app/?winkel=1&gekoppeld=x'));
+    await p.waitForSelector('#gzCode'); await p.fill('#gzCode', 'ABCD-EFGH'); await p.click('#gzStart');
+    await p.waitForURL(/op-niveau\.nl\/app\/\?winkel=1&gekoppeld=x/, { timeout: 10000 });
+    await ctx.clearCookies(); await p.goto('http://localhost:' + POORT + '/'); await p.evaluate(() => localStorage.clear()); await p.evaluate(() => sessionStorage.clear());
     // 2. koppellink met terug-adres: koppelen en daarna terug naar de koppelpagina
     const terug = 'https://op-niveau.nl/koppel.html#n=Kim&volgende=1';
     await p.goto('http://localhost:' + POORT + '/?koppel=ABCD-EFGH&terug=' + encodeURIComponent(terug));

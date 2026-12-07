@@ -5,6 +5,8 @@ self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c =>
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('typen-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  // losse pagina's, zoals de zoekpagina's, gewoon van het netwerk: alleen de app zelf hoort als index.html in de cache
+  if (e.request.mode === 'navigate' && !/^\/(index\.html)?$/.test(u.pathname)) return;
   if (e.request.mode === 'navigate') { e.respondWith(fetch(e.request).then(r => { const k = r.clone(); caches.open(CACHE).then(c => c.put('index.html', k)); return r; }).catch(() => caches.match('index.html'))); return; }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(n => { const k = n.clone(); caches.open(CACHE).then(c => c.put(e.request, k)); return n; })));
 });

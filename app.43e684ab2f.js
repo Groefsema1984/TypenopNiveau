@@ -1,4 +1,4 @@
-const BOUW = 'd3a5a21fed';
+const BOUW = '43e684ab2f';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -373,8 +373,8 @@ function zwaksteToetsen(set, n) { return [...set].filter(t => t !== ' ' && t !==
 function lesResultaat(id, r) {
   const l = LES[id]; const o = S.les[id] || (S.les[id] = { ok: false, st: 0, apm: 0, nk: 0, n: 0 });
   o.n++; o.apm = Math.max(o.apm, r.apm); o.nk = Math.max(o.nk, r.nk); o.t = Date.now();
-  const gehaald = r.nk >= 90 && r.apm >= l.doel;
-  const st = !gehaald ? 0 : (r.nk >= 98 && r.apm >= l.doel * 1.3) ? 3 : r.nk >= 95 ? 2 : 1;
+  const gehaald = r.nk >= 90 && r.apm >= apmDoel(l.doel);
+  const st = !gehaald ? 0 : (r.nk >= 98 && r.apm >= apmDoel(l.doel) * 1.3) ? 3 : r.nk >= 95 ? 2 : 1;
   const nieuw = gehaald && !o.ok; if (gehaald) o.ok = true; o.st = Math.max(o.st, st);
   gezinEvent({ t: 'les', les: id, apm: r.apm, nk: r.nk, ok: gehaald });
   bewaar(); return { gehaald, st, nieuw };
@@ -555,7 +555,7 @@ function ntTekst(nv) {
 }
 function ntResultaat(nv, r) {
   const t = NIVEAUTOETS[nv], o = S.nt[nv] || (S.nt[nv] = { ok: false, apm: 0, nk: 0, n: 0 });
-  const ok = r.nk >= t.nk && r.apm >= t.apm; const nieuw = ok && !o.ok;
+  const ok = r.nk >= t.nk && r.apm >= apmDoel(t.apm); const nieuw = ok && !o.ok;
   o.n++; o.apm = Math.max(o.apm, r.apm); o.nk = Math.max(o.nk, r.nk); if (ok) { o.ok = true; o.t = Date.now(); }
   gezinEvent({ t: 'niveautoets', nv, apm: r.apm, nk: r.nk, ok }); bewaar();
   return { ok, nieuw };
@@ -914,7 +914,7 @@ function lessenHtml(vl) {
     const open = niveauOpen(nv.nr), vg = niveauVaardigheid(nv.nr), nt = NIVEAUTOETS[nv.nr];
     h += '<div class="kaart niveau' + (open ? '' : ' dicht') + '"><h3><span class="nr">' + (open ? nv.nr : '🔒') + '</span>' + esc(nv.naam) + '<span class="sp"></span><span class="zacht klein">' + (isVO() ? 'deel ' + nv.nr : esc(nv.groep)) + '</span></h3>' +
       '<div class="vaardig"><span class="klein zacht">Lessen ' + k + '/' + ls.length + '</span><div class="balk"><i class="s3" style="width:' + (100 * k / ls.length) + '%"></i></div><span class="klein zacht">Vaardigheid ' + vg + '%</span><div class="balk"><i class="vg" style="width:' + vg + '%"></i></div></div><div class="lessen">' +
-      ls.map(l => { const lo = lesOpen(l.id); return '<button class="les' + (lesKlaar(l.id) ? ' gehaald' : '') + (vl && vl.id === l.id && lo ? ' volgende' : '') + (lo ? '' : ' dicht') + '" data-les="' + l.id + '"' + (lo ? '' : ' aria-disabled="true"') + '><small>Les ' + (l.i + 1) + '</small><b>' + esc(l.naam) + '</b>' + (lesKlaar(l.id) ? drieSterren(lesSterren(l.id)) : '<span class="zacht klein">' + (!lo ? '🔒 nog op slot' : l.sneltoets ? 'sneltoetsen' : 'doel ' + l.doel + ' apm') + '</span>') + '</button>'; }).join('') +
+      ls.map(l => { const lo = lesOpen(l.id); return '<button class="les' + (lesKlaar(l.id) ? ' gehaald' : '') + (vl && vl.id === l.id && lo ? ' volgende' : '') + (lo ? '' : ' dicht') + '" data-les="' + l.id + '"' + (lo ? '' : ' aria-disabled="true"') + '><small>Les ' + (l.i + 1) + '</small><b>' + esc(l.naam) + '</b>' + (lesKlaar(l.id) ? drieSterren(lesSterren(l.id)) : '<span class="zacht klein">' + (!lo ? '🔒 nog op slot' : l.sneltoets ? 'sneltoetsen' : leesSteun() ? 'doel 90% goed' : 'doel ' + l.doel + ' apm') + '</span>') + '</button>'; }).join('') +
       (nt ? '<button class="les nt' + (ntGehaald(nv.nr) ? ' gehaald' : '') + (ntOpen(nv.nr) ? '' : ' dicht') + '" data-nt="' + nv.nr + '"><small>Niveautoets</small><b>' + tg('Speel niveau ' + (nv.nr + 1) + ' vrij', 'Toets deel ' + nv.nr) + '</b><span class="zacht klein">' + (ntGehaald(nv.nr) ? '✓ gehaald · ' + S.nt[nv.nr].apm + ' apm' : ntOpen(nv.nr) ? 'blind · ' + nt.apm + ' apm, ' + nt.nk + '% goed' : '🔒 na alle lessen') + '</span></button>' : '') + '</div></div>';
   }
   return h;
@@ -967,7 +967,7 @@ function schLes(id) {
     (nieuw.length ? '<div class="nieuwe' + (nieuw.length > 4 ? ' veel' : '') + '">' + nieuw.map(c => '<div class="nt"><span class="toets groot ' + VKLEUR[vingerVan(c)] + '">' + (c === '\n' ? 'Enter' : esc(c)) + '</span>' + (nieuw.length > 4 ? '' : '<span class="klein">' + esc(VINGERS[vingerVan(c)]) + (shiftVoor(c) ? ' + Shift' : '') + '</span>') + '</div>').join('') + '</div>' : '') +
     (l.sneltoets ? '' : '<div class="typhulp">' + toetsenbordHTML(l.id === 'l1' ? ['f', 'j', ' '] : nieuw.map(c => TEKEN[c] ? TEKEN[c].k : c)) + handenSVG() + '</div>') +
     (l.id === 'l1' ? '<div class="melding" style="margin-top:12px">Leg je vingers op de thuisrij: links op <b>a s d f</b>, rechts op <b>j k l ;</b>. Je duimen rusten op de spatiebalk. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>' : '') +
-    '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
+    '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
   app().innerHTML = h; knoppenTerug();
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
   $('#lesStart').onclick = () => lesStap(id, lesStappen(id), 0);
@@ -1010,7 +1010,7 @@ function lesEinde(id, r) {
   const reden = uit.gehaald ? '' : r.nk < 90 ? 'Je had ' + r.nk + '% goed. Probeer rustiger te typen, dan maak je minder fouten.' : 'Je typte ' + r.apm + ' aanslagen per minuut. Het doel is ' + l.doel + '. Oefen nog een keer, je komt er bijna!';
   app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (uit.gehaald ? 'gehaald' : '') + '"><span class="eyebrow">Les ' + (l.i + 1) + ' · ' + esc(l.naam) + '</span><h1>' + (uit.gehaald ? 'Les gehaald!' : 'Bijna!') + '</h1>' + (uit.gehaald ? drieSterren(uit.st) : '') +
     '<div class="cijfers">' + (l.sneltoets ? '' : '<div><b>' + r.apm + '</b><span>aanslagen per minuut</span></div>') + '<div><b>' + r.nk + '%</b><span>goed</span></div></div>' +
-    (reden ? '<p>' + esc(reden) + '</p>' : '<p class="zacht">' + (uit.st < 3 ? (l.sneltoets ? 'Alles in één keer goed geeft drie sterren.' : 'Drie sterren? Typ 98% goed en ' + Math.round(l.doel * 1.3) + ' aanslagen per minuut.') : 'Perfect, drie sterren!') + '</p>') +
+    (reden ? '<p>' + esc(reden) + '</p>' : '<p class="zacht">' + (uit.st < 3 ? (l.sneltoets ? 'Alles in één keer goed geeft drie sterren.' : leesSteun() ? 'Drie sterren? Typ 98% goed.' : 'Drie sterren? Typ 98% goed en ' + Math.round(l.doel * 1.3) + ' aanslagen per minuut.') : 'Perfect, drie sterren!') + '</p>') +
     '<div class="rij" style="justify-content:center">' + (uit.gehaald && vl ? '<button class="knop oranje groot" id="volg">Naar les ' + (vl.i + 1) + '</button>' : '') + '<button class="knop ' + (uit.gehaald ? 'zacht' : 'oranje groot') + '" id="nog">Les opnieuw</button><button class="knop zacht" id="thuis">Naar het overzicht</button></div></div></div>';
   if (uit.gehaald) { piep('goed'); zeg(uit.nieuw ? 'Les gehaald. Goed gedaan!' : 'Goed gedaan!'); }
   const v = $('#volg'); if (v) v.onclick = () => go('les', vl.id);
@@ -1231,7 +1231,7 @@ function schOuder() {
 
 // ---------- start ----------
 function start() {
-  laadToestand();
+  laadToestand(); hulpstandToepassen();
   $('#logo').onclick = () => go(S.naam ? 'home' : 'voorpagina');
   const gz = gezinStart();
   go(gz || (location.hash === '#installeren' ? 'installeren' : S.naam ? 'home' : 'voorpagina'));
@@ -1285,8 +1285,9 @@ function schAccount() {
     '<div class="acijfers"><div><b>' + klaar + '</b><small>lessen gehaald</small></div><div><b>' + best + '</b><small>record per minuut</small></div><div><b>' + S.sterren + '</b><small>sterren</small></div><div><b>' + min + '</b><small>minuten</small></div></div></div>';
   h += gezinOuderKaart().replace('<span class="eyebrow">Ouderaccount</span>', '<h3 class="kaartkop">Ouderaccount</h3>');
   if (!gezinAan() || !S.gezin) h += '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Bewaard op dit apparaat</h3><p class="klein" style="margin:0">Je voortgang staat alleen op dit apparaat.</p></div>';
+  h += steunKaartHtml();
   h += '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Als app gebruiken</h3><p class="klein" style="margin:0 0 10px">Zet Typen op Niveau op je beginscherm. Dan open je hem net als een gewone app.</p><button class="knop klein zacht" id="naarInst">Zo werkt het</button></div></div>';
-  app().innerHTML = h; gezinOuderKnoppen();
+  app().innerHTML = h; gezinOuderKnoppen(); steunKaartKnoppen();
   $('#naarInst').onclick = () => go('installeren');
 }
 
@@ -1494,6 +1495,7 @@ async function gezinKoppel(code) {
   S.gezin = { id: j.id, code: j.code, naam: j.naam, klas: j.klas };
   S.naam = j.naam || S.naam;
   if (j.staat) gezinNeemOver(j.staat);
+  if (j.steun) steunVanServer(j.steun);
   gezinStand(j.toegang); S.upd = Date.now(); bewaar(); _vuil = true;
   gezinKoekjeWeg(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
   return j;
@@ -1550,6 +1552,7 @@ function sync() {
     try {
       const j = await gezinPost({ actie: 'sync2', id: S.gezin.id, code: S.gezin.code, staat: teVersturen(), events: ev });
       const was = gezinStand(j.toegang);
+      if (j.steun) steunVanServer(j.steun);
       if (j.toegang && j.toegang.ok) {
         const klaar = new Set(j.verwerkt || []); zetOutbox(outbox().filter(e => !klaar.has(e.eid)));
         if (j.staat) gezinNeemOver(j.staat);
@@ -1587,6 +1590,38 @@ function gezinStart() {
   if (S.gezin) sync().then(() => { if (!gezinToegang() && SCHERM !== 'gezinGesloten') go('gezinGesloten'); });
   return null;
 }
+
+/* ===== Dyslexiemodus (extra leessteun) =====
+   Neutrale schakelaar S.leessteun. De ouder zet hem aan in het portaal op op-niveau.nl (komt mee bij koppelen en
+   opslaan), of het kind zet hem aan bij Account. We bewaren alleen aan of uit: geen reden, geen verklaring.
+   Alleen hulpmiddelen uit de landelijke richtlijnen voor scholen (Rijksoverheid, Protocol ERWD): in Typen betekent dat
+   extra tijd (geen snelheidsdoel, alleen nauwkeurigheid) en meer ruimte in de uitleg. Geen speciaal lettertype. */
+const leesSteun = () => !!(typeof S !== 'undefined' && S && S.leessteun);
+const HULP_PUNTEN = [
+  'Geen snelheidsdoel: je haalt een les met 90% goed, in je eigen tempo.',
+  'Sterren krijg je voor nauwkeurig typen, niet voor snel typen.',
+  'Meer ruimte tussen letters, woorden en regels in de uitleg.',
+];
+function hulpstandToepassen() { if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('leessteun', leesSteun()); }
+function zetLeessteun(aan) { S.leessteun = !!aan; if (aan) S.stem = true; bewaar(); hulpstandToepassen(); toast('Dyslexiemodus staat ' + (aan ? 'aan.' : 'uit.')); if (typeof kopBalk === 'function') try { kopBalk(); } catch (e) { } }
+// snelheidsdoel van een les of niveautoets: in de dyslexiemodus geen (alleen 90% goed telt)
+const apmDoel = d => leesSteun() ? 0 : d;
+// Stand uit het ouderportaal: alleen overnemen als de ouder iets veranderde.
+function steunVanServer(st) {
+  if (!S || !st || typeof st !== 'object' || typeof st.lezen !== 'boolean') return;
+  const was = S.steunSrv || {};
+  if (st.lezen !== was.lezen) { S.leessteun = st.lezen; if (st.lezen) S.stem = true; }
+  S.steunSrv = { lezen: !!st.lezen, rekenen: !!st.rekenen };
+  try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { }
+  hulpstandToepassen();
+}
+function steunKaartHtml() {
+  return '<div class="kaart steunkaart" style="margin-top:16px"><h3 class="kaartkop">Extra steun</h3>' +
+    '<label class="steunvink"><input type="checkbox" id="leessteunVink"' + (leesSteun() ? ' checked' : '') + '> <b>Dyslexiemodus</b> <span class="zacht">(extra leessteun)</span></label>' +
+    '<ul class="klein">' + HULP_PUNTEN.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
+    '<p class="klein zacht" style="margin:8px 0 0">Deze hulpmiddelen komen uit de landelijke richtlijnen voor scholen. Je hebt geen verklaring nodig. We bewaren alleen of het aan is.' + (S.gezin ? ' Je ouder kan het ook aanzetten op op-niveau.nl.' : '') + '</p></div>';
+}
+function steunKaartKnoppen() { const v = $('#leessteunVink'); if (v) v.onchange = () => zetLeessteun(v.checked); }
 
 // ===== Voor ouders: oefentijd per dag (deze week of deze maand) en de groeilijn van de typsnelheid =====
 // Zelfde blokken als in Rekenen en Taal. Alles komt uit wat al op het apparaat staat: S.tijd (seconden per dag),

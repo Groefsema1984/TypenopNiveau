@@ -48,7 +48,7 @@ function lessenHtml(vl) {
     const open = niveauOpen(nv.nr), vg = niveauVaardigheid(nv.nr), nt = NIVEAUTOETS[nv.nr];
     h += '<div class="kaart niveau' + (open ? '' : ' dicht') + '"><h3><span class="nr">' + (open ? nv.nr : '🔒') + '</span>' + esc(nv.naam) + '<span class="sp"></span><span class="zacht klein">' + (isVO() ? 'deel ' + nv.nr : esc(nv.groep)) + '</span></h3>' +
       '<div class="vaardig"><span class="klein zacht">Lessen ' + k + '/' + ls.length + '</span><div class="balk"><i class="s3" style="width:' + (100 * k / ls.length) + '%"></i></div><span class="klein zacht">Vaardigheid ' + vg + '%</span><div class="balk"><i class="vg" style="width:' + vg + '%"></i></div></div><div class="lessen">' +
-      ls.map(l => { const lo = lesOpen(l.id); return '<button class="les' + (lesKlaar(l.id) ? ' gehaald' : '') + (vl && vl.id === l.id && lo ? ' volgende' : '') + (lo ? '' : ' dicht') + '" data-les="' + l.id + '"' + (lo ? '' : ' aria-disabled="true"') + '><small>Les ' + (l.i + 1) + '</small><b>' + esc(l.naam) + '</b>' + (lesKlaar(l.id) ? drieSterren(lesSterren(l.id)) : '<span class="zacht klein">' + (!lo ? '🔒 nog op slot' : l.sneltoets ? 'sneltoetsen' : 'doel ' + l.doel + ' apm') + '</span>') + '</button>'; }).join('') +
+      ls.map(l => { const lo = lesOpen(l.id); return '<button class="les' + (lesKlaar(l.id) ? ' gehaald' : '') + (vl && vl.id === l.id && lo ? ' volgende' : '') + (lo ? '' : ' dicht') + '" data-les="' + l.id + '"' + (lo ? '' : ' aria-disabled="true"') + '><small>Les ' + (l.i + 1) + '</small><b>' + esc(l.naam) + '</b>' + (lesKlaar(l.id) ? drieSterren(lesSterren(l.id)) : '<span class="zacht klein">' + (!lo ? '🔒 nog op slot' : l.sneltoets ? 'sneltoetsen' : leesSteun() ? 'doel 90% goed' : 'doel ' + l.doel + ' apm') + '</span>') + '</button>'; }).join('') +
       (nt ? '<button class="les nt' + (ntGehaald(nv.nr) ? ' gehaald' : '') + (ntOpen(nv.nr) ? '' : ' dicht') + '" data-nt="' + nv.nr + '"><small>Niveautoets</small><b>' + tg('Speel niveau ' + (nv.nr + 1) + ' vrij', 'Toets deel ' + nv.nr) + '</b><span class="zacht klein">' + (ntGehaald(nv.nr) ? '✓ gehaald · ' + S.nt[nv.nr].apm + ' apm' : ntOpen(nv.nr) ? 'blind · ' + nt.apm + ' apm, ' + nt.nk + '% goed' : '🔒 na alle lessen') + '</span></button>' : '') + '</div></div>';
   }
   return h;
@@ -101,7 +101,7 @@ function schLes(id) {
     (nieuw.length ? '<div class="nieuwe' + (nieuw.length > 4 ? ' veel' : '') + '">' + nieuw.map(c => '<div class="nt"><span class="toets groot ' + VKLEUR[vingerVan(c)] + '">' + (c === '\n' ? 'Enter' : esc(c)) + '</span>' + (nieuw.length > 4 ? '' : '<span class="klein">' + esc(VINGERS[vingerVan(c)]) + (shiftVoor(c) ? ' + Shift' : '') + '</span>') + '</div>').join('') + '</div>' : '') +
     (l.sneltoets ? '' : '<div class="typhulp">' + toetsenbordHTML(l.id === 'l1' ? ['f', 'j', ' '] : nieuw.map(c => TEKEN[c] ? TEKEN[c].k : c)) + handenSVG() + '</div>') +
     (l.id === 'l1' ? '<div class="melding" style="margin-top:12px">Leg je vingers op de thuisrij: links op <b>a s d f</b>, rechts op <b>j k l ;</b>. Je duimen rusten op de spatiebalk. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>' : '') +
-    '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
+    '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
   app().innerHTML = h; knoppenTerug();
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
   $('#lesStart').onclick = () => lesStap(id, lesStappen(id), 0);
@@ -144,7 +144,7 @@ function lesEinde(id, r) {
   const reden = uit.gehaald ? '' : r.nk < 90 ? 'Je had ' + r.nk + '% goed. Probeer rustiger te typen, dan maak je minder fouten.' : 'Je typte ' + r.apm + ' aanslagen per minuut. Het doel is ' + l.doel + '. Oefen nog een keer, je komt er bijna!';
   app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (uit.gehaald ? 'gehaald' : '') + '"><span class="eyebrow">Les ' + (l.i + 1) + ' · ' + esc(l.naam) + '</span><h1>' + (uit.gehaald ? 'Les gehaald!' : 'Bijna!') + '</h1>' + (uit.gehaald ? drieSterren(uit.st) : '') +
     '<div class="cijfers">' + (l.sneltoets ? '' : '<div><b>' + r.apm + '</b><span>aanslagen per minuut</span></div>') + '<div><b>' + r.nk + '%</b><span>goed</span></div></div>' +
-    (reden ? '<p>' + esc(reden) + '</p>' : '<p class="zacht">' + (uit.st < 3 ? (l.sneltoets ? 'Alles in één keer goed geeft drie sterren.' : 'Drie sterren? Typ 98% goed en ' + Math.round(l.doel * 1.3) + ' aanslagen per minuut.') : 'Perfect, drie sterren!') + '</p>') +
+    (reden ? '<p>' + esc(reden) + '</p>' : '<p class="zacht">' + (uit.st < 3 ? (l.sneltoets ? 'Alles in één keer goed geeft drie sterren.' : leesSteun() ? 'Drie sterren? Typ 98% goed.' : 'Drie sterren? Typ 98% goed en ' + Math.round(l.doel * 1.3) + ' aanslagen per minuut.') : 'Perfect, drie sterren!') + '</p>') +
     '<div class="rij" style="justify-content:center">' + (uit.gehaald && vl ? '<button class="knop oranje groot" id="volg">Naar les ' + (vl.i + 1) + '</button>' : '') + '<button class="knop ' + (uit.gehaald ? 'zacht' : 'oranje groot') + '" id="nog">Les opnieuw</button><button class="knop zacht" id="thuis">Naar het overzicht</button></div></div></div>';
   if (uit.gehaald) { piep('goed'); zeg(uit.nieuw ? 'Les gehaald. Goed gedaan!' : 'Goed gedaan!'); }
   const v = $('#volg'); if (v) v.onclick = () => go('les', vl.id);
@@ -365,7 +365,7 @@ function schOuder() {
 
 // ---------- start ----------
 function start() {
-  laadToestand();
+  laadToestand(); hulpstandToepassen();
   $('#logo').onclick = () => go(S.naam ? 'home' : 'voorpagina');
   const gz = gezinStart();
   go(gz || (location.hash === '#installeren' ? 'installeren' : S.naam ? 'home' : 'voorpagina'));

@@ -127,8 +127,8 @@ function zwaksteToetsen(set, n) { return [...set].filter(t => t !== ' ' && t !==
 function lesResultaat(id, r) {
   const l = LES[id]; const o = S.les[id] || (S.les[id] = { ok: false, st: 0, apm: 0, nk: 0, n: 0 });
   o.n++; o.apm = Math.max(o.apm, r.apm); o.nk = Math.max(o.nk, r.nk); o.t = Date.now();
-  const gehaald = r.nk >= 90 && r.apm >= l.doel;
-  const st = !gehaald ? 0 : (r.nk >= 98 && r.apm >= l.doel * 1.3) ? 3 : r.nk >= 95 ? 2 : 1;
+  const gehaald = r.nk >= 90 && r.apm >= apmDoel(l.doel);
+  const st = !gehaald ? 0 : (r.nk >= 98 && r.apm >= apmDoel(l.doel) * 1.3) ? 3 : r.nk >= 95 ? 2 : 1;
   const nieuw = gehaald && !o.ok; if (gehaald) o.ok = true; o.st = Math.max(o.st, st);
   gezinEvent({ t: 'les', les: id, apm: r.apm, nk: r.nk, ok: gehaald });
   bewaar(); return { gehaald, st, nieuw };

@@ -485,6 +485,11 @@ body[data-scherm=spel] .topnav .rij2,body[data-scherm=typen] .topnav .rij2{displ
 .vpslim ul{margin:10px 0;padding-left:1.2rem}
 .vpslim li{margin:6px 0}
 .vpslim p{margin:8px 0}
+/* Dyslexiemodus (hulpstand.js): meer ruimte in de uitleg; de typregel zelf blijft gelijk */
+body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacing:.05em;word-spacing:.18em;line-height:1.8}
+.steunkaart .steunvink{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:1.05em;margin-top:6px}
+.steunkaart .steunvink input{width:22px;height:22px}
+.steunkaart ul{margin:6px 0 0 30px;padding:0}
 
 </style>
 </head>
@@ -512,7 +517,7 @@ body[data-scherm=spel] .topnav .rij2,body[data-scherm=typen] .topnav .rij2{displ
 </header>
 <div id="app"></div>
 <footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span data-sociaal></span></div></footer>
-<script src="app.401803223b.js"></script>
+<script src="app.921825abe7.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

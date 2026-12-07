@@ -12,7 +12,9 @@ const OPN_VAK = {
     const d = [pct(l => l.nv <= 5), pct(l => l.nv === 6), pct(l => l.nv === 7)];
     const nivs = [...new Set(Object.values(this.OP))].sort((a, b) => a - b);
     const n = nivs.find(x => LESSEN.some(l => this.OP[l.nv] === x && !lesKlaar(l.id))) || nivs[nivs.length - 1];
-    return { n, p: pct(l => this.OP[l.nv] === n), d };
+    return { n, p: pct(l => this.OP[l.nv] === n), d, h: teHerhalen().length };
   },
-  slim() { go('oefen'); }
+  slim() { go('oefen'); },
+  // Slimme Start deel 1 (herhalen): de herhalingsronde met toetsen die een tijdje niet geoefend zijn; anders slim oefenen
+  herhaal() { if (teHerhalen().length) go('herhaal'); else go('oefen'); }
 };

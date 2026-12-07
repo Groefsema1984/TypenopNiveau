@@ -32,13 +32,22 @@ const POORT = 8798, root = path.join(__dirname, '..');
     await p.goto('http://localhost:' + POORT + '/'); await p.waitForTimeout(800);
     assert.equal(await p.evaluate(() => document.body.dataset.scherm), 'home');
     assert(await p.isVisible('#opnAlle'), 'knop Alle vakken zichtbaar');
-    assert.match(await p.getAttribute('#opnAlle', 'href'), /^https:\/\/op-niveau\.nl\/app\/\?winkel=1&vg=[a-z]+~\d+~\d+~[\d.]+$/, 'knop Alle vakken neemt de voortgang mee');
+    assert.match(await p.getAttribute('#opnAlle', 'href'), /^https:\/\/op-niveau\.nl\/app\/\?winkel=1&vg=[a-z]+~\d+~\d+~[\d.]+~\d+$/, 'knop Alle vakken neemt de voortgang mee');
     assert(await p.evaluate(() => inStoreApp() && alsApp()), 'winkel-app telt als app zonder betaalscherm');
     // 3b. Slimme Start (?slim=15): meteen Slim oefenen, knopje met de minuten
     await p.goto('http://localhost:' + POORT + '/?slim=15'); await p.waitForTimeout(1500);
     assert(await p.evaluate(() => SCHERM === 'oefen'), 'Slimme Start begint meteen met Slim oefenen');
     assert.match(await p.textContent('#opnSlim'), /nog 15 min/, 'Slimme Start: knopje met de minuten');
     await p.evaluate(() => sessionStorage.removeItem('opn-slim-tot'));
+    // 3c. Slimme Start voor alle vakken: deel 1 herhalen (10 min), daarna door naar deel 2 in een ander vak
+    await p.goto('http://localhost:' + POORT + '/?slim=10&deel=herhaal&volgend=Rekenen'); await p.waitForTimeout(1500);
+    assert(await p.evaluate(() => SCHERM === 'oefen' || SCHERM === 'herhaal'), 'deel 1 (herhalen) begint meteen');
+    assert.match(await p.textContent('#opnSlim'), /Deel 1 · herhalen · nog 10 min/, 'deel 1: knopje met de minuten');
+    await p.evaluate(() => { sessionStorage.setItem('opn-slim-tot', String(Date.now() - 1000)); opnSlimBalk(); });
+    assert.match(await p.textContent('#opnSlim'), /Door naar deel 2: Rekenen/, 'na deel 1: door naar deel 2');
+    assert.match(await p.getAttribute('#opnSlim', 'href') || '', /verder=1/, 'deel 2 gaat via het startscherm');
+    assert(await p.evaluate(() => typeof OPN_VAK.voortgang().h === 'number'), 'voortgang telt wat klaarstaat om te herhalen');
+    await p.evaluate(() => ['opn-slim-tot', 'opn-slim-deel', 'opn-slim-volgend'].forEach(k => sessionStorage.removeItem(k)));
     // 4. al gekoppeld en weer een koppellink in de keten: meteen door naar het terug-adres
     await p.goto('http://localhost:' + POORT + '/?koppel=ABCD-EFGH&terug=' + encodeURIComponent(terug));
     await p.waitForURL(u => String(u).startsWith('https://op-niveau.nl/koppel.html'), { timeout: 10000 });

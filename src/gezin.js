@@ -25,7 +25,7 @@ const GEZIN_SLEUTEL_OUTBOX = 'typenopniveau-outbox';
 const GEZIN_SCHOON = c => String(c || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12);
 // iPad/iPhone in Safari (niet vanaf het beginscherm)
 const GEZIN_IOS_SAFARI = (() => { try { const ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  return ios && !(navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; } })();
+  return ios && !OPN_APP && !(navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; } })();
 const GEZIN_KOPPEL = (() => { try {
   const uitLink = GEZIN_SCHOON(new URLSearchParams(location.search).get('koppel'));
   if (uitLink && GEZIN_IOS_SAFARI) {
@@ -136,10 +136,11 @@ function schGezinKoppel() {
   app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2>' + (ios ? gezinBeginschermUitleg() + '<p class="zacht">Liever gewoon hier in de browser oefenen? Dat kan ook: koppel dan hieronder.</p>' : (GEZIN_KOPPEL ? '<p class="zacht">Even geduld, we koppelen dit apparaat…</p>' : '<p class="zacht">Je ouder maakt de code op op-niveau.nl. Hij is 7 dagen geldig.</p>')) +
     '<input class="invoer" id="gzCode" data-code="2" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="30" style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase" value="' + esc(GEZIN_KOPPEL) + '">' +
     '<div class="rij" style="margin-top:12px"><button class="knop' + (ios ? ' zacht' : '') + '" id="gzStart">' + (ios ? 'Toch hier in de browser koppelen' : 'Koppelen') + '</button><button class="terug" id="gzTerug">← Terug</button></div><div id="gzMelding"></div>' +
-    '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? <a href="' + GEZIN.portaal + '">Log in op op-niveau.nl</a> om een koppelcode te maken. Nog geen cursus? <a href="' + GEZIN.portaal + '?kopen=typen">Koop de cursus</a>.</p></div></div>';
+    (OPN_APP ? '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? Een koppelcode maakt u in uw account op op-niveau.nl.</p></div></div>'
+      : '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? <a href="' + GEZIN.portaal + '">Log in op op-niveau.nl</a> om een koppelcode te maken. Nog geen cursus? <a href="' + GEZIN.portaal + '?kopen=typen">Koop de cursus</a>.</p></div></div>');
   const doe = async () => {
     const b = $('#gzStart'); b.disabled = true; $('#gzMelding').innerHTML = '';
-    try { await gezinKoppel($('#gzCode').value); toast('Gekoppeld! Welkom, ' + S.naam + '.'); go('home'); }
+    try { await gezinKoppel($('#gzCode').value); if (opnNaKoppelen()) return; toast('Gekoppeld! Welkom, ' + S.naam + '.'); go('home'); }
     catch (e) { if (navigator.onLine !== false) gezinKoekjeWeg(); $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze koppelcode klopt niet.') + '</div>'; b.disabled = false; }
   };
   $('#gzStart').onclick = doe; $('#gzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); });
@@ -203,7 +204,7 @@ function gezinStart() {
   setInterval(() => { if (_vuil || outbox().length) sync(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sync(); });
   // al gekoppeld (de app op het beginscherm opent altijd met hetzelfde adres): de code stil negeren
-  if (GEZIN_KOPPEL && S.gezin && !gezinOntkoppeld()) { gezinKoekjeWeg(); try { if (location.search) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
+  if (GEZIN_KOPPEL && S.gezin && !gezinOntkoppeld()) { gezinKoekjeWeg(); if (opnNaKoppelen()) return null; try { if (location.search) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
   else if (GEZIN_KOPPEL) return 'gezinKoppel';
   if (S.gezin) sync().then(() => { if (!gezinToegang() && SCHERM !== 'gezinGesloten') go('gezinGesloten'); });
   return null;

@@ -1,4 +1,4 @@
-const BOUW = '5f9af8ab27';
+const BOUW = 'f7d0d51811';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -172,7 +172,7 @@ var OP_NIVEAU_SOCIAAL = [
 ];
 
 var OP_NIVEAU_WINKELS = {
-  ios: '',       // https://apps.apple.com/nl/app/id6844096679 (in de EU zichtbaar na de controle van de handelaarsgegevens door Apple)
+  ios: 'https://apps.apple.com/nl/app/id6844096679',
   android: ''    // https://play.google.com/store/apps/details?id=nl.opniveau.app (na goedkeuring door Google)
 };
 

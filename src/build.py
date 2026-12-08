@@ -15,7 +15,7 @@ assert naam in out
 m = re.search(r'<script>(.*?)</script>', out, re.S)
 h = base64.b64encode(hashlib.sha256(m.group(1).encode('utf-8')).digest()).decode()
 csp = ("default-src 'self'; script-src 'self' 'sha256-%s'; connect-src 'self' https://pgdnappzbdlukhtjpkhk.supabase.co; "
-       "img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob: https://pgdnappzbdlukhtjpkhk.supabase.co; "
+       "img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob: data: https://pgdnappzbdlukhtjpkhk.supabase.co; "
        "manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'") % h
 out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="%s">' % csp, 1)
 assert 'Content-Security-Policy' in out

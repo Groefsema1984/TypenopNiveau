@@ -335,6 +335,14 @@ body[data-doelgroep=vo] .bandhero h1{font-weight:700}
 .on-sociaal a:focus-visible{outline:2px solid #F7C948;outline-offset:2px}
 .on-sociaal svg{display:block;width:18px;height:18px}
 @media print{.on-sociaal{display:none}}
+/* Winkelknoppen (src/sociaal.js, winkelKnoppen): donker, afgerond, twee regels zoals de knoppen van de winkels zelf */
+.on-winkels{display:inline-flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.on-winkel{display:inline-flex;flex-direction:column;justify-content:center;min-width:150px;min-height:48px;padding:6px 16px;border-radius:10px;background:#0C1D48;color:#fff;border:1px solid rgba(220,227,245,.55);text-decoration:none;line-height:1.15;margin:.35rem 0}
+.on-winkel small{font-size:12px;opacity:.85}
+.on-winkel b{font-size:18px;font-weight:700}
+.on-winkel:hover{background:#13285A;color:#fff}
+.on-winkel:focus-visible{outline:2px solid #F7C948;outline-offset:2px}
+@media print{.on-winkels{display:none}}
 
 /* ---------- voorpagina (format A, zelfde opbouw als Rekenen, Taal en Topo) ---------- */
 .topnav .menu{display:flex;gap:2px;flex-wrap:wrap;margin-left:12px;margin-right:auto}
@@ -518,7 +526,7 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 </header>
 <div id="app"></div>
 <footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span data-sociaal></span></div></footer>
-<script src="app.fa85de8905.js"></script>
+<script src="app.5f9af8ab27.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

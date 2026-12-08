@@ -20,6 +20,7 @@ async function typAlles(p) {
     for (const breed of [1280, 390]) {
       const p = await b.newPage({ viewport: { width: breed, height: 900 } });
       await p.addInitScript(() => { window.GEZIN_URL = ''; });   // zonder ouderomgeving: alles open
+      await p.route(/\/functions\/v1\/stem/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: false, fout: 'test' }) }));   // voorleesstem: in de test de stem van het apparaat
       p.on('pageerror', e => fouten.push(breed + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') fouten.push(breed + ': ' + m.text()); });
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
       // voorpagina (format A): filmpje en zes schermafbeeldingen, daarna via "Begin gratis" naar het welkomscherm

@@ -2,7 +2,7 @@
 import os, glob, hashlib, re, base64
 d = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(d, '..')
 r = lambda f: open(os.path.join(d, f), encoding='utf-8').read()
-delen = ['opnapp.js', 'sociaal.js', 'woorden.js', 'motor.js', 'reis.js', 'typ.js', 'schermen.js', 'kopbalk.js', 'installeren.js', 'gezin.js', 'hulpstand.js', 'oudergrafiek.js', 'voorpagina.js', 'opnvak.js']
+delen = ['opnapp.js', 'sociaal.js', 'aoede.js', 'woorden.js', 'motor.js', 'reis.js', 'typ.js', 'schermen.js', 'kopbalk.js', 'installeren.js', 'gezin.js', 'hulpstand.js', 'oudergrafiek.js', 'voorpagina.js', 'opnvak.js']
 js = "const BOUW = '/*BOUW*/';\n" + '\n'.join(r(f) for f in delen)
 shell = r('shell.html').replace('/*CSS*/', r('app.css'))
 data = ''.join(open(f, encoding='utf-8').read()[:200] + str(os.path.getsize(f)) for f in sorted([]))
@@ -15,7 +15,7 @@ assert naam in out
 m = re.search(r'<script>(.*?)</script>', out, re.S)
 h = base64.b64encode(hashlib.sha256(m.group(1).encode('utf-8')).digest()).decode()
 csp = ("default-src 'self'; script-src 'self' 'sha256-%s'; connect-src 'self' https://pgdnappzbdlukhtjpkhk.supabase.co; "
-       "img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob:; "
+       "img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob: data: https://pgdnappzbdlukhtjpkhk.supabase.co; "
        "manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'") % h
 out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="%s">' % csp, 1)
 assert 'Content-Security-Policy' in out

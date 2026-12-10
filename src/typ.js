@@ -85,6 +85,7 @@ function typSessie(houder, tekst, opt) {
     const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + Math.round(s.ms / 1000);
     // groeilijn voor ouders: de hoogste snelheid van vandaag (alleen een getal per dag)
     if (T.start && s.ms >= 20000 && s.nk >= 85 && s.apm > 0) { S.apmDag = S.apmDag || {}; S.apmDag[d] = Math.max(S.apmDag[d] || 0, s.apm); }
+    if (T.start) pauzeCheck(s.ms);   // na 20 minuten typen: even pauze (extra.js)
     if (T.start) gezinEvent({ t: 'item', soort: opt.soort || 'typ', goed: s.nk >= 90, sec: Math.round(s.ms / 1000), apm: s.apm, nk: s.nk });
     bewaar();
     vang.blur(); markeer(hulpvak, null);
@@ -96,6 +97,11 @@ function typSessie(houder, tekst, opt) {
     if (ch === '‘' || ch === '’') ch = "'"; if (ch === '“' || ch === '”') ch = '"';
     const nu = Date.now(); if (!T.start) { T.start = nu; T.laatste = nu; if (opt.seconden) T.klok = setInterval(tik, 250); if (opt.haas) T.haasKlok = setInterval(haasStap, 100); }
     const verwacht = tekst[T.i];
+    // dode toets (accenten): eerst ' " of `, dan de letter. Komt het teken los binnen, dan wachten we op de letter.
+    const acc = TEKEN[verwacht] && TEKEN[verwacht].accent;
+    if (acc && !T.dood && ch === acc.dood) { T.dood = true; return; }
+    if (acc && T.dood && ch === acc.basis) ch = verwacht;
+    T.dood = false;
     if (ch === verwacht) {
       const dt = nu - T.laatste; T.dt[T.i] = dt;
       kijkMeet(T, verwacht, dt);   // kijkmeter: lange aarzeling bij een bekende toets (extra.js); vóór noteerToets

@@ -20,7 +20,7 @@ const OPN_VAK = {
   // Gratis proefles in de app (zie opnapp.js): les 1 zonder account, daarna dicht (in de app zonder kooplink).
   test: {
     wat: 'proefles', uitslagScherm: 'les',
-    heeftAccount() { return !!(S.gezin || S.master); },
+    heeftAccount() { return !!(S.gezin || S.master || S.school); },
     isTest() { return !!S.opnTest; },
     start() { if (!S.naam) S.naam = 'Gast'; S.opnTest = true; bewaar(); go('les', GRATIS_LES); },
     klaar() { return !!(S.opnTest && lesKlaar(GRATIS_LES)); },
@@ -30,11 +30,11 @@ const OPN_VAK = {
 };
 
 // Leerlingdossier: dezelfde getallen gaan bij het opslaan mee naar de server (alleen getallen, geen naam), zodat het
-// startscherm, het ouderportaal en de leerkracht alle vakken samen kunnen laten zien. od = aantal oefendagen (5 min of meer).
+// startscherm, het ouderportaal en de leerkracht alle vakken samen kunnen laten zien. od = aantal oefendagen (5 min of meer, uit S.tijd).
 function opnDossierVak() {
   try {
     const v = OPN_VAK.voortgang(); if (!v || !v.n) return null;
-    const dag = (typeof S !== 'undefined' && S && S.dag) || {};
+    const dag = (typeof S !== 'undefined' && S && S.tijd) || {};   // seconden getypt per dag
     return { n: v.n, p: Math.round(v.p || 0), d: (v.d || []).map(x => Math.round(x || 0)), h: v.h || 0, od: Object.values(dag).filter(s => s >= 300).length };
   } catch (e) { return null; }
 }

@@ -97,7 +97,7 @@ async function typAlles(p) {
       if (breed === 390) await p.evaluate(() => { S.les.l23 = { ok: true, st: 1 }; });
       await p.evaluate(() => go('eigen')); await wacht(50); await p.click('#eigenStart'); assert.ok(await p.$('#eigenMelding .melding'), 'eigen tekst: lege tekst geeft melding');
       await p.fill('#eigenTekst', 'Mijn spreekbeurt gaat over de “walvis”. Hij is één van de grootste dieren – echt waar!'); await p.click('#eigenStart'); await wacht(50);
-      { const t = await p.evaluate(() => TYP.tekst); assert.strictEqual(t, 'Mijn spreekbeurt gaat over de "walvis". Hij is een van de grootste dieren - echt waar!'); await p.keyboard.type(t); await wacht(80); }
+      { const t = await p.evaluate(() => TYP.tekst); assert.strictEqual(t, 'Mijn spreekbeurt gaat over de "walvis". Hij is één van de grootste dieren - echt waar!'); await p.keyboard.type(t); await wacht(80); }
       assert.ok(await p.$('#tsVerder'), 'eigen tekst klaar');
       assert.ok(!(await p.evaluate(() => JSON.stringify(S) + localStorage.getItem(SLEUTEL))).includes('walvis'), 'eigen tekst wordt niet bewaard');
       if (breed === 1280) {
@@ -150,13 +150,62 @@ async function typAlles(p) {
       assert.ok(await p.evaluate(() => SCHERM === 'les' && lesKlaar('l12') && ntGehaald(2) && !lesKlaar('l13') && S.instap.nv === 2), 'instap: verder bij les 13');
       await p.evaluate(() => go('home')); assert.ok(!(await p.$('#naarInstap')), 'instap: kaart weg na de toets');
       // kijkmeter: lange aarzelingen bij bekende toetsen geven na de eerste stap een blindronde
-      await p.evaluate(() => { for (const c of 'abcdefghijklmnopqrstuvwxyz;,./') S.k[c] = { g: 30, f: 0, ms: 0, n: 0 }; go('les', 'l13'); }); await p.click('#lesStart'); await wacht(50);
-      { const t = await p.evaluate(() => TYP.tekst); for (const c of t) { await p.evaluate(() => { TYP.laatste -= 1500; if (!TYP.start) TYP.start = Date.now() - 1; }); await p.keyboard.type(c); } } await wacht(100);
+      await p.evaluate(() => { for (const c of 'abcdefghijklmnopqrstuvwxyz;,./') S.k[c] = { g: 30, f: 0, ms: 7500, n: 30, s: 250 }; go('les', 'l13'); }); await p.click('#lesStart'); await wacht(50);
+      { const t = await p.evaluate(() => TYP.tekst); for (const c of t) { await p.evaluate(() => { TYP.laatste -= 5000; if (!TYP.start) TYP.start = Date.now() - 1; }); await p.keyboard.type(c); } } await wacht(100);
       assert.ok(await p.$('.kijkmeter') && await p.$('.blindmelding'), 'kijkmeter en blindmelding zichtbaar');
       await p.screenshot({ path: path.join(MAP, 'typen-kijkmeter.png') });
       await p.keyboard.press('Enter'); await wacht(80);
       assert.ok(await p.evaluate(() => document.querySelector('h2').textContent === 'Blindronde' && document.querySelector('#tsHulp').hidden), 'blindronde zonder toetsenbord');
       await p.close();
+    }
+    // verbeterslag 10-12: "Nee, nog niet" bij de instaptoets, accenten met een dode toets, pauzemelding na 20 minuten
+    {
+      const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+      p.on('pageerror', e => fouten.push('accent: ' + e.message));
+      await p.addInitScript(() => { window.GEZIN_URL = ''; });
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      await p.click('#vpBegin'); await wacht(100); await p.fill('#nm', 'Accent'); await p.click('#ok'); await wacht(150);
+      await p.click('#naarInstap'); await p.click('#inNee'); await wacht(100);
+      assert.ok(await p.evaluate(() => SCHERM === 'les' && S.instap && S.instap.nv === 0), 'instap: nee, nog niet gaat naar les 1');
+      await p.evaluate(() => { S.les.l23 = { ok: true, st: 1, apm: 0, nk: 0, n: 1 }; go('home'); }); await wacht(50);
+      assert.ok(await p.$('#naarAccent'), 'accenten: knop op het overzicht na les 23');
+      await p.click('#naarAccent'); await wacht(50);
+      await p.evaluate(() => { PAUZE.laatst = Date.now(); PAUZE.start = Date.now() - 21 * 60000; });
+      { const t = await p.evaluate(() => TYP.tekst); const acc = await p.evaluate(() => ACCENT);
+        for (const c of t) { if (acc[c]) { await p.keyboard.type(acc[c].dood); await p.keyboard.type(acc[c].basis); } else if (c === '\n') await p.keyboard.press('Enter'); else await p.keyboard.type(c); } }
+      await wacht(1100);
+      assert.ok(await p.evaluate(() => S.accent === 1 && TYP.stats().nk === 100), 'accenten: met dode toets alles goed');
+      assert.ok(await p.$('.feest.pauze'), 'pauzemelding na 20 minuten');
+      await p.screenshot({ path: path.join(MAP, 'typen-pauze.png') });
+      await p.click('#pzOk'); assert.ok(!(await p.$('.feest.pauze')), 'pauzemelding weg');
+      await p.close();
+    }
+    // op school (staat uit tot de lancering): inloggen met de inlogcode, bijnaam blijft op het apparaat, uitgelogd bij 401
+    {
+      const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const posts = []; const stand = { uit: false };
+      await ctx.addInitScript(() => { window.SCHOOL_AAN = true; });
+      await ctx.route('https://pgdnappzbdlukhtjpkhk.supabase.co/**', async r => {
+        const u = r.request().url(), d = JSON.parse(r.request().postData() || '{}'); posts.push(Object.assign({ pad: u.includes('/school?app=typen') ? 'school' : 'anders' }, d));
+        if (d.actie === 'aanmelden') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(String(d.code).replace(/-/g, '') === 'ABCDEFGHJK' ? { id: 'L1', code: 'tok', naam: '7', nr: 7, klas: 6, klasnaam: '6B', school: 'De Testschool', staat: null, klasinst: {} } : { fout: 'Deze inlogcode klopt niet.' }) });
+        if (d.actie === 'sync2' && stand.uit) return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ fout: 'Je bent uitgelogd. Log opnieuw in met je inlogcode.' }) });
+        r.fulfill({ contentType: 'application/json', body: JSON.stringify({ staat: null, verwerkt: (d.events || []).map(e => e.eid) }) });
+      });
+      const p = await ctx.newPage(); p.on('pageerror', e => fouten.push('school: ' + e.message));
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      await p.click('#vpBegin'); await wacht(100); await p.click('#scWelkom'); await wacht(50);
+      await p.fill('#scCode', 'abcde fghjk'); await p.click('#scStart'); await wacht(300);
+      assert.ok(await p.evaluate(() => SCHERM === 'welkom' && S.school.code === 'tok' && !document.querySelector('#scWelkom') && !document.querySelector('#gzWelkom')), 'school: na inloggen een bijnaam kiezen');
+      await p.fill('#nm', 'Bijnaam'); await p.click('#ok'); await wacht(100);
+      assert.ok(await p.evaluate(() => (go('les', 'l2'), SCHERM) === 'les'), 'school: geen kopen-scherm');
+      await p.evaluate(() => { go('home'); return sync(); }); await wacht(100);
+      const s2 = posts.filter(x => x.actie === 'sync2').pop();
+      assert.ok(s2 && s2.pad === 'school' && s2.code === 'tok' && s2.staat && !('naam' in s2.staat) && !('school' in s2.staat) && s2.samenvatting['Lessen totaal'] === 37, 'school: opslaan bij de school zonder naam ' + JSON.stringify(s2 && s2.samenvatting));
+      await p.evaluate(() => go('account')); assert.ok((await p.textContent('#app')).includes('De Testschool'), 'school: schoolkaart in het account');
+      stand.uit = true; await p.evaluate(() => sync()); await wacht(200);
+      assert.ok(await p.evaluate(() => SCHERM === 'school' && document.querySelector('.melding').textContent.includes('uitgelogd')), 'school: uitgelogd, opnieuw inloggen');
+      await p.screenshot({ path: path.join(MAP, 'typen-school.png') });
+      assert.ok(await p.evaluate(() => (go('les', 'l2'), SCHERM) === 'kopen'), 'school: uitgelogd betekent niet meer oefenen buiten de proefles');
+      await ctx.close();
     }
     // proefles: zonder koppeling (bij de lancering) is alleen les 1 open, de rest toont het kopen-scherm
     {

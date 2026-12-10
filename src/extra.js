@@ -54,14 +54,21 @@ function schParen() {
 }
 
 // ---------- kijkmeter ----------
-const kijkGrens = () => leesSteun() ? 1600 : 1000;
+// Persoonlijke grens (verbeterslag 10-12): drie keer je eigen gewone tijd voor die toets, minstens 0,8 seconde
+// (dyslexiemodus 1,2 s). Zo telt bij een rustige typer gewoon nadenken niet mee. Het begin van een woord telt niet:
+// daar lees je het volgende woord.
+const KIJK_MIN = () => leesSteun() ? 1200 : 800;
+function kijkGrens(t) { const x = S.k[t], s = x && (x.s || (x.n ? x.ms / x.n : 0)); return Math.max(KIJK_MIN(), 3 * (s || 400)); }
 // een toets telt als "bekend" als je hem al minstens 15 keer getypt hebt
 function kijkMeet(T, t, dt) {
   if (t === ' ' || t === '\n' || T.i === 0 || T.fout.has(T.i)) return;
+  const voor = T.tekst ? T.tekst[T.i - 1] : ''; if (voor === ' ' || voor === '\n') return;
   const x = S.k[t]; if (!x || x.g + x.f < 15) return;
   T.kijkKans = (T.kijkKans || 0) + 1;
-  if (dt > kijkGrens() && dt < 8000) { T.kijk = (T.kijk || 0) + 1; (T.kijkT || (T.kijkT = [])).push(t); }
+  if (dt > kijkGrens(t) && dt < 8000) { T.kijk = (T.kijk || 0) + 1; (T.kijkT || (T.kijkT = [])).push(t); }
 }
+// de laatste tien kijkmeters (alleen getallen), voor het overzicht van de leerkracht
+function kijkBewaar(r) { if (!kijkTelt(r)) return; S.kijkRecent = (S.kijkRecent || []).concat(100 - kijkPct(r)).slice(-10); }
 const kijkTelt = r => (r.kijkKans || 0) >= 20;
 const kijkPct = r => kijkTelt(r) ? Math.round(100 * r.kijk / r.kijkKans) : null;
 const kijkVeel = r => kijkTelt(r) && r.kijk >= 3 && kijkPct(r) >= 8;
@@ -83,6 +90,9 @@ function blindRondeTekst(lesId, toetsen) {
 // ---------- instaptoets "Wat kun je al?" ----------
 // Per niveau een korte blinde tekst. Haal je de norm van de niveautoets, dan gaat het volgende niveau; zo niet, dan stopt de toets.
 const INSTAP_NIVEAUS = [1, 2, 3, 4, 5];
+// Strenger dan de niveautoets (verbeterslag 10-12): wie lessen overslaat, moet echt nauwkeurig typen.
+const INSTAP_NK = 95;
+const instapNorm = nv => ({ nk: Math.max(INSTAP_NK, NIVEAUTOETS[nv].nk), apm: NIVEAUTOETS[nv].apm });
 function instapTekst(nv) {
   const set = bekend(NIVEAUTOETS[nv].na);
   if (nv <= 3) return mix(set, [...nieuwVan(nv)], 70);
@@ -95,11 +105,14 @@ function instapHtml() {
 }
 function schInstap() {
   band(tg('Wat kun je al?', 'Startniveau bepalen'), 'Instaptoets', 'Typ een paar korte stukjes zonder toetsenbord op het scherm. Na elk stukje gaat het een niveau verder, zolang het goed gaat.');
-  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Instaptoets</span><h1>Wat kun je al?</h1></div></div><div class="kaart"><ul class="tips"><li>Er zijn hoogstens ' + INSTAP_NIVEAUS.length + ' korte stukjes, van de thuisrij tot de cijfers.</li><li>Het toetsenbord op het scherm staat uit. Kijk naar het scherm, niet naar je handen.</li><li>' + (leesSteun() ? 'Typ rustig: alleen nauwkeurig typen telt.' : 'Typ rustig en precies: nauwkeurig telt het zwaarst.') + '</li><li>Na de toets kies je zelf: op jouw niveau verder, of toch bij les 1 beginnen.</li></ul><div class="rij" style="margin-top:14px"><button class="knop oranje groot" id="inStart">Start</button></div></div></div>';
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Instaptoets</span><h1>Wat kun je al?</h1></div></div><div class="kaart"><ul class="tips"><li>Er zijn hoogstens ' + INSTAP_NIVEAUS.length + ' korte stukjes, van de thuisrij tot de cijfers.</li><li>Het toetsenbord op het scherm staat uit. Kijk naar het scherm, niet naar je handen.</li><li>' + (leesSteun() ? 'Typ rustig: alleen nauwkeurig typen telt.' : 'Typ rustig en precies: nauwkeurig telt het zwaarst.') + '</li><li>Na de toets kies je zelf: op jouw niveau verder, of toch bij les 1 beginnen.</li></ul>' +
+    '<p style="margin:14px 0 8px"><b>Typ je al met tien vingers, zonder naar je handen te kijken?</b></p><div class="rij"><button class="knop oranje groot" id="inStart">Ja, start de toets</button><button class="knop zacht" id="inNee">Nee, nog niet</button></div>' +
+    '<p class="klein zacht" style="margin:10px 0 0">Typ je met een paar vingers? Begin dan bij les 1. Snel typen met twee vingers is lastig af te leren. Met tien vingers word je straks veel sneller.</p></div></div>';
   knoppenTerug(); $('#inStart').onclick = () => instapStap(0, 0);
+  $('#inNee').onclick = () => { S.instap = { t: Date.now(), nv: 0 }; gezinEvent({ t: 'instap', nv: 0 }); bewaar(); go('les', 'l1'); };
 }
 function instapStap(k, gehaald) {
-  const nv = INSTAP_NIVEAUS[k], tekst = instapTekst(nv), t = NIVEAUTOETS[nv];
+  const nv = INSTAP_NIVEAUS[k], tekst = instapTekst(nv), t = instapNorm(nv);
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop"><button class="terug" id="stop">← Stoppen</button><div><span class="eyebrow">Instaptoets · stukje ' + (k + 1) + ' van ' + INSTAP_NIVEAUS.length + '</span><h2>' + esc(NIVEAUS[nv - 1].naam) + '</h2></div></div>' +
     '<div class="stappen">' + INSTAP_NIVEAUS.map((n, i) => '<span class="' + (i < k ? 'ok' : i === k ? 'nu' : '') + '">Niveau ' + n + '</span>').join('') + '</div><div id="typ"></div></div>';
@@ -113,7 +126,7 @@ function instapStap(k, gehaald) {
 function instapUitslag(gehaald, r, nv) {
   stopTyp(); document.body.dataset.scherm = 'instap';
   const start = gehaald ? NIVEAUS[gehaald] : NIVEAUS[0], eerste = eersteVanNiveau(start.nr);
-  const reden = r && nv ? (r.nk < NIVEAUTOETS[nv].nk ? 'Bij niveau ' + nv + ' had je ' + r.nk + '% goed (nodig: ' + NIVEAUTOETS[nv].nk + '%).' : 'Bij niveau ' + nv + ' typte je ' + r.apm + ' aanslagen per minuut (nodig: ' + NIVEAUTOETS[nv].apm + ').') : '';
+  const reden = r && nv ? (r.nk < instapNorm(nv).nk ? 'Bij niveau ' + nv + ' had je ' + r.nk + '% goed (nodig: ' + instapNorm(nv).nk + '%).' : 'Bij niveau ' + nv + ' typte je ' + r.apm + ' aanslagen per minuut (nodig: ' + instapNorm(nv).apm + ').') : '';
   app().innerHTML = '<div class="wrap smal"><div class="kaart einde' + (gehaald ? ' gehaald' : '') + '"><span class="eyebrow">Instaptoets</span><h1>' + (gehaald ? 'Jij begint bij niveau ' + start.nr : 'Begin bij les 1') + '</h1>' +
     '<p>' + (gehaald ? 'Je kunt de toetsen van niveau 1' + (gehaald > 1 ? ' tot en met ' + gehaald : '') + ' al blind typen. Die lessen zetten we voor je op gehaald, met één ster. Je gaat verder met <b>' + esc(start.naam) + '</b>, les ' + (eerste.i + 1) + '.' : 'Dat is de beste start: in les 1 leer je waar je vingers horen. Zo leer je het meteen goed.') + '</p>' +
     (reden ? '<p class="zacht klein">' + esc(reden) + '</p>' : '') +
@@ -184,12 +197,13 @@ function weekEinde(r) {
 // ---------- eigen tekst oefenen ----------
 // Een stuk van je spreekbeurt, werkstuk of verslag. De tekst blijft in het geheugen van deze pagina: niet bewaard, niet verstuurd.
 const EIGEN_MAX = 1200;
-function eigenSchoon(ruw, set) {
-  let s = String(ruw || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+function eigenSchoon(ruw, set, accenten) {
+  const houd = accenten ? new Set(Object.keys(ACCENT)) : new Set();
+  let s = [...String(ruw || '').normalize('NFC')].map(c => houd.has(c) ? c : c.normalize('NFD').replace(/[\u0300-\u036f]/g, '')).join('')
     .replace(/[‘’‚′]/g, "'").replace(/[“”„″]/g, '"').replace(/[–—−]/g, '-').replace(/…/g, '...').replace(/[ \t]/g, ' ')
     .replace(/\r\n?/g, '\n').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/Æ/g, 'AE').replace(/[øØ]/g, c => c === 'ø' ? 'o' : 'O');
   if (!set.has('\n')) s = s.replace(/\n+/g, ' ');
-  s = [...s].filter(c => set.has(c) || c === '\n' && set.has('\n')).join('');
+  s = [...s].filter(c => set.has(c) || houd.has(c) || c === '\n' && set.has('\n')).join('');
   return s.replace(/ +/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n').trim().slice(0, EIGEN_MAX).trim();
 }
 function schEigen() {
@@ -201,11 +215,54 @@ function schEigen() {
     '<div class="rij"><button class="knop oranje groot" id="eigenStart">Start met typen</button></div></div></div>';
   knoppenTerug();
   $('#eigenStart').onclick = () => {
-    const set = bekend(laatsteKlaar() ? laatsteKlaar().id : 'l1'), tekst = eigenSchoon($('#eigenTekst').value, set);
+    const set = bekend(laatsteKlaar() ? laatsteKlaar().id : 'l1'), tekst = eigenSchoon($('#eigenTekst').value, set, accentOpen());
     if (tekst.length < 20) { $('#eigenMelding').innerHTML = '<div class="melding fout">Plak eerst een tekst van minstens een paar zinnen.</div>'; return; }
     document.body.dataset.scherm = 'typen'; LAATSTE_TEKST = '';
     app().innerHTML = '<div class="wrap smal"><div class="rij kop"><button class="terug" id="stop">← Andere tekst</button><div><span class="eyebrow">Eigen tekst</span><h2>' + tekst.length + ' tekens</h2></div></div><div id="typ"></div></div>';
     $('#stop').onclick = () => go('eigen');
     typSessie($('#typ'), tekst, { soort: 'eigen', stop: () => go('home'), klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('eigen'), () => go('home')); $('#tsVerder').textContent = 'Andere tekst (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); } });
   };
+}
+
+// ---------- accenten en trema (verbeterslag 10-12) ----------
+// Nederlands heeft é, è, ë, ï, ö en ü nodig (één, ideeën, België, reünie). Op de meeste schoolcomputers en Chromebooks
+// typ je die met een "dode toets": eerst ' (accent aigu), ` (accent grave) of " (trema), daarna de letter.
+// Op een toetsenbord zonder dode toetsen komen de twee tekens los binnen; ook dat telt als goed (zie typ.js).
+const ACCENT = { 'é': { dood: "'", basis: 'e' }, 'è': { dood: '`', basis: 'e' }, 'ë': { dood: '"', basis: 'e' }, 'ï': { dood: '"', basis: 'i' }, 'ö': { dood: '"', basis: 'o' }, 'ü': { dood: '"', basis: 'u' } };
+for (const [c, a] of Object.entries(ACCENT)) if (!TEKEN[c]) TEKEN[c] = { k: a.dood === '`' ? '`' : "'", v: a.dood === '`' ? 0 : 7, shift: a.dood === '"', accent: a };
+const accentOpen = () => lesKlaar('l23');
+function accentUitleg(t) { const a = ACCENT[t]; return a ? 'De ' + t + ' typ je zo: eerst ' + (a.dood === '"' ? 'het aanhalingsteken " (Shift + \')' : a.dood === '`' ? 'de ` (linksboven)' : "de ' (rechterpink)") + ', dan de ' + a.basis + '.' : ''; }
+const ACCENT_WOORDEN = ['één', 'café', 'ideeën', 'België', 'reünie', 'knieën', 'zeeën', 'ruïne', 'coördinator', 'crème', 'scène', 'patiënt', 'naïef', 'beëindigen', 'geïnteresseerd', 'financiën'];
+const ACCENT_ZINNEN = ['Ik heb één idee, maar jij hebt twee ideeën.', 'Wij gaan op vakantie naar België.', 'In het café drinken we thee.', 'Morgen is de reünie van de klas.', 'De patiënt zit in de wachtkamer.', 'Op de heuvel staat de ruïne van een kasteel.', 'Mijn knieën doen pijn van het voetballen.', 'Ben jij geïnteresseerd in sterren?', 'De film heeft een spannende scène.', 'Hè, wat jammer!'];
+function accentTekst(lengte) {
+  let s = 'é é é ë ë ë ' + schud(ACCENT_WOORDEN).slice(0, 8).join(' ');
+  for (const z of schud(ACCENT_ZINNEN)) { if (s.length >= lengte) break; s += ' ' + z; }
+  return s;
+}
+function schAccent() {
+  band('Training', 'Accenten en trema', 'Voor woorden als één, café, ideeën en België.');
+  document.body.dataset.scherm = 'typen';
+  const tekst = accentTekst(150); LAATSTE_TEKST = tekst;
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Accenten en trema</span><h2>é, ë en meer</h2></div></div>' +
+    '<div class="kaart" style="margin-bottom:12px"><p style="margin-top:0"><b>Zo werkt het:</b> typ eerst het teken, dan de letter.</p><ul class="tips"><li>é: eerst <span class="kbd">\'</span>, dan <span class="kbd">e</span></li><li>ë, ï, ö en ü: eerst <span class="kbd">"</span> (Shift en \'), dan de letter</li><li>è: eerst <span class="kbd">`</span> (linksboven), dan <span class="kbd">e</span></li></ul>' +
+    '<p class="klein zacht" style="margin:0">Staat het teken meteen los op je scherm? Dat maakt hier niet uit: typ gewoon de letter erachter. Wil je echte accenten in Word of Google Docs? Kies dan in de instellingen van je computer het toetsenbord <b>US Internationaal</b>.</p></div><div id="typ"></div></div>';
+  knoppenTerug();
+  typSessie($('#typ'), tekst, { soort: 'accent', klaar: r => { S.accent = (S.accent || 0) + 1; punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('accent'), () => go('home')); $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); }, stop: () => go('home') });
+}
+
+// ---------- pauzemelding (verbeterslag 10-12) ----------
+// Na 20 minuten typen (met korte tussenpozen) een vriendelijke herinnering: opstaan, rekken, ver weg kijken.
+const PAUZE_NA = 20 * 60000, PAUZE = { start: 0, laatst: 0, gemeld: false };
+function pauzeCheck(ms) {
+  const nu = Date.now();
+  if (!PAUZE.laatst || nu - PAUZE.laatst > 10 * 60000) { PAUZE.start = nu - (ms || 0); PAUZE.gemeld = false; }
+  PAUZE.laatst = nu;
+  if (PAUZE.gemeld || nu - PAUZE.start < PAUZE_NA || typeof document === 'undefined' || !document.body) return false;
+  PAUZE.gemeld = true;
+  setTimeout(() => {
+    const f = document.createElement('div'); f.className = 'feest pauze';
+    f.innerHTML = '<div class="kaart"><span class="eyebrow">Even pauze</span><h2>' + tg('Je typt al 20 minuten. Knap!', 'Al 20 minuten getypt') + '</h2><p>Sta even op, rek je uit en kijk een halve minuut ver weg. Daarna gaat het weer beter.</p><button class="knop" id="pzOk">Ik heb pauze gehad</button></div>';
+    document.body.appendChild(f); const b = f.querySelector('#pzOk'); b.onclick = () => { f.remove(); PAUZE.start = Date.now(); }; b.focus();
+  }, 900);
+  return true;
 }

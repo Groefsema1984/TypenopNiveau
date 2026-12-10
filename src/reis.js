@@ -30,6 +30,8 @@ for (const nv of NIVEAUS) {
   NIVEAUTOETS[nv.nr] = { nv: nv.nr, na: laatste.id, apm: laatste.doel, nk: 92, hulp: nv.nr === 1 ? 'pauze' : 'nooit' };
 }
 function ntGehaald(nv) { return !!(S.nt[nv] && S.nt[nv].ok); }
+// medailles tellen alleen echt gemaakte niveautoetsen, niet de niveaus die de instaptoets overslaat
+function ntZelf(nv) { return ntGehaald(nv) && !S.nt[nv].instap; }
 function ntOpen(nv) { return S.open || lessenVan(nv).every(l => lesKlaar(l.id)); }
 function ntTekst(nv) {
   const set = bekend(NIVEAUTOETS[nv].na);
@@ -40,7 +42,7 @@ function ntTekst(nv) {
 function ntResultaat(nv, r) {
   const t = NIVEAUTOETS[nv], o = S.nt[nv] || (S.nt[nv] = { ok: false, apm: 0, nk: 0, n: 0 });
   const ok = r.nk >= t.nk && r.apm >= apmDoel(t.apm); const nieuw = ok && !o.ok;
-  o.n++; o.apm = Math.max(o.apm, r.apm); o.nk = Math.max(o.nk, r.nk); if (ok) { o.ok = true; o.t = Date.now(); }
+  o.n++; o.apm = Math.max(o.apm, r.apm); o.nk = Math.max(o.nk, r.nk); if (ok) { o.ok = true; o.t = Date.now(); delete o.instap; }
   gezinEvent({ t: 'niveautoets', nv, apm: r.apm, nk: r.nk, ok }); bewaar();
   return { ok, nieuw };
 }
@@ -91,12 +93,13 @@ function reeks() {
 
 // ---------- medailles ----------
 const MEDAILLES = [
-  { id: 'start', po: 'Eerste stap', vo: 'Gestart', uitleg: 'Je eerste les gehaald', ok: () => LESSEN.some(l => lesKlaar(l.id)) },
-  { id: 'thuis', po: 'Thuisrij-held', vo: 'Thuisrij', uitleg: 'Niveautoets 1 gehaald', ok: () => ntGehaald(1) },
-  { id: 'abc', po: 'Alfabet-kampioen', vo: 'Alle letters', uitleg: 'Niveautoets 3 gehaald: alle letters blind', ok: () => ntGehaald(3) },
-  { id: 'shift', po: 'Hoofdletter-meester', vo: 'Hoofdletters en leestekens', uitleg: 'Niveautoets 4 gehaald', ok: () => ntGehaald(4) },
-  { id: 'cijfers', po: 'Cijferkoning', vo: 'Cijfers', uitleg: 'Niveautoets 5 gehaald', ok: () => ntGehaald(5) },
-  { id: 'vlot', po: 'Vlotte vingers', vo: 'Vlot typen', uitleg: 'Niveautoets 6 gehaald', ok: () => ntGehaald(6) },
+  { id: 'start', po: 'Eerste stap', vo: 'Gestart', uitleg: 'Je eerste les gehaald', ok: () => LESSEN.some(l => lesKlaar(l.id) && !S.les[l.id].instap) },
+  { id: 'instap', po: 'Ingestapt', vo: 'Ingestapt', uitleg: 'De instaptoets gedaan en op je eigen niveau begonnen', ok: () => !!(S.instap && S.instap.nv > 0) },
+  { id: 'thuis', po: 'Thuisrij-held', vo: 'Thuisrij', uitleg: 'Niveautoets 1 gehaald', ok: () => ntZelf(1) },
+  { id: 'abc', po: 'Alfabet-kampioen', vo: 'Alle letters', uitleg: 'Niveautoets 3 gehaald: alle letters blind', ok: () => ntZelf(3) },
+  { id: 'shift', po: 'Hoofdletter-meester', vo: 'Hoofdletters en leestekens', uitleg: 'Niveautoets 4 gehaald', ok: () => ntZelf(4) },
+  { id: 'cijfers', po: 'Cijferkoning', vo: 'Cijfers', uitleg: 'Niveautoets 5 gehaald', ok: () => ntZelf(5) },
+  { id: 'vlot', po: 'Vlotte vingers', vo: 'Vlot typen', uitleg: 'Niveautoets 6 gehaald', ok: () => ntZelf(6) },
   { id: 'foutloos', po: 'Foutloos!', vo: 'Foutloos', uitleg: FOUTLOOS_DOEL + ' regels achter elkaar zonder één fout', ok: () => (S.foutloos || 0) >= FOUTLOOS_DOEL },
   { id: 'haas', po: 'Haas verslagen', vo: 'Tempo gehaald', uitleg: 'De snelheidstrainer gewonnen', ok: () => (S.haas || 0) >= 1 },
   { id: 'haas5', po: 'Supersnelle haas', vo: 'Vijf keer tempo gehaald', uitleg: 'Vijf keer de snelheidstrainer gewonnen', ok: () => (S.haas || 0) >= 5 },

@@ -171,7 +171,7 @@ function sync() {
   _syncBezig = (async () => {
     const ev = outbox().slice(0, 300);
     try {
-      const j = await gezinPost({ actie: 'sync2', id: S.gezin.id, code: S.gezin.code, staat: teVersturen(), events: ev });
+      const j = await gezinPost(Object.assign({ actie: 'sync2', id: S.gezin.id, code: S.gezin.code, staat: teVersturen(), events: ev }, typeof opnDossierVak === 'function' && opnDossierVak() ? { vak: opnDossierVak() } : {}));
       const was = gezinStand(j.toegang);
       if (j.steun) steunVanServer(j.steun);
       if (j.toegang && j.toegang.ok) {

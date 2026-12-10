@@ -57,7 +57,8 @@ details summary{cursor:pointer;font-weight:700;font-family:Montserrat,sans-serif
 .links span{display:block;font-weight:400;font-size:14px;color:var(--g)}
 footer{margin-top:56px;background:var(--n);color:#AEB8D6;font-size:14px;padding:0 0 26px}footer::before{content:'';display:block;height:14px;background:url(../huisstijl/logo/draad.svg) center/100% 100% no-repeat;margin-bottom:22px}
 footer .in{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}footer a{color:#DCE3F5}footer b{color:#fff}
-@media (max-width:700px){header nav{display:none}.held{padding:26px 0 44px}.held p{font-size:17px}.knop{width:100%;text-align:center}}
+main .filmblok{display:grid;grid-template-columns:1fr 270px;gap:28px;align-items:center}.filmblok video{width:100%;height:auto;border-radius:16px;background:#0C1D48;box-shadow:0 8px 24px rgba(12,29,72,.18)}
+@media (max-width:700px){main .filmblok{grid-template-columns:1fr}.filmblok video{max-width:300px;margin:0 auto;display:block}header nav{display:none}.held{padding:26px 0 44px}.held p{font-size:17px}.knop{width:100%;text-align:center}}
 @media print{header nav,.knoppen,footer::before{display:none}}`;
 }
 
@@ -85,6 +86,10 @@ ${s.na ? `<p>${opmaak(s.na)}</p>` : ''}
 ${p.voorbeelden.tekst ? `<p>${opmaak(p.voorbeelden.tekst)}</p>` : ''}
 <div class="kaarten">${p.voorbeelden.lijst.map(([niveau, vraag, antwoord]) => `<div class="kaart voorbeeld"><span class="klein">${esc(niveau)}</span><p class="vraag">${opmaak(vraag)}</p><details><summary>${esc(p.voorbeelden.knop || 'Bekijk het antwoord')}</summary><p>${opmaak(antwoord)}</p></details></div>`).join('')}</div>
 ${demo ? `<p style="margin-top:16px"><a class="knop demo" href="${demo}">Probeer meteen een paar vragen</a></p>` : ''}
+</div></section>` : '';
+  // filmpje (staand) bovenaan, met poster; laadt pas als je op afspelen drukt
+  const film = p.film ? `<section><div class="in filmblok"><div><h2>${esc(p.film.kop)}</h2><p>${opmaak(p.film.tekst)}</p></div>
+<video controls playsinline preload="none" poster="${p.film.poster}" width="270" height="480"><source src="${p.film.bron}" type="video/mp4">Uw browser kan dit filmpje niet afspelen.</video>
 </div></section>` : '';
   const html = `<!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -114,22 +119,23 @@ ${css()}
 <span class="eyebrow">${esc(p.eyebrow)}</span>
 <h1>${esc(p.kop)}</h1>
 <p>${opmaak(p.intro)}</p>
-<div class="knoppen">${SITE.knoppen(p)}</div>
+<div class="knoppen">${(p.knoppen || SITE.knoppen)(p)}</div>
 </div></div>
 <main>
+${film}
 ${p.blokken.slice(0, p.voorbeeldNa ?? 1).map(blok).join('\n')}
 ${voorbeelden}
 ${p.blokken.slice(p.voorbeeldNa ?? 1).map((s, i) => blok(s, i + (p.voorbeeldNa ?? 1) + 1)).join('\n')}
 <section><div class="in">
-<h2>${esc(SITE.helptKop)}</h2>
-<div class="kaarten">${SITE.helpt.map(([k, t]) => `<div class="kaart"><h3>${esc(k)}</h3><p class="klein">${opmaak(t)}</p></div>`).join('')}</div>
+<h2>${esc(p.helptKop || SITE.helptKop)}</h2>
+<div class="kaarten">${(p.helpt || SITE.helpt).map(([k, t]) => `<div class="kaart"><h3>${esc(k)}</h3><p class="klein">${opmaak(t)}</p></div>`).join('')}</div>
 </div></section>
 ${faq.length ? `<section class="grijs"><div class="in">
 <h2>Veelgestelde vragen</h2>
 ${faq.map(([v, a]) => `<details><summary>${esc(v)}</summary><p>${opmaak(a)}</p></details>`).join('\n')}
 </div></section>` : ''}
 <section><div class="in">
-<div class="cta"><h2>${esc(SITE.ctaKop)}</h2><p>${opmaak(SITE.ctaTekst)}</p><div class="knoppen">${SITE.knoppen(p, true)}</div></div>
+<div class="cta"><h2>${esc(p.ctaKop || SITE.ctaKop)}</h2><p>${opmaak(p.ctaTekst || SITE.ctaTekst)}</p><div class="knoppen">${(p.knoppen || SITE.knoppen)(p, true)}</div></div>
 </div></section>
 <section><div class="in">
 <h2>Meer oefenen met ${esc(SITE.kort.toLowerCase())}</h2>

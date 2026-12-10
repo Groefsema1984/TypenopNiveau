@@ -89,7 +89,25 @@ async function typAlles(p) {
       assert.ok(await p.evaluate(() => TYP.G.raak) >= (w ? 1 : 0), 'woordenregen: woord weggetypt');
       await p.evaluate(() => { TYP.G.levens = 1; TYP.G.woorden.forEach(x => x.y = 9999); }); await wacht(300);
       if (await p.$('#rgThuis')) await p.click('#rgThuis');
+      // letterparen (training + kaart op het overzicht) en eigen tekst
+      await p.evaluate(() => go('home')); await wacht(50);
+      assert.ok(await p.$('#naarParen') && (breed !== 1280 || await p.$('#naarEigen')), breed + ': letterparen of eigen tekst ontbreekt op het overzicht');
+      await p.evaluate(() => go('paren')); await wacht(50); await typAlles(p); await wacht(80);
+      assert.ok(await p.$('#tsVerder') && await p.evaluate(() => Object.keys(S.lp).length >= 3), breed + ': letterparen geoefend en gemeten');
+      if (breed === 390) await p.evaluate(() => { S.les.l23 = { ok: true, st: 1 }; });
+      await p.evaluate(() => go('eigen')); await wacht(50); await p.click('#eigenStart'); assert.ok(await p.$('#eigenMelding .melding'), 'eigen tekst: lege tekst geeft melding');
+      await p.fill('#eigenTekst', 'Mijn spreekbeurt gaat over de “walvis”. Hij is één van de grootste dieren – echt waar!'); await p.click('#eigenStart'); await wacht(50);
+      { const t = await p.evaluate(() => TYP.tekst); assert.strictEqual(t, 'Mijn spreekbeurt gaat over de "walvis". Hij is een van de grootste dieren - echt waar!'); await p.keyboard.type(t); await wacht(80); }
+      assert.ok(await p.$('#tsVerder'), 'eigen tekst klaar');
+      assert.ok(!(await p.evaluate(() => JSON.stringify(S) + localStorage.getItem(SLEUTEL))).includes('walvis'), 'eigen tekst wordt niet bewaard');
       if (breed === 1280) {
+        // onderhoud na de laatste les: weekronde van vier stukjes
+        await p.evaluate(() => go('home')); await wacht(50); await p.click('#naarWeek'); await wacht(50);
+        for (let k = 0; k < 3; k++) { await typAlles(p); await wacht(80); await p.keyboard.press('Enter'); await wacht(80); }
+        await p.keyboard.type('Het'); await p.evaluate(() => { TYP.start -= 61000; }); await wacht(500);
+        assert.ok(await p.$('#wkThuis') && await p.evaluate(() => !!S.onderhoud[weekSleutel()]), 'weekronde klaar en bewaard');
+        await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-weekronde.png'), fullPage: true });
+        if (await p.$('#fv')) await p.click('#fv');
         // diploma A: tekst helemaal typen, klok op het eind
         await p.evaluate(() => go('diploma', 'A')); await p.click('#dpStart'); await wacht(50);
         const t = await p.evaluate(() => TYP.tekst.slice(0, 400)); await p.keyboard.type(t); await p.evaluate(() => { TYP.start = Date.now() - 119900; }); await wacht(500);
@@ -112,6 +130,32 @@ async function typAlles(p) {
       await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-houding.png'), fullPage: true });
       const breder = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       assert.ok(!breder, breed + ': pagina is breder dan het scherm');
+      await p.close();
+    }
+    // instaptoets: niveau 1 en 2 goed, niveau 3 met veel fouten; daarna verder bij les 13. Kijkmeter geeft een blindronde.
+    {
+      const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+      p.on('pageerror', e => fouten.push('instap: ' + e.message));
+      await p.addInitScript(() => { window.GEZIN_URL = ''; });
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      await p.click('#vpBegin'); await wacht(100); await p.fill('#nm', 'Instap'); await p.click('#ok'); await wacht(150);
+      assert.ok(await p.$('#naarInstap'), 'instap: kaart op het lege overzicht');
+      await p.click('#naarInstap'); await p.click('#inStart'); await wacht(50);
+      for (const nv of [1, 2]) { assert.strictEqual(await p.evaluate(() => document.querySelector('.stappen .nu').textContent), 'Niveau ' + nv); await typAlles(p); await wacht(900); }
+      { const t = await p.evaluate(() => TYP.tekst); for (const c of t) { await p.keyboard.type(c === 'q' ? 'w' : 'q'); await p.keyboard.type(c); } } await wacht(200);
+      const u = await p.evaluate(() => document.querySelector('.einde h1').textContent);
+      assert.strictEqual(u, 'Jij begint bij niveau 3', 'instap: uitslag ' + u);
+      await p.screenshot({ path: path.join(MAP, 'typen-instap-uitslag.png') });
+      await p.click('#inNeem'); await wacht(100);
+      assert.ok(await p.evaluate(() => SCHERM === 'les' && lesKlaar('l12') && ntGehaald(2) && !lesKlaar('l13') && S.instap.nv === 2), 'instap: verder bij les 13');
+      await p.evaluate(() => go('home')); assert.ok(!(await p.$('#naarInstap')), 'instap: kaart weg na de toets');
+      // kijkmeter: lange aarzelingen bij bekende toetsen geven na de eerste stap een blindronde
+      await p.evaluate(() => { for (const c of 'abcdefghijklmnopqrstuvwxyz;,./') S.k[c] = { g: 30, f: 0, ms: 0, n: 0 }; go('les', 'l13'); }); await p.click('#lesStart'); await wacht(50);
+      { const t = await p.evaluate(() => TYP.tekst); for (const c of t) { await p.evaluate(() => { TYP.laatste -= 1500; if (!TYP.start) TYP.start = Date.now() - 1; }); await p.keyboard.type(c); } } await wacht(100);
+      assert.ok(await p.$('.kijkmeter') && await p.$('.blindmelding'), 'kijkmeter en blindmelding zichtbaar');
+      await p.screenshot({ path: path.join(MAP, 'typen-kijkmeter.png') });
+      await p.keyboard.press('Enter'); await wacht(80);
+      assert.ok(await p.evaluate(() => document.querySelector('h2').textContent === 'Blindronde' && document.querySelector('#tsHulp').hidden), 'blindronde zonder toetsenbord');
       await p.close();
     }
     // proefles: zonder koppeling (bij de lancering) is alleen les 1 open, de rest toont het kopen-scherm

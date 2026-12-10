@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const ctx = { console, Math, Date, JSON, Set, Object, Array, String, Number, localStorage: { getItem: () => null, setItem: () => { } }, document: {}, gezinVuil() { }, gezinEvent() { }, sync() { }, toast() { }, piep() { }, setTimeout: () => 0, speechSynthesis: { getVoices: () => [] } };
 vm.createContext(ctx);
-vm.runInContext(src('woorden.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n;this.X={lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
+vm.runInContext(src('woorden.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
 const X = ctx.X; let n = 0;
 const ok = (v, t) => { assert.ok(v, t); n++; };
 // alle tekens in de teksten staan op het toetsenbord
@@ -67,4 +67,29 @@ const med = X.checkMedailles().map(m => m.id); ok(med.includes('start') && med.i
 ok(X.checkMedailles().length === 0, 'medailles komen maar één keer');
 // adaptief in de les: lastige oude toetsen krijgen een eigen stap
 const st3 = X.lesStappen('l8'); ok(st3.some(s => s.titel === 'Jouw lastige toetsen'), 'les 8 oefent de lastige toets j');
+// ---------- extra's 10-12: letterparen, kijkmeter, instaptoets, onderhoud, eigen tekst ----------
+{ const bewaard = JSON.parse(JSON.stringify(X.S())); X.setS(X.nieuweToestand());
+  const T = { i: 0, fout: new Set(), dt: [0, 200, 220, 240] };
+  X.lpMeet('huis', 2, T.dt, T.fout); ok(X.S().lp.ui && X.S().lp.ui.g === 1 && X.S().lp.ui.s === 220, 'letterpaar ui gemeten');
+  T.fout.add(1); X.lpMeet('huis', 2, T.dt, T.fout); ok(X.S().lp.ui.f === 1, 'letterpaar met fout telt als fout');
+  X.lpMeet('schip', 2, [0, 150, 150], new Set()); ok(X.S().lp.sch && X.S().lp.ch, 'sch en ch allebei gemeten');
+  ok(X.lpBeheersing('oe') === 0, 'onbekend letterpaar is 0');
+  // kijkmeter: alleen bekende toetsen (15 keer getypt), lange aarzeling telt
+  X.S().k.f = { g: 20, f: 0, ms: 0, n: 0 }; const K = { i: 3, fout: new Set(), kijk: 0, kijkKans: 0, kijkT: [] };
+  X.kijkMeet(K, 'f', 1500); X.kijkMeet(K, 'f', 300); X.kijkMeet(K, 'q', 3000); X.kijkMeet(K, ' ', 3000);
+  ok(K.kijk === 1 && K.kijkKans === 2 && K.kijkT[0] === 'f', 'kijkmeter telt alleen bekende toetsen');
+  ok(X.kijkVeel({ kijk: 4, kijkKans: 30 }) && !X.kijkVeel({ kijk: 1, kijkKans: 30 }) && !X.kijkVeel({ kijk: 5, kijkKans: 10 }), 'blindronde alleen bij veel aarzelingen');
+  // instaptoets: teksten met alleen bekende tekens, en toepassen zet lessen en niveautoetsen op gehaald
+  for (const nv of X.INSTAP_NIVEAUS) for (let k = 0; k < 10; k++) { const t = X.instapTekst(nv), set = X.bekend(X.NIVEAUTOETS[nv].na); ok(t.length >= 30, 'instaptekst ' + nv + ' te kort: ' + t); for (const c of t) ok(set.has(c), 'instaptekst ' + nv + ': ' + JSON.stringify(c) + ' nog niet geleerd'); }
+  X.instapToepassen(2); ok(X.LESSEN.filter(l => l.nv <= 2).every(l => X.S().les[l.id].ok && X.S().les[l.id].st === 1), 'instap: niveau 1 en 2 gehaald');
+  ok(X.S().nt[1].ok && X.S().nt[2].ok && !X.S().nt[3] && X.lesOpen('l13') && !X.lesOpen('l14'), 'instap: verder bij niveau 3');
+  // letterparen en blindronde: alleen bekende tekens
+  for (let k = 0; k < 20; k++) { const ps = X.lpBekend(), t = X.lpTekst(ps.slice(0, 3), 120), set = X.mijnTekens(); ok(ps.length >= 3, 'letterparen na niveau 2'); for (const c of t) ok(set.has(c), 'letterparentekst: ' + JSON.stringify(c)); }
+  for (const id of ['l9', 'l16', 'l23', 'l28']) for (let k = 0; k < 10; k++) { const t = X.blindRondeTekst(id, ['e', 'r', 'k', 'Q']), set = X.bekend(id); ok(t.length >= 20, 'blindronde te kort ' + id); for (const c of t) ok(set.has(c), 'blindronde ' + id + ': ' + JSON.stringify(c)); }
+  // eigen tekst: alleen geleerde tekens, accenten en slimme aanhalingstekens omgezet
+  ok(X.eigenSchoon('Één “mooie” dag – oké…\nDag!', X.bekend('l23')) === 'Een "mooie" dag - oke... Dag!', 'eigen tekst schoongemaakt: ' + X.eigenSchoon('Één “mooie” dag – oké…\nDag!', X.bekend('l23')));
+  ok(X.eigenSchoon('Regel 1\n\nRegel 2', X.bekend('l37')) === 'Regel 1\nRegel 2', 'eigen tekst houdt Enter na les 36');
+  ok(X.eigenSchoon('a'.repeat(5000), X.bekend('l23')).length === 1200, 'eigen tekst hoogstens 1200 tekens');
+  ok(X.weekSleutel(new Date(2026, 11, 10)) === '2026-w50' && X.weekSleutel(new Date(2027, 0, 1)) === '2026-w53', 'weeknummer klopt');
+  X.setS(bewaard); }
 console.log('motortest geslaagd (' + n + ' controles)');

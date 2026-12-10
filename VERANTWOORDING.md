@@ -34,3 +34,10 @@ De app bewaart alles op het apparaat (localStorage). Alleen als een ouder de app
 - **Adaptief en per toets.** Van den Bergh e.a. (2015, *Perceptual and Motor Skills* 121(3)): vingers per toets worden eerst snel beter, woorden later. Daarom beheersing per toets, lastige toetsen in elke les en woorden/zinnen pas na de losse toetsen.
 - **Vergeten.** Na 9 maanden zonder oefenen is zo'n 30% van de snelheid weg (Baddeley & Longman). Daarom gespreide herhaling (1 tot 8 dagen rust per toets).
 - **Fijne motoriek.** McGlashan e.a. (2017, *Human Movement Science* 56): kinderen van 8-10 jaar gingen na 4 weken typspel (10 min, 5x per week) vooruit in handvaardigheid (kleine groep). Startleeftijd: rond 8 jaar / groep 5.
+
+## Vier extra's (10-12-2026, src/extra.js)
+
+- **Instaptoets "Wat kun je al?"** Wie al een beetje typt, hoeft niet opnieuw met de thuisrij te beginnen. Per niveau (1 tot en met 5) een kort stukje blind typen met de norm van de niveautoets. Gaat het goed, dan volgt het volgende niveau; zo niet, dan stopt de toets. De leerling kiest daarna zelf: verder op het eigen niveau (de lessen ervoor staan op gehaald met één ster) of toch bij les 1.
+- **Nederlandse letterparen.** Snelheid zit in vaste letterreeksen, niet alleen in losse toetsen. De app meet per letterpaar (ij, ui, oe, eu, ou, au, ie, ei, aa, ee, oo, ch, sch, ng, nk, st) de nauwkeurigheid en de tijd tussen de letters, en de training Letterparen oefent de lastigste.
+- **Kijkmeter.** Een aarzeling van meer dan 1 seconde (in de dyslexiemodus 1,6 seconde) bij een toets die de leerling al minstens 15 keer typte, telt als "misschien gekeken" (Logan e.a., 2016). Is dat minstens 3 keer en 8% van de bekende toetsen, dan komt er in de les één blindronde bij, zonder toetsenbord op het scherm.
+- **Onderhoud na de cursus.** Na de laatste les een weekronde van ongeveer 5 minuten: lastige toetsen, letterparen, een tekst en een snelheidstest van een minuut, met de vergelijking met vorige week (vgl. Baddeley & Longman, 1978). Vanaf les 23 kan een leerling ook een eigen tekst oefenen (spreekbeurt, werkstuk). Die tekst blijft alleen op het scherm: hij wordt niet bewaard en niet verstuurd.

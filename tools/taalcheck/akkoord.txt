@@ -8,9 +8,11 @@ MORFOLOGIK_RULE_NL_NL | %goed | %goed (nodig:
 MORFOLOGIK_RULE_NL_NL | Cmd | Met sneltoetsen werk je veel sneller in Word, Google Docs en op je Chromebook. Houd Ctrl ingedrukt (op een Mac: Cmd) en tik de letter.
 MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | > Dyslexiemodus (extra leessteun)
 MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | Dyslexiemodus staat
+MORFOLOGIK_RULE_NL_NL | Letterparenij | Letterparenij, ui, oe, sch en meer
 MORFOLOGIK_RULE_NL_NL | any-pointer | (any-pointer: fine)
 MORFOLOGIK_RULE_NL_NL | apm | Beste apm
 MORFOLOGIK_RULE_NL_NL | apm | beste snelheid (apm)
+MORFOLOGIK_RULE_NL_NL | blindronde | Er komt nu een blindronde: typ zonder toetsenbord op het scherm. Je vingers weten de weg.
 MORFOLOGIK_RULE_NL_NL | coarse | (pointer: coarse)
 MORFOLOGIK_RULE_NL_NL | fff | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
 MORFOLOGIK_RULE_NL_NL | fjf | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
@@ -23,6 +25,8 @@ MORFOLOGIK_RULE_NL_NL | linker-Shift | Het vraagteken zit boven de / (rechterpin
 MORFOLOGIK_RULE_NL_NL | linker-Shift | Hoofdletter met je rechterhand? Houd met je linkerpink de linker-Shift ingedrukt.
 MORFOLOGIK_RULE_NL_NL | rechter-Shift | Het vraagteken zit boven de / (rechterpink + linker-Shift), het uitroepteken boven de 1 (linkerpink + rechter-Shift).
 MORFOLOGIK_RULE_NL_NL | rechter-Shift | Hoofdletter met je linkerhand? Houd met je rechterpink de rechter-Shift ingedrukt. Altijd de Shift van de andere hand.
+MORFOLOGIK_RULE_NL_NL | sch | Letterparenij, ui, oe, sch en meer
+MORFOLOGIK_RULE_NL_NL | sch | Snelheid zit ook in vaste rijtjes, zoals ij, ui, oe en sch. De app meet die apart en laat de lastigste extra oefenen.
 MORFOLOGIK_RULE_NL_NL | ♥♥♥Typ | Punten 0Levens ♥♥♥Typ het woord voordat het de grond raakt
 NL_SIMPLE_REPLACE_DONDERDAG_VRIJDAG_ZATERDAG_ZONDAG | donderdag vrijdag zaterdag zondag | maandag dinsdag woensdag donderdag vrijdag zaterdag zondag
 NL_SIMPLE_REPLACE_FIETSEN_LOPEN | fietsen lopen | kind kinderen school klasgenoot meester lezen rekenen schrijven tekenen spelen fietsen lopen rennen springen

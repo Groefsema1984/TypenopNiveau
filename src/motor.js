@@ -88,7 +88,7 @@ const DIPLOMAS = [
 
 // ---------- toestand ----------
 const SLEUTEL = 'typenopniveau-v1', DAG = 864e5;
-function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, les: {}, k: {}, best: {}, tests: [], diplomas: {}, dag: {}, tijd: {}, missie: {}, hulp: 'altijd', regen: 0, pin: '', stem: true, doelgroep: '', open: false, nt: {}, medailles: {}, foutloos: 0, haas: 0, herhaald: 0, reeksMax: 0 }; }
+function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, les: {}, k: {}, best: {}, tests: [], diplomas: {}, dag: {}, tijd: {}, missie: {}, hulp: 'altijd', regen: 0, pin: '', stem: true, doelgroep: '', open: false, nt: {}, medailles: {}, foutloos: 0, haas: 0, herhaald: 0, reeksMax: 0, lp: {}, onderhoud: {} }; }
 let S = nieuweToestand();
 function laadToestand() { try { const r = localStorage.getItem(SLEUTEL); if (r) { const o = JSON.parse(r); if (o && o.v) S = Object.assign(nieuweToestand(), o); } } catch (e) { } }
 function bewaar() { S.upd = Date.now(); gezinVuil(); try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { } }

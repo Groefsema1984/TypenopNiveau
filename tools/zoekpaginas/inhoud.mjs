@@ -4,7 +4,7 @@
 const B = 'https://op-niveau.nl/';
 export const SITE = {
   vak: 'typen', app: 'Typen op Niveau', kort: 'Typen',
-  url: 'https://typenopniveau.nl/', datum: '2026-12-07',
+  url: 'https://typenopniveau.nl/', datum: '2026-12-10',
   kleur: '#B23A6E', licht: '#F48FB8',
   woordmerk: 'woordmerk-typen-licht.svg',
   ogAfbeelding: 'https://typenopniveau.nl/huisstijl/logo/png/og-algemeen.png',
@@ -188,7 +188,8 @@ export const PAGINAS = [
           ['Race tegen de haas', 'De haas loopt net iets sneller dan uw kind. Haalt uw kind hem in, dan gaat de haas ook iets harder.'],
           ['Foutloos typen', 'Vijf regels zonder één fout. Zo blijft de nauwkeurigheid goed terwijl de snelheid groeit.'],
           ['Lastige toetsen extra', 'De app houdt per toets bij hoe snel en zeker uw kind is. Trage toetsen komen vaker terug.'],
-          ['Snelheidstest', 'Een test van een minuut laat zien hoeveel aanslagen per minuut uw kind typt, en hoeveel procent goed.']
+          ['Snelheidstest', 'Een test van een minuut laat zien hoeveel aanslagen per minuut uw kind typt, en hoeveel procent goed.'],
+          ['Letterparen', 'Snelheid zit ook in vaste rijtjes, zoals ij, ui, oe en sch. De app meet die apart en laat de lastigste extra oefenen.']
         ]
       }
     ],
@@ -197,6 +198,73 @@ export const PAGINAS = [
       ['Wat is een goede typsnelheid voor een kind?', 'Typdiploma A vraagt 75 aanslagen per minuut, en past bij groep 6 en 7. Diploma B vraagt 120 aanslagen per minuut, en past bij groep 8. Voor diploma C is dat 170.'],
       ['Mijn kind typt snel, maar met veel fouten. Wat nu?', 'Laat het eerst rustiger typen, tot bijna alles goed gaat. In Typen op Niveau helpt het onderdeel Foutloos typen daarbij: vijf regels zonder één fout.'],
       ['Werkt het ook voor volwassenen?', 'Ja. De cursus loopt van groep 5 tot volwassen, met een zakelijke vormgeving voor volwassenen.']
+    ]
+  },
+  {
+    // Pagina voor scholen (10-12, akkoord Sander): schoolfilmpje en schoolpakket. Geen prijzen en geen datums.
+    slug: 'typen-op-school', kruimel: 'Typen op school', kort: 'Voor scholen: de hele groep blind typen',
+    titel: 'Typen op school: blind typen voor de hele groep',
+    omschrijving: 'Typen op Niveau voor basisscholen: een kwartier per dag in de klas, elk kind op eigen niveau en samen het typdiploma halen. Zonder persoonsgegevens, in de browser en op Chromebooks.',
+    eyebrow: 'Voor scholen · groep 5 tot en met 8',
+    kop: 'Elk kind blind typen aan het eind van de basisschool',
+    intro: 'Typen is een vaardigheid voor het leven, net als zwemmen en fietsen. Met Typen op Niveau leert de hele groep blind typen met tien vingers, met een kwartier oefenen per dag.',
+    knoppen: (p, onder) => `<a class="knop oranje" href="${B}contact.html">Vraag een kennismaking aan</a><a class="knop ${onder ? 'demo' : 'rand'}" href="../">Probeer de eerste les</a>`,
+    film: { kop: 'Bekijk het filmpje voor scholen', tekst: 'In 38 seconden ziet u hoe Typen op Niveau in de klas werkt. Met echte beelden uit de app en zonder geluid.', bron: '../media/typen-scholen.mp4', poster: '../media/typen-scholen-poster.jpg' },
+    blokken: [
+      {
+        kop: 'Zo werkt het in de klas',
+        lijst: [
+          '**Een kwartier per dag.** Kort en vaak oefenen werkt beter dan één lange les. Een vast moment in het rooster is genoeg.',
+          '**Elk kind op eigen niveau.** De app houdt per toets bij hoe zeker en hoe vlot een leerling is. Lastige toetsen komen vaker terug, en een paar dagen later nog een keer.',
+          '**Een instaptoets.** Leerlingen die al een beetje kunnen typen, beginnen meteen op hun eigen niveau.',
+          '**Echt blind typen.** De kijkmeter merkt het als een leerling twijfelt bij een toets die het al kent. Dan volgt een ronde zonder toetsenbord op het scherm.',
+          '**Thuis extra oefenen.** Leerlingen kunnen thuis verder oefenen, op de laptop of de Chromebook.'
+        ]
+      },
+      {
+        kop: 'Het schoolpakket',
+        tekst: ['Met het schoolpakket gebruiken alle groepen van uw school Typen op Niveau. Dit zit erin:'],
+        lijst: [
+          'De hele typcursus: 37 lessen in 7 niveaus, met niveautoetsen en trainingen zoals de race tegen de haas.',
+          'Typdiploma A, B en C, om af te drukken en samen te vieren.',
+          'Een rustige versie voor de brugklas, met dezelfde lessen.',
+          'Werkt in de browser, ook op Chromebooks. U hoeft niets te installeren.'
+        ],
+        na: 'Een overzicht per groep voor de leerkracht maken we nu, net als bij Rekenen op Niveau. Vraag een kennismaking aan: we bespreken graag wat bij uw school past.'
+      },
+      {
+        kop: 'Zonder persoonsgegevens',
+        kaarten: [
+          ['Geen namen nodig', 'Leerlingen typen met een bijnaam of een nummer.'],
+          ['Geen e-mailadressen', 'En geen wachtwoorden voor kinderen.'],
+          ['Geen reclame', 'En geen volgcookies.'],
+          ['Niets installeren', 'Het werkt in de browser, ook op Chromebooks.']
+        ]
+      },
+      {
+        kop: 'Samen het typdiploma halen',
+        tekst: [
+          'Een typdiploma is net als een zwemdiploma een mijlpaal. Typdiploma A past bij groep 6 en 7, diploma B bij groep 8. Diploma C is het eindexamen: snel en foutloos, met alle tekens.',
+          'Heeft de hele groep het diploma gehaald? Dan vieren jullie dat samen.'
+        ]
+      }
+    ],
+    voorbeeldNa: 4,
+    helptKop: 'Zo helpt Typen op Niveau de leerkracht',
+    helpt: [
+      ['De app legt uit', 'De volgende toets en de goede vinger lichten op. Bij een fout ziet de leerling meteen hoe het wel moet.'],
+      ['Iedereen in eigen tempo', 'Snelle typers gaan door, anderen krijgen meer oefening. Niemand hoeft op de groep te wachten.'],
+      ['Zichtbaar resultaat', 'Een snelheidstest van een minuut, niveautoetsen en typdiploma A, B en C laten zien hoe snel en precies een leerling typt.'],
+      ['Goed zitten', 'Een pagina met tips over houding: voeten plat, rug recht, polsen los.']
+    ],
+    ctaKop: 'Kennismaken?',
+    ctaTekst: 'Vraag een kennismaking aan. We laten de app zien en bespreken wat bij uw school past.',
+    vragen: [
+      ['Hoeveel tijd kost het in de klas?', 'Een kwartier per dag is genoeg. Kort en vaak oefenen werkt beter dan af en toe een lange les.'],
+      ['Vanaf welke groep kan het?', 'Vanaf groep 5. Ook in de brugklas werkt het, met een rustigere vormgeving.'],
+      ['Hebben leerlingen een account nodig?', 'Nee. Een leerling kiest een bijnaam. Er is geen e-mailadres en geen wachtwoord nodig.'],
+      ['Werkt het op Chromebooks en tablets?', 'Op Chromebooks, laptops en computers wel. Typen leer je op een echt toetsenbord: op een tablet kan het alleen met een los toetsenbord.'],
+      ['Wat kost het schoolpakket?', 'Dat hangt af van uw school. Vraag een kennismaking aan, dan doen we een voorstel.']
     ]
   }
 ];

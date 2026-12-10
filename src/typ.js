@@ -56,7 +56,7 @@ function typSessie(houder, tekst, opt) {
     '<button class="weg" id="tsFocus" hidden>Klik hier en typ verder</button></div>';
   const spans = [...houder.querySelectorAll('#tt .c')], vang = houder.querySelector('#vang'), tt = houder.querySelector('#tt');
   const hulpvak = houder.querySelector('#tsHulp'), hint = houder.querySelector('#tsHint'), knopFocus = houder.querySelector('#tsFocus');
-  const T = TYP = { tekst, i: 0, fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null };
+  const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null };
   const toonHulp = (direct) => {
     clearTimeout(T.stil);
     const t = tekst[T.i];
@@ -71,7 +71,7 @@ function typSessie(houder, tekst, opt) {
     const nu = T.klaar ? T.laatste : Date.now(), ms = T.start ? nu - T.start : 0;
     const apm = T.start && T.i > 2 ? apmVan(T.i, ms) : 0;
     const gedaan = T.i + (T.fout.has(T.i) ? 1 : 0), nk = gedaan ? Math.round(100 * (gedaan - T.fout.size) / gedaan) : 100;
-    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length };
+    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice() };
   };
   const toonStats = () => { const s = stats(); houder.querySelector('#tsApm').textContent = s.apm; houder.querySelector('#tsNk').textContent = s.nk; const v = houder.querySelector('#tsVoort'); if (v) v.textContent = Math.round(100 * T.i / tekst.length) + '%'; };
   const einde = () => {
@@ -97,7 +97,10 @@ function typSessie(houder, tekst, opt) {
     const nu = Date.now(); if (!T.start) { T.start = nu; T.laatste = nu; if (opt.seconden) T.klok = setInterval(tik, 250); if (opt.haas) T.haasKlok = setInterval(haasStap, 100); }
     const verwacht = tekst[T.i];
     if (ch === verwacht) {
-      noteerToets(verwacht, !T.fout.has(T.i), nu - T.laatste); T.laatste = nu;
+      const dt = nu - T.laatste; T.dt[T.i] = dt;
+      kijkMeet(T, verwacht, dt);   // kijkmeter: lange aarzeling bij een bekende toets (extra.js); vóór noteerToets
+      noteerToets(verwacht, !T.fout.has(T.i), dt); T.laatste = nu;
+      lpMeet(tekst, T.i, T.dt, T.fout);   // Nederlandse letterparen (extra.js)
       const s = spans[T.i]; s.classList.add(T.fout.has(T.i) ? 'fx' : 'ok'); s.classList.remove('mis');
       T.i++; hint.textContent = '';
       if (T.i >= tekst.length) { toonStats(); einde(); return; }

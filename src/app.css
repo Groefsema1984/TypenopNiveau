@@ -477,3 +477,12 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .luisterbalk.vast{position:fixed;left:0;right:0;top:0;max-width:none;height:6px;margin:0;border-radius:0;z-index:9999;opacity:0;pointer-events:none}
 .luisterbalk.vast.aan{opacity:1}
 @media (prefers-reduced-motion:reduce){.luisterbalk{transition:none}}
+/* letterparen, kijkmeter, eigen tekst (extra.js) */
+.parenrij{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.lpaar{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:44px;padding:6px 6px 5px;border:1px solid var(--lijn);border-radius:8px;background:#fff}
+.lpaar b{font:700 15px/1 var(--kop)}
+.lpaar i{display:block;width:100%;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--goed) var(--b),var(--lijn) var(--b))}
+.kijkmeter{margin:10px 0 4px;text-align:left}.kijkmeter .balk{margin-top:4px}
+.blindmelding{margin:10px 0 0}
+.eigenvak{width:100%;font:16px/1.5 var(--tekst,inherit);padding:10px 12px;border:2px solid var(--lijn);border-radius:8px;resize:vertical;font-family:var(--tekst)}
+.eigenvak:focus{border-color:var(--acc);outline:0}

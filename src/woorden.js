@@ -46,7 +46,11 @@ const WOORDEN = (
   'geschiedenis aardrijkskunde natuurkunde wiskunde biologie ' +
   'presentatie werkstuk boekverslag spreekbeurt ' +
   'belangrijk interessant gezellig spannend moeilijk makkelijk ' +
-  'zonnebloem regenboog sterrenhemel vuurtoren windmolen'
+  'zonnebloem regenboog sterrenhemel vuurtoren windmolen ' +
+  // letterparen (ij, ui, oe, eu, ou, au, ie, ei, sch, ng, nk, st)
+  'deur reus leuk keuken neus kleur jeuk saus pauw blauw auto hout touw boer koe voet bloem zoen hoed ' +
+  'tuin duif buik fluit kuil wijs prijs ijzer reis trein klein dief riet ' +
+  'schip schoen schaal schoon schrift schoot tong bang lang ring zingen ding koning jong drink denk dank bank stoep stil stok post'
 ).split(/\s+/).filter(Boolean).filter((w, i, a) => a.indexOf(w) === i);
 
 // de 100 woorden die je het vaakst typt

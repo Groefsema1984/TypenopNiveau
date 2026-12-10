@@ -1,4 +1,4 @@
-const BOUW = '20577cfbb1';
+const BOUW = 'd9da2a8f49';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1747,7 +1747,7 @@ function sync() {
   _syncBezig = (async () => {
     const ev = outbox().slice(0, 300);
     try {
-      const j = await gezinPost({ actie: 'sync2', id: S.gezin.id, code: S.gezin.code, staat: teVersturen(), events: ev });
+      const j = await gezinPost(Object.assign({ actie: 'sync2', id: S.gezin.id, code: S.gezin.code, staat: teVersturen(), events: ev }, typeof opnDossierVak === 'function' && opnDossierVak() ? { vak: opnDossierVak() } : {}));
       const was = gezinStand(j.toegang);
       if (j.steun) steunVanServer(j.steun);
       if (j.toegang && j.toegang.ok) {
@@ -2013,3 +2013,13 @@ const OPN_VAK = {
     uitslag() { return { n: 0, delen: [['Les 1', 'klaar']] }; }
   }
 };
+
+// Leerlingdossier: dezelfde getallen gaan bij het opslaan mee naar de server (alleen getallen, geen naam), zodat het
+// startscherm, het ouderportaal en de leerkracht alle vakken samen kunnen laten zien. od = aantal oefendagen (5 min of meer).
+function opnDossierVak() {
+  try {
+    const v = OPN_VAK.voortgang(); if (!v || !v.n) return null;
+    const dag = (typeof S !== 'undefined' && S && S.dag) || {};
+    return { n: v.n, p: Math.round(v.p || 0), d: (v.d || []).map(x => Math.round(x || 0)), h: v.h || 0, od: Object.values(dag).filter(s => s >= 300).length };
+  } catch (e) { return null; }
+}

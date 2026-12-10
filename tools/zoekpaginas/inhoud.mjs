@@ -129,6 +129,7 @@ export const PAGINAS = [
     vragen: [
       ['Is het een erkend diploma?', 'Typdiploma\'s worden in Nederland uitgegeven door de aanbieder van de cursus, en dat geldt ook voor dit diploma. Op het diploma staan de snelheid en het percentage goed, zodat iedereen kan zien wat uw kind kan.'],
       ['Wanneer mag mijn kind examen doen?', 'Diploma A komt vrij als uw kind alle letters, hoofdletters en leestekens heeft geleerd. Diploma B en C komen later in de cursus, na de cijfers en het vlot typen.'],
+      ['Wie bepaalt de normen?', 'In Nederland bestaat geen landelijke norm voor typen. De normen van diploma A, B en C zijn de normen van Op Niveau. Ze staan ook op het diploma, zodat iedereen kan zien wat uw kind kan.'],
       ['Wat als het examen niet lukt?', 'Dan oefent uw kind gewoon verder en probeert het later opnieuw. De app laat zien welke toetsen nog lastig zijn, en die komen vaker terug.']
     ]
   },
@@ -209,6 +210,7 @@ export const PAGINAS = [
     kop: 'Elk kind blind typen aan het eind van de basisschool',
     intro: 'Typen is een vaardigheid voor het leven, net als zwemmen en fietsen. Met Typen op Niveau leert de hele groep blind typen met tien vingers, met een kwartier oefenen per dag.',
     knoppen: (p, onder) => `<a class="knop oranje" href="${B}contact.html">Vraag een kennismaking aan</a><a class="knop ${onder ? 'demo' : 'rand'}" href="../">Probeer de eerste les</a>`,
+    cursus: true,
     film: { kop: 'Bekijk het filmpje voor scholen', tekst: 'In 38 seconden ziet u hoe Typen op Niveau in de klas werkt. Met echte beelden uit de app en zonder geluid.', bron: '../media/typen-scholen.mp4', poster: '../media/typen-scholen-poster.jpg' },
     blokken: [
       {
@@ -219,6 +221,13 @@ export const PAGINAS = [
           '**Een instaptoets.** Leerlingen die al een beetje kunnen typen, beginnen meteen op hun eigen niveau.',
           '**Echt blind typen.** De kijkmeter merkt het als een leerling twijfelt bij een toets die het al kent. Dan volgt een ronde zonder toetsenbord op het scherm.',
           '**Thuis extra oefenen.** Leerlingen kunnen thuis verder oefenen, op de laptop of de Chromebook.'
+        ]
+      },
+      {
+        kop: 'Waarom blind typen leren?',
+        tekst: [
+          'Leerlingen schrijven steeds vaker op de computer. Wie vlot typt, houdt de aandacht bij de inhoud van de tekst en niet bij het zoeken naar toetsen.',
+          'Onderzoek in Australië bij 544 leerlingen van ongeveer zeven jaar laat dat ook zien: hoe vlotter een kind typte, hoe beter de tekst die het op de computer schreef. Typen voorspelde de kwaliteit van de tekst sterker dan spelling (tijdschrift Reading and Writing, uitgeverij Springer).'
         ]
       },
       {

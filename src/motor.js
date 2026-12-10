@@ -20,6 +20,7 @@ const THUIS = { a: 0, s: 1, d: 2, f: 3, j: 4, k: 5, l: 6, ';': 7 };
 function rijVan(k) { for (let i = 0; i < RIJEN.length; i++) if (RIJEN[i].keys.some(x => x[0] === k)) return i; return 4; }
 function uitlegToets(t) {
   const x = TEKEN[t]; if (!x) return '';
+  if (x.accent && typeof accentUitleg === 'function') return accentUitleg(t);
   if (t === ' ') return 'De spatiebalk druk je in met je duim.';
   if (t === '\n') return 'Enter druk je in met je rechterpink.';
   const naam = x.shift ? (/[A-Z]/.test(t) ? 'De hoofdletter ' + t : 'Het teken ' + t) : (/[a-z]/.test(t) ? 'De ' + t : 'Het teken ' + t);
@@ -129,7 +130,7 @@ function lesResultaat(id, r) {
   o.n++; o.apm = Math.max(o.apm, r.apm); o.nk = Math.max(o.nk, r.nk); o.t = Date.now();
   const gehaald = r.nk >= 90 && r.apm >= apmDoel(l.doel);
   const st = !gehaald ? 0 : (r.nk >= 98 && r.apm >= apmDoel(l.doel) * 1.3) ? 3 : r.nk >= 95 ? 2 : 1;
-  const nieuw = gehaald && !o.ok; if (gehaald) o.ok = true; o.st = Math.max(o.st, st);
+  const nieuw = gehaald && !o.ok; if (gehaald) { o.ok = true; delete o.instap; } o.st = Math.max(o.st, st);
   gezinEvent({ t: 'les', les: id, apm: r.apm, nk: r.nk, ok: gehaald });
   bewaar(); return { gehaald, st, nieuw };
 }

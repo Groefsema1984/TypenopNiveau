@@ -72,6 +72,8 @@ function pagina(p) {
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: SITE.app, item: SITE.url },
       { '@type': 'ListItem', position: 2, name: p.kruimel, item: url }] },
+    p.film ? { '@context': 'https://schema.org', '@type': 'VideoObject', name: p.film.kop, description: p.film.tekst.replace(/\*\*/g, ''), thumbnailUrl: new URL(p.film.poster, url).href, contentUrl: new URL(p.film.bron, url).href, uploadDate: SITE.datum, inLanguage: 'nl' } : null,
+    p.cursus ? { '@context': 'https://schema.org', '@type': 'Course', name: SITE.app, description: p.omschrijving, inLanguage: 'nl', provider: { '@type': 'Organization', name: 'Op Niveau', url: 'https://op-niveau.nl/' } } : null,
     faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([v, a]) => ({ '@type': 'Question', name: v, acceptedAnswer: { '@type': 'Answer', text: a.replace(/\*\*/g, '') } })) } : null
   ].filter(Boolean);
   const blok = (s, i) => `<section${i % 2 ? ' class="grijs"' : ''}><div class="in">

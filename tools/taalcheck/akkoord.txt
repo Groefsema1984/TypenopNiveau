@@ -27,6 +27,7 @@ MORFOLOGIK_RULE_NL_NL | rechter-Shift | Het vraagteken zit boven de / (rechterpi
 MORFOLOGIK_RULE_NL_NL | rechter-Shift | Hoofdletter met je linkerhand? Houd met je rechterpink de rechter-Shift ingedrukt. Altijd de Shift van de andere hand.
 MORFOLOGIK_RULE_NL_NL | sch | Letterparenij, ui, oe, sch en meer
 MORFOLOGIK_RULE_NL_NL | sch | Snelheid zit ook in vaste rijtjes, zoals ij, ui, oe en sch. De app meet die apart en laat de lastigste extra oefenen.
+MORFOLOGIK_RULE_NL_NL | tremaéén | Accenten en tremaéén, café, België
 MORFOLOGIK_RULE_NL_NL | ♥♥♥Typ | Punten 0Levens ♥♥♥Typ het woord voordat het de grond raakt
 NL_SIMPLE_REPLACE_DONDERDAG_VRIJDAG_ZATERDAG_ZONDAG | donderdag vrijdag zaterdag zondag | maandag dinsdag woensdag donderdag vrijdag zaterdag zondag
 NL_SIMPLE_REPLACE_FIETSEN_LOPEN | fietsen lopen | kind kinderen school klasgenoot meester lezen rekenen schrijven tekenen spelen fietsen lopen rennen springen
@@ -38,6 +39,7 @@ NL_SIMPLE_REPLACE_NEE_NIET | nee niet | een en nu nee niet nog naam neus nacht n
 NL_SIMPLE_REPLACE_ROOD_BLAUW | rood blauw | rood blauw groen geel oranje paars roze bruin grijs
 NL_SIMPLE_REPLACE_TAXI_EXAMEN | taxi examen | taxi examen extra
 NL_SIMPLE_REPLACE_WINTER_LENTE | winter lente | winter lente herfst sneeuw wind storm
+NL_SIMPLE_REPLACE_Ü | ü | ë, ï, ö en ü: eerst " (Shift en '), dan de letter
 T | t | De t is voor je linkerwijsvinger, de o voor je rechterringvinger.
 T | t | Niveau 2 De bovenste rij: e, i, r, u, t en o.
 ZON_ZO_N | zon | zon zee zak zout zand zeven zeggen zitten zomer zwart zwemmen

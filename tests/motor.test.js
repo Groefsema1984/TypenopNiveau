@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const ctx = { console, Math, Date, JSON, Set, Object, Array, String, Number, localStorage: { getItem: () => null, setItem: () => { } }, document: {}, gezinVuil() { }, gezinEvent() { }, sync() { }, toast() { }, piep() { }, setTimeout: () => 0, speechSynthesis: { getVoices: () => [] } };
 vm.createContext(ctx);
-vm.runInContext(src('woorden.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
+vm.runInContext(src('woorden.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={accentTekst,ACCENT,kijkBewaar,kijkGrens,instapNorm,lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
 const X = ctx.X; let n = 0;
 const ok = (v, t) => { assert.ok(v, t); n++; };
 // alle tekens in de teksten staan op het toetsenbord
@@ -91,5 +91,16 @@ const st3 = X.lesStappen('l8'); ok(st3.some(s => s.titel === 'Jouw lastige toets
   ok(X.eigenSchoon('Regel 1\n\nRegel 2', X.bekend('l37')) === 'Regel 1\nRegel 2', 'eigen tekst houdt Enter na les 36');
   ok(X.eigenSchoon('a'.repeat(5000), X.bekend('l23')).length === 1200, 'eigen tekst hoogstens 1200 tekens');
   ok(X.weekSleutel(new Date(2026, 11, 10)) === '2026-w50' && X.weekSleutel(new Date(2027, 0, 1)) === '2026-w53', 'weeknummer klopt');
+  // verbeterslag 10-12: medailles niet voor overgeslagen niveaus, wel 'Ingestapt'; strengere instapnorm
+  X.S().instap = { nv: 2 }; const m2 = X.checkMedailles().map(m => m.id);
+  ok(m2.includes('instap') && !m2.includes('thuis') && !m2.includes('start'), 'instap geeft Ingestapt, geen medailles voor overgeslagen lessen: ' + m2);
+  X.ntResultaat(1, { apm: 999, nk: 100 }); ok(!X.S().nt[1].instap && X.checkMedailles().some(m => m.id === 'thuis'), 'echte niveautoets na instap telt wel');
+  for (const nv of X.INSTAP_NIVEAUS) ok(X.instapNorm(nv).nk >= 95 && X.instapNorm(nv).apm === X.NIVEAUTOETS[nv].apm, 'instapnorm ' + nv);
+  X.S().k.f.s = 600; const g6 = X.kijkGrens('f'); X.S().k.f.s = 100; ok(g6 === 1800 && X.kijkGrens('f') === 800, 'kijkmetergrens persoonlijk, met ondergrens');
+  X.kijkBewaar({ kijk: 3, kijkKans: 30 }); ok(X.S().kijkRecent.length === 1 && X.S().kijkRecent[0] === 90, 'kijkmeter bewaard: ' + X.S().kijkRecent);
+  // accenten: alle tekens bestaan, en eigen tekst houdt accenten na les 23
+  for (let k = 0; k < 10; k++) for (const c of X.accentTekst(150)) ok(X.TEKEN[c], 'accenttekst: ' + JSON.stringify(c));
+  for (const [c, a] of Object.entries(X.ACCENT)) ok(X.TEKEN[c].accent === a, 'accent ' + c);
+  ok(X.eigenSchoon('Één idee in België', X.bekend('l23'), true) === 'Eén idee in België', 'eigen tekst met accenten: ' + X.eigenSchoon('Één idee in België', X.bekend('l23'), true));
   X.setS(bewaard); }
 console.log('motortest geslaagd (' + n + ' controles)');

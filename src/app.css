@@ -469,3 +469,11 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .steunkaart .steunvink input{width:22px;height:22px}
 .steunkaart ul{margin:6px 0 0 30px;padding:0}
 .vpslimey{color:#C8651A}
+
+/* meeloopbalk bij voorlezen (aoede.js): loopt mee met de stem */
+.luisterbalk{height:8px;max-width:420px;margin:-4px 0 14px;border-radius:99px;background:rgba(12,29,72,.12);overflow:hidden;opacity:.55;transition:opacity .3s}
+.luisterbalk.aan{opacity:1}
+.luisterbalk>span{display:block;height:100%;width:0;border-radius:inherit;background:#F28C28}
+.luisterbalk.vast{position:fixed;left:0;right:0;top:0;max-width:none;height:6px;margin:0;border-radius:0;z-index:9999;opacity:0;pointer-events:none}
+.luisterbalk.vast.aan{opacity:1}
+@media (prefers-reduced-motion:reduce){.luisterbalk{transition:none}}

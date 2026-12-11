@@ -71,7 +71,7 @@ function typSessie(houder, tekst, opt) {
     const nu = T.klaar ? T.laatste : Date.now(), ms = T.start ? nu - T.start : 0;
     const apm = T.start && T.i > 2 ? apmVan(T.i, ms) : 0;
     const gedaan = T.i + (T.fout.has(T.i) ? 1 : 0), nk = gedaan ? Math.round(100 * (gedaan - T.fout.size) / gedaan) : 100;
-    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice(), verbeterd: T.verbeterd, open: T.mis.size };
+    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice(), verbeterd: T.verbeterd, open: T.mis.size, lastig: lastigeToetsen(tekst, T.fout) };
   };
   const toonStats = () => { const s = stats(); houder.querySelector('#tsApm').textContent = s.apm; houder.querySelector('#tsNk').textContent = s.nk; const v = houder.querySelector('#tsVoort'); if (v) v.textContent = Math.round(100 * T.i / tekst.length) + '%'; };
   const einde = () => {

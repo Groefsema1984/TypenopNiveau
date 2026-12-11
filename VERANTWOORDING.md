@@ -115,3 +115,7 @@ Overige examenteksten zijn verhalen of voorbeelden zonder feiten (namen, bedrage
 ## Verbeterronde 8 (11-12-2026): vingerkleuren voor kleurenblinde kinderen
 
 Ongeveer 1 op de 12 jongens en 1 op de 200 meisjes ziet rood en groen minder goed (Birch 2012). In het oude palet waren bij deuteranopie de ringvinger en middelvinger van de rechterhand bijna gelijk (kleurverschil ΔE 1,8). Het nieuwe zachte palet houdt dezelfde kleurfamilies, maar buurvingers verschillen nu minstens ΔE 10 bij normaal zien, deuteranopie, protanopie en tritanopie (simulatie volgens Machado, Oliveira en Fernandes 2009). De motortest controleert dit bij elke wijziging, en ook dat de letters op de toetsen een contrast van minstens 4,5 hebben.
+
+## Verbeterronde 9 (11-12-2026): lastige toetsen na de les
+
+Na elke les ziet het kind de hoogstens drie toetsen die het vaakst fout gingen, met de vinger die erbij hoort, en een knop om juist die toetsen meteen ongeveer een minuut te oefenen. Feedback op taakniveau met een duidelijke volgende stap werkt het best (Hattie en Timperley 2007; Wisniewski, Zierer en Hattie 2020). De app berekent dit uit de les zelf; er wordt niets extra bewaard of verstuurd.

@@ -257,6 +257,12 @@ function snelTekst(seconden) {
   if (heeftShift(set) && set.has('.')) { let s = ''; while (s.length < lengte) s += (s ? ' ' : '') + tekstVoor(set.has('1') ? 7 : 6).tekst; return s; }
   return mix(set, '', lengte);
 }
+// lastige toetsen van één les (ronde 9): de toetsen die het vaakst fout gingen, hoofdletter en kleine letter samen; spatie en Enter niet
+function lastigeToetsen(tekst, fout, n) {
+  const tel = {};
+  for (const i of fout) { const x = TEKEN[tekst[i]]; if (!x || x.k === ' ' || x.k === 'Enter') continue; tel[x.k] = (tel[x.k] || 0) + 1; }
+  return Object.keys(tel).sort((a, b) => tel[b] - tel[a] || a.localeCompare(b)).slice(0, n || 3);
+}
 function apmVan(tekens, ms) { return ms > 0 ? Math.round(tekens / (ms / 60000)) : 0; }
 
 // ---------- hulpjes ----------

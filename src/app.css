@@ -504,3 +504,6 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .vpmeer ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
 .vpmeer a{color:var(--acc);font-weight:700}
 .ouderstap{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#FCEFF5;color:#7a2149}
+.lastig{margin:12px 0;text-align:left}
+.lastig ul{list-style:none;padding:0;margin:6px 0 10px;display:flex;flex-direction:column;gap:6px}
+.lastig .kbd{margin-right:6px;color:#3B4257}

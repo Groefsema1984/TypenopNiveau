@@ -1,4 +1,4 @@
-const BOUW = '15ba1305bb';
+const BOUW = 'b68126cd72';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1548,7 +1548,7 @@ function schRegen() {
 
 // ---------- diploma ----------
 function diplomaTekst(dp) {
-  const ts = TEKSTEN.filter(t => dp.id === 'A' ? t.nv === 6 : t.nv >= 6);
+  const ts = TEKSTEN.filter(t => (dp.id === 'A' ? t.nv === 6 : t.nv >= 6) && (isVO() || !t.vo));   // basisschool: geen teksten voor volwassenen
   let s = ''; for (const t of schud(ts)) { s += (s ? ' ' : '') + t.tekst; if (s.length > dp.minuten * dp.apm * 1.8) break; }
   if (dp.id === 'A') s = s.replace(/[0-9]/g, '');
   return s;

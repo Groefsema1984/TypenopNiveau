@@ -98,3 +98,9 @@ Overige examenteksten zijn verhalen of voorbeelden zonder feiten (namen, bedrage
 - **Zelf schrijven** (vanaf niveau 6): twee minuten typen over een onderwerp. De tekst wordt niet bewaard en niet verstuurd; alleen het aantal tekens en woorden telt. De onderwerpen vragen niet naar persoonsgegevens.
 - **Pagina's**: /typen-met-dyslexie/ (ouders) en /handleiding-leerkracht/ (startles, kwartier per dag, weekplanning, diploma). Geen prijzen en geen datums.
 - Vaste regel "hangen": twee schermteksten (Goed zitten) en een vraag op de schoolpagina aangepast; de motortest controleert nu alle bronbestanden en zoekpagina's.
+
+## Verbeterronde 6 (11-12-2026)
+
+- Voorpagina: blok "Meer weten" met links naar alle acht informatiepagina's (Google vindt pagina's vooral via links).
+- Drie medailles voor de nieuwe trainingen: vijf rondes Echt typen, vijf rondes Luistertypen, 100 woorden in één keer Zelf schrijven. Spelelementen werken het best als ze bij het oefenen zelf horen (Hamari, Koivisto & Sarsa, 2014).
+- Luistertypen in de dyslexiemodus: alleen de spelling telt; een andere hoofdletter of een vergeten leesteken wordt een aparte tip.

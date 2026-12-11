@@ -1,4 +1,4 @@
-const BOUW = '9abe55d1bf';
+const BOUW = 'af5acc7805';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1327,6 +1327,28 @@ function schEcht() {
     $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); } });
 }
 
+// ---------- ouderhoek (verbeterronde 7, 11-12) ----------
+// Alles uit getallen die al op dit apparaat staan; er wordt niets nieuws bewaard of verstuurd.
+function ouderStapHtml() {
+  const dp = DIPLOMAS.find(d => lesKlaar(d.na) && !S.diplomas[d.id]), vl = volgendeLes();
+  const t = dp ? 'Klaar voor het examen van ' + dpNaam(dp) + '.' : vl ? 'Volgende stap: les ' + (vl.i + 1) + ', ' + vl.naam.toLowerCase() + '.' : 'Alle lessen en diploma\'s gehaald. Met de weekronde blijft het typen vlot.';
+  return '<p class="ouderstap"><b>' + esc(t) + '</b></p>';
+}
+function ouderOefenKaart() {
+  const k = (S.kijkRecent || []), blind = k.filter(x => x >= 92).length;
+  const rij = [['Echt typen', S.echt], ['Luistertypen', S.luister], ['Zelf schrijven', S.schrijf], ['Accenten en trema', S.accent], ['Herhalingsrondes', S.herhaald]].filter(([, n]) => n);
+  return '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Blind typen en trainingen</span>' +
+    '<p style="margin:8px 0">' + (k.length ? 'In <b>' + blind + ' van de ' + k.length + '</b> laatste rondes keek uw kind (bijna) niet naar het toetsenbord.' : 'Na een paar rondes ziet u hier of uw kind blind typt.') + '</p>' +
+    (rij.length ? '<ul class="klein" style="margin:0">' + rij.map(([t, n]) => '<li>' + esc(t) + ': ' + n + (n === 1 ? ' ronde' : ' rondes') + '</li>').join('') + '</ul>' : '<p class="klein zacht" style="margin:0">Nog geen extra trainingen gedaan.</p>') + '</div>';
+}
+// tips: steun die zelfstandigheid helpt, werkt beter dan controleren (Patall, Cooper & Robinson, 2008)
+function ouderTipsKaart() {
+  return '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Zo helpt u thuis</span><ul class="klein" style="margin:8px 0 0">' +
+    '<li><b>Laat uw kind iets voordoen.</b> Vraag wat het nu kan, in plaats van mee te kijken en te verbeteren.</li>' +
+    '<li><b>Laat de fouten aan de app over.</b> De app laat zien welke vinger en toets het moet zijn.</li>' +
+    '<li><b>Kort en vaak.</b> Een kwartier op een vast moment van de dag werkt beter dan een lange keer per week.</li></ul></div>';
+}
+
 /* ===== Luistertypen en Zelf schrijven (verbeterronde 2, gebouwd 11-12) =====
    Luistertypen: de stem (Aoede) zegt een zin, het kind typt hem blind zonder hem te zien.
    Voorleesregel (VOORLEZEN-STANDAARD): de stem zegt precies de zin die het kind moet typen, één keer per tik op
@@ -2042,12 +2064,13 @@ function schOuder() {
   }
   const totaal = Object.values(S.tijd).reduce((a, b) => a + b, 0);
   const zwak = zwaksteToetsen(mijnTekens(), 6).filter(t => S.k[t] && S.k[t].g + S.k[t].f >= 5);
-  let h = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<h1>Voortgang van ' + esc(S.naam) + '</h1></div>' +
+  let h = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<h1>Voortgang van ' + esc(S.naam) + '</h1></div>' + ouderStapHtml() +
     '<div class="kaart"><div class="cijfers links"><div><b>' + LESSEN.filter(l => lesKlaar(l.id)).length + '/' + LESSEN.length + '</b><span>lessen gehaald</span></div><div><b>' + (S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : '-') + '</b><span>beste snelheid (apm)</span></div><div><b>' + Math.round(totaal / 60) + '</b><span>minuten getypt</span></div><div><b>' + DIPLOMAS.filter(d => S.diplomas[d.id]).map(d => d.id).join(', ') + (DIPLOMAS.some(d => S.diplomas[d.id]) ? '' : '-') + '</b><span>diploma\'s</span></div></div></div>' +
     ogKaart(S.naam) +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Snelheid per test</span>' + grafiek(S.tests.slice(-20)) + '<p class="klein zacht" style="margin:8px 0 0">Aanslagen per minuut tellen alleen goed getypte tekens. Ter vergelijking: voor typdiploma A is 75 aanslagen per minuut nodig, voor B 120 en voor C 170 (de norm van Op Niveau).</p></div>' +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Lessen</span><table><thead><tr><th>Les</th><th>Gehaald</th><th>Beste apm</th><th>Beste % goed</th></tr></thead><tbody>' + LESSEN.filter(l => S.les[l.id]).map(l => '<tr><td>' + (l.i + 1) + '. ' + esc(l.naam) + '</td><td>' + (lesKlaar(l.id) ? drieSterren(lesSterren(l.id)) : 'nog niet') + '</td><td>' + (l.sneltoets ? '-' : S.les[l.id].apm) + '</td><td>' + S.les[l.id].nk + '%</td></tr>').join('') + '</tbody></table>' + (Object.keys(S.les).length ? '' : '<p class="zacht klein">Nog geen lessen gedaan.</p>') + '</div>' +
     (zwak.length ? '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Toetsen die nog lastig zijn</span><p class="klein" style="margin:8px 0 0">' + zwak.map(t => '<span class="kbd">' + esc(t) + '</span> ' + Math.round(100 * S.k[t].f / (S.k[t].g + S.k[t].f)) + '% fout').join(' · ') + '</p><p class="klein zacht" style="margin:6px 0 0">Met Slim oefenen komen deze toetsen vaker terug.</p></div>' : '') +
+    ouderOefenKaart() + ouderTipsKaart() +
     (S.school ? schoolAccountKaart() : gezinOuderKaart()) +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Instellingen</span><p class="klein" style="margin:10px 0 6px"><b>Voor wie?</b> Dit verandert de toon en de look.</p><div class="kiezer"><button class="chip knopje' + (isVO() ? '' : ' aan') + '" data-zetdoel="po">Basisschool</button><button class="chip knopje' + (isVO() ? ' aan' : '') + '" data-zetdoel="vo">Middelbare school of volwassen</button></div>' +
     '<p class="klein" style="margin:14px 0 6px"><b>Lessen op slot?</b> Normaal gaat een les open als de vorige gehaald is. Kan uw kind al een beetje typen, dan kunt u alles openzetten.</p><div class="kiezer"><button class="chip knopje' + (S.open ? '' : ' aan') + '" data-open="0">Stap voor stap vrijspelen</button><button class="chip knopje' + (S.open ? ' aan' : '') + '" data-open="1">Alles open</button></div>' +

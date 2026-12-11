@@ -104,3 +104,10 @@ Overige examenteksten zijn verhalen of voorbeelden zonder feiten (namen, bedrage
 - Voorpagina: blok "Meer weten" met links naar alle acht informatiepagina's (Google vindt pagina's vooral via links).
 - Drie medailles voor de nieuwe trainingen: vijf rondes Echt typen, vijf rondes Luistertypen, 100 woorden in één keer Zelf schrijven. Spelelementen werken het best als ze bij het oefenen zelf horen (Hamari, Koivisto & Sarsa, 2014).
 - Luistertypen in de dyslexiemodus: alleen de spelling telt; een andere hoofdletter of een vergeten leesteken wordt een aparte tip.
+
+## Verbeterronde 7 (11-12-2026): ouderhoek
+
+- Bovenaan de volgende stap (les of diploma-examen).
+- Kaart "Blind typen en trainingen": in hoeveel van de laatste rondes het kind (bijna) niet naar het toetsenbord keek (kijkmeter, uit S.kijkRecent) en het aantal rondes per training.
+- Kaart "Zo helpt u thuis" met drie tips. Steun die zelfstandigheid helpt, werkt beter dan meekijken en verbeteren (Patall, Cooper & Robinson, 2008).
+- Alles uit getallen die al op het apparaat staan; niets nieuws bewaard of verstuurd.

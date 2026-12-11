@@ -292,3 +292,25 @@ function schEcht() {
     const p = document.querySelector('.tussen p'); if (p) p.textContent = r.verbeterd ? 'Je hebt ' + r.verbeterd + (r.verbeterd === 1 ? ' fout' : ' fouten') + ' zelf verbeterd. Zo gaat het ook in een echte tekst.' : 'Geen enkele fout. Knap!';
     $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); } });
 }
+
+// ---------- ouderhoek (verbeterronde 7, 11-12) ----------
+// Alles uit getallen die al op dit apparaat staan; er wordt niets nieuws bewaard of verstuurd.
+function ouderStapHtml() {
+  const dp = DIPLOMAS.find(d => lesKlaar(d.na) && !S.diplomas[d.id]), vl = volgendeLes();
+  const t = dp ? 'Klaar voor het examen van ' + dpNaam(dp) + '.' : vl ? 'Volgende stap: les ' + (vl.i + 1) + ', ' + vl.naam.toLowerCase() + '.' : 'Alle lessen en diploma\'s gehaald. Met de weekronde blijft het typen vlot.';
+  return '<p class="ouderstap"><b>' + esc(t) + '</b></p>';
+}
+function ouderOefenKaart() {
+  const k = (S.kijkRecent || []), blind = k.filter(x => x >= 92).length;
+  const rij = [['Echt typen', S.echt], ['Luistertypen', S.luister], ['Zelf schrijven', S.schrijf], ['Accenten en trema', S.accent], ['Herhalingsrondes', S.herhaald]].filter(([, n]) => n);
+  return '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Blind typen en trainingen</span>' +
+    '<p style="margin:8px 0">' + (k.length ? 'In <b>' + blind + ' van de ' + k.length + '</b> laatste rondes keek uw kind (bijna) niet naar het toetsenbord.' : 'Na een paar rondes ziet u hier of uw kind blind typt.') + '</p>' +
+    (rij.length ? '<ul class="klein" style="margin:0">' + rij.map(([t, n]) => '<li>' + esc(t) + ': ' + n + (n === 1 ? ' ronde' : ' rondes') + '</li>').join('') + '</ul>' : '<p class="klein zacht" style="margin:0">Nog geen extra trainingen gedaan.</p>') + '</div>';
+}
+// tips: steun die zelfstandigheid helpt, werkt beter dan controleren (Patall, Cooper & Robinson, 2008)
+function ouderTipsKaart() {
+  return '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Zo helpt u thuis</span><ul class="klein" style="margin:8px 0 0">' +
+    '<li><b>Laat uw kind iets voordoen.</b> Vraag wat het nu kan, in plaats van mee te kijken en te verbeteren.</li>' +
+    '<li><b>Laat de fouten aan de app over.</b> De app laat zien welke vinger en toets het moet zijn.</li>' +
+    '<li><b>Kort en vaak.</b> Een kwartier op een vast moment van de dag werkt beter dan een lange keer per week.</li></ul></div>';
+}

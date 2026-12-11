@@ -240,6 +240,10 @@ async function typAlles(p) {
       assert.ok(/Aangepaste norm van Op Niveau: 110/.test(await p.evaluate(() => document.querySelector('.certificaat').textContent)), 'diploma: aangepaste norm vermeld');
       await p.evaluate(() => { S.leessteun = false; go('diploma', 'B'); }); await wacht(50);
       assert.ok(/minstens 120 aanslagen per minuut/.test(await p.evaluate(() => document.querySelector('.eisen').textContent)), 'zonder dyslexiemodus: norm B 120');
+      // ronde 7: ouderhoek met volgende stap, blind typen, trainingen en tips
+      await p.evaluate(() => { S.kijkRecent = [100, 95, 80]; OUDER_OK = true; go('ouder'); }); await wacht(50);
+      { const o = await p.evaluate(() => document.querySelector('.wrap').innerText);
+        assert.ok(/Volgende stap: les|Klaar voor/.test(o) && /In 2 van de 3 laatste rondes/.test(o) && /Echt typen: 1 ronde/.test(o) && /Zo helpt u thuis/i.test(o), 'ouderhoek: volgende stap, blind typen, trainingen en tips'); }
       await p.close();
     }
     // op school (staat uit tot de lancering): inloggen met de inlogcode, bijnaam blijft op het apparaat, uitgelogd bij 401

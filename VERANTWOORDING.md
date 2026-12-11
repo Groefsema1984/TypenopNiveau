@@ -54,3 +54,25 @@ Uitgevoerd na de analyse van didacticus, inspectie, vakexpert en literatuur (Cla
 - **Schoolpagina.** Argument uit onderzoek (Australië, tijdschrift Reading and Writing, doi 10.1007/s11145-024-10543-6, 544 leerlingen van ongeveer zeven jaar: typvaardigheid voorspelt de kwaliteit van teksten op de computer sterker dan spelling), gegevens voor Google (VideoObject, Course) en het menu Voor scholen gaat naar /typen-op-school/.
 - **Op school (staat uit).** Leerlingen loggen in met de inlogcode van hun kaartje (`src/school.js`, functie `school` op het platform). De bijnaam blijft op het apparaat; naar de school gaan alleen getallen (niveau, lessen, beste snelheid, minuten, diploma, kijkmeter) en het leerlingdossier (`opnDossierVak`). Een eigen leerkrachtoverzicht komt er niet: dat loopt via het dossier en docentendashboard van Op Niveau. Aanzetten = `SCHOOL_AAN` op true, samen met de schoolversie.
 - **Hersteld.** Het aantal oefendagen in het leerlingdossier telde rondes in plaats van seconden (`S.dag` in plaats van `S.tijd`).
+
+## Verbeterronde 3 (11-12-2026)
+
+- **Eigen examenteksten.** Diploma A, B en C gebruiken teksten uit `src/examen.js` (8, 10 en 12 teksten) die niet in de lessen voorkomen. Elk examen is minstens twee keer de norm lang en begint zo veel mogelijk met teksten die de leerling nog niet in een (proef)examen zag. Alleen de titels van gebruikte teksten worden op het apparaat onthouden.
+- **Proefexamen.** Vrijwillig, met een andere tekst. De uitslag staat alleen op het scherm: geen diploma, geen bericht naar ouder of school.
+- **Typbaarheid.** `zwaarte()` in `src/examen.js`, naar de Typability Index (Williams e.a., manuscript, White Rose eprint 236520): 10 x lettergrepen per woord + 100 x aandeel tekens dat geen kleine letter is + 10 x aandeel woorden buiten de lijst veelgebruikte woorden. De motortest eist per diploma een zwaarte binnen 15% van de mediaan, A < B < C, en lesteksten van niveau 7 gemiddeld zwaarder dan niveau 6.
+- **Verboden woorden.** De motortest weigert ongeschikte woorden (o.a. dood, wapen, drugs, scheldwoorden) en alle vormen van "hangen" in woordenlijsten, zinnen, teksten, e-mails, examenteksten en accenttraining.
+- **Namen met een trema** (Zoë, Chloë, Noël, Joël, Ünal) in de training accenten en trema; Ü typ je met " en Shift + U.
+
+### Bronnen van feiten in de teksten
+
+| Tekst | Feit | Bron | Nagekeken |
+|---|---|---|---|
+| Water besparen | ongeveer 130 liter per persoon per dag | [CBS, drinkwatergebruik](https://www.cbs.nl/nl-nl/nieuws/2021/26/drinkwatergebruik-130-liter-per-persoon-per-dag-in-2019) | 11-12-2026 |
+| Water besparen | 2 minuten korter douchen = ongeveer 15 liter (7,7 liter per minuut) | [CBS, Watergebruik thuis 2021: de douche](https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2022/watergebruik-thuis--wgt---2021/6-de-douche) | 11-12-2026 |
+| De Waddenzee | Werelderfgoed sinds 2009 | [Ecomare](https://ecomare.nl/verdiep/leesvoer/waddengebied/waddenzee-werelderfgoed), [UNESCO 1314](https://whc.unesco.org/en/list/1314) | 11-12-2026 |
+| Het stemrecht | kiesrecht vrouwen aangenomen in 1919 | [Parlement.com, vrouwenkiesrecht](https://parlement.com/vrouwenkiesrecht) | 11-12-2026 |
+| Het stemrecht | stemmen vanaf 18 jaar | Kieswet (algemeen bekend) | 11-12-2026 |
+| Het zwemdiploma (examen B) | zwemmen op buik en rug, een stuk met kleren aan | [Ouders van Nu, zwemdiploma A](https://www.oudersvannu.nl/kind/zwemdiploma-a-wat-moet-je-kind-allemaal-kunnen~b074830) | 11-12-2026 |
+| Een wachtwoord maken (examen C) | minstens 12 tekens, niet je naam of geboortedatum | algemeen advies (Veilig internetten) | 11-12-2026 |
+
+Overige examenteksten zijn verhalen of voorbeelden zonder feiten (namen, bedragen en tijden zijn verzonnen).

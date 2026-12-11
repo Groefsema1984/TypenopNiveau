@@ -108,6 +108,15 @@ async function typAlles(p) {
         assert.ok(await p.$('#wkThuis') && await p.evaluate(() => !!S.onderhoud[weekSleutel()]), 'weekronde klaar en bewaard');
         await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-weekronde.png'), fullPage: true });
         if (await p.$('#fv')) await p.click('#fv');
+        // proefexamen A: telt niet mee, het echte examen krijgt daarna een andere tekst
+        await p.evaluate(() => go('diploma', 'A')); await p.click('#dpProef'); await wacht(50);
+        const pt = await p.evaluate(() => TYP.tekst.slice(0, 400)); await p.keyboard.type(pt); await p.evaluate(() => { TYP.start = Date.now() - 119900; }); await wacht(500);
+        assert.ok(await p.evaluate(() => document.querySelector('.einde h1').textContent === 'Je zou geslaagd zijn!' && !S.diplomas.A && !!document.querySelector('#pfEcht')), breed + ': proefexamen telt niet mee');
+        await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-proefexamen.png') });
+        if (await p.$('#fv')) await p.click('#fv');
+        await p.click('#pfEcht'); await wacht(50); await p.click('#dpStart'); await wacht(50);
+        assert.ok(await p.evaluate(s => TYP.tekst.slice(0, 60) !== s, pt.slice(0, 60)), breed + ': echt examen met een andere tekst dan het proefexamen');
+        await p.evaluate(() => go('home'));
         // diploma A: tekst helemaal typen, klok op het eind
         await p.evaluate(() => go('diploma', 'A')); await p.click('#dpStart'); await wacht(50);
         const t = await p.evaluate(() => TYP.tekst.slice(0, 400)); await p.keyboard.type(t); await p.evaluate(() => { TYP.start = Date.now() - 119900; }); await wacht(500);

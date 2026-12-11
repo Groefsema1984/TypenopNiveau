@@ -205,7 +205,7 @@ function schRegen() {
 
 // ---------- diploma ----------
 function diplomaTekst(dp) {
-  const ts = TEKSTEN.filter(t => dp.id === 'A' ? t.nv === 6 : t.nv >= 6);
+  const ts = TEKSTEN.filter(t => (dp.id === 'A' ? t.nv === 6 : t.nv >= 6) && (isVO() || !t.vo));   // basisschool: geen teksten voor volwassenen
   let s = ''; for (const t of schud(ts)) { s += (s ? ' ' : '') + t.tekst; if (s.length > dp.minuten * dp.apm * 1.8) break; }
   if (dp.id === 'A') s = s.replace(/[0-9]/g, '');
   return s;

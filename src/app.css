@@ -263,7 +263,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}
 .niveau.dicht h3 .nr{background:#C9CFDD}
 .vaardig{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
 .balk i.vg{background:linear-gradient(90deg,var(--acc),var(--roze))}
-.les.dicht{opacity:.55;background:#F7F8FB;cursor:not-allowed}
+.les.dicht{background:#F7F8FB;border-style:dashed;cursor:not-allowed}.les.dicht b{color:var(--zacht)}
 .les.dicht:hover{border-color:var(--lijn)}
 .les.nt{border-style:dashed;border-color:var(--acc)}
 .les.nt.gehaald{border-style:solid}
@@ -272,7 +272,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}
 .vaardigtb{padding:5px;gap:3px}
 .vaardigtb .toets{height:clamp(20px,2.4vw,26px);font-size:11px}
 .vaardigtb .toets small{display:none}
-.vaardigtb .toets.uit{background:#F1F2F6;color:#B5BBC9}
+.vaardigtb .toets.uit{background:#F1F2F6;color:#636B7E}
 .vaardigtb .toets.gevuld{background:linear-gradient(to top,#9fdcb7 var(--b),#fff var(--b));color:var(--ink)}
 .vaardigtb .toets.herhaal::before{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--oranje)}
 .medrij{display:flex;gap:6px;flex-wrap:wrap;min-height:10px}
@@ -468,7 +468,7 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .steunkaart .steunvink{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:1.05em;margin-top:6px}
 .steunkaart .steunvink input{width:22px;height:22px}
 .steunkaart ul{margin:6px 0 0 30px;padding:0}
-.vpslimey{color:#C8651A}
+.vpslimey{color:#A9520F}
 
 /* meeloopbalk bij voorlezen (aoede.js): loopt mee met de stem */
 .luisterbalk{height:8px;max-width:420px;margin:-4px 0 14px;border-radius:99px;background:rgba(12,29,72,.12);overflow:hidden;opacity:.55;transition:opacity .3s}

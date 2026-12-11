@@ -1,4 +1,4 @@
-const BOUW = 'f84a7a8d10';
+const BOUW = '27d3a3470d';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1319,7 +1319,8 @@ function dagdoelHtml() {
   const min = Math.floor(((S.tijd || {})[vandaag()] || 0) / 60);
   return '<div class="dagdoel"><span>' + (min ? 'Vandaag <b>' + min + (min === 1 ? ' minuut' : ' minuten') + '</b> getypt.' : 'Vandaag nog niet getypt.') + '</span></div>';
 }
-function dagenGeoefend() { return Object.keys(S.dag || {}).filter(d => S.dag[d]).length; }
+// zelfde telling als het leerlingdossier (opnDossierVak: od): een dag telt vanaf 5 minuten typen
+function dagenGeoefend() { return Object.values(S.tijd || {}).filter(s => s >= 300).length; }
 // Echt typen (vanaf niveau 6): zoals in Word of een mail. Een fout blijft rood staan en je typt door;
 // je verbetert hem zelf met Backspace. Zo leer je fouten zien én herstellen, zonder dat het programma stopt.
 const echtOpen = () => lesKlaar('l28');

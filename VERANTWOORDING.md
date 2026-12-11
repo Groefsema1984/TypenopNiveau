@@ -122,4 +122,4 @@ Na elke les ziet het kind de hoogstens drie toetsen die het vaakst fout gingen, 
 
 ## Groei boven doelen (11-12-2026)
 
-Op Niveau kiest voor groei, niet voor doelen om te halen (keuze Sander, getoetst door de onderwijskwaliteitsronde). Daarom zijn de dagmissie (drie oefeningen per dag) en het dagdoel van 15 minuten weg. Het overzicht toont alleen hoeveel minuten je vandaag typte en op hoeveel dagen je al hebt geoefend; die teller gaat nooit terug naar nul. De medailles "Drie oefendagen" en "Zeven oefendagen" tellen dagen, niet dagen op rij.
+Op Niveau kiest voor groei, niet voor doelen om te halen (keuze Sander, getoetst door de onderwijskwaliteitsronde). Daarom zijn de dagmissie (drie oefeningen per dag) en het dagdoel van 15 minuten weg. Het overzicht toont alleen hoeveel minuten je vandaag typte en op hoeveel dagen je al minstens 5 minuten hebt geoefend (dezelfde telling als in het leerlingdossier); die teller gaat nooit terug naar nul. De medailles "Drie oefendagen" en "Zeven oefendagen" tellen dagen, niet dagen op rij.

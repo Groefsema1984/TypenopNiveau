@@ -169,6 +169,12 @@ async function typAlles(p) {
       await p.click('#inNeem'); await wacht(100);
       assert.ok(await p.evaluate(() => SCHERM === 'les' && lesKlaar('l12') && ntGehaald(2) && !lesKlaar('l13') && S.instap.nv === 2), 'instap: verder bij les 13');
       await p.evaluate(() => go('home')); assert.ok(!(await p.$('#naarInstap')), 'instap: kaart weg na de toets');
+      // ronde 9: lastige toetsen na de les + knop om ze meteen te oefenen
+      await p.evaluate(() => lesEinde('l13', { apm: 40, nk: 80, ms: 60000, tekens: 50, misslagen: 10, lengte: 50, kijk: 0, kijkKans: 0, kijkToetsen: [], verbeterd: 0, open: 0, lastig: ['e', 'r'] })); await wacht(50);
+      assert.ok(await p.evaluate(() => document.querySelectorAll('.lastig li').length === 2 && /linkermiddelvinger/.test(document.querySelector('.lastig').textContent)), 'lastige toetsen met vinger na de les');
+      await p.click('#oefLastig'); await wacht(80);
+      assert.ok(await p.evaluate(() => SCHERM === 'oefen' && /e/.test(document.querySelector('h2').textContent) && TYP.tekst.length > 20), 'oefen deze toetsen start');
+      await p.evaluate(() => go('home'));
       // kijkmeter: lange aarzelingen bij bekende toetsen geven na de eerste stap een blindronde
       await p.evaluate(() => { for (const c of 'abcdefghijklmnopqrstuvwxyz;,./') S.k[c] = { g: 30, f: 0, ms: 7500, n: 30, s: 250 }; go('les', 'l13'); }); await p.click('#lesStart'); await wacht(50);
       { const t = await p.evaluate(() => TYP.tekst); for (const c of t) { await p.evaluate(() => { TYP.laatste -= 5000; if (!TYP.start) TYP.start = Date.now() - 1; }); await p.keyboard.type(c); } } await wacht(100);

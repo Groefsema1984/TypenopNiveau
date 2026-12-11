@@ -56,7 +56,7 @@ function typSessie(houder, tekst, opt) {
     '<button class="weg" id="tsFocus" hidden>Klik hier en typ verder</button></div>';
   const spans = [...houder.querySelectorAll('#tt .c')], vang = houder.querySelector('#vang'), tt = houder.querySelector('#tt');
   const hulpvak = houder.querySelector('#tsHulp'), hint = houder.querySelector('#tsHint'), knopFocus = houder.querySelector('#tsFocus');
-  const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null };
+  const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null, mis: new Set(), verbeterd: 0 };
   const toonHulp = (direct) => {
     clearTimeout(T.stil);
     const t = tekst[T.i];
@@ -71,7 +71,7 @@ function typSessie(houder, tekst, opt) {
     const nu = T.klaar ? T.laatste : Date.now(), ms = T.start ? nu - T.start : 0;
     const apm = T.start && T.i > 2 ? apmVan(T.i, ms) : 0;
     const gedaan = T.i + (T.fout.has(T.i) ? 1 : 0), nk = gedaan ? Math.round(100 * (gedaan - T.fout.size) / gedaan) : 100;
-    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice() };
+    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice(), verbeterd: T.verbeterd, open: T.mis.size };
   };
   const toonStats = () => { const s = stats(); houder.querySelector('#tsApm').textContent = s.apm; houder.querySelector('#tsNk').textContent = s.nk; const v = houder.querySelector('#tsVoort'); if (v) v.textContent = Math.round(100 * T.i / tekst.length) + '%'; };
   const einde = () => {
@@ -109,10 +109,17 @@ function typSessie(houder, tekst, opt) {
       lpMeet(tekst, T.i, T.dt, T.fout);   // Nederlandse letterparen (extra.js)
       const s = spans[T.i]; s.classList.add(T.fout.has(T.i) ? 'fx' : 'ok'); s.classList.remove('mis');
       T.i++; hint.textContent = '';
-      if (T.i >= tekst.length) { toonStats(); einde(); return; }
+      if (T.i >= tekst.length) { if (opt.echt && T.mis.size) { hint.textContent = 'Er staan nog rode letters in je tekst. Ga terug met Backspace en verbeter ze.'; toonStats(); return; } toonStats(); einde(); return; }
       zetHuidig(); toonHulp(false);
     } else {
       if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); }
+      if (opt.echt) {   // "Echt typen": de fout blijft rood staan en je typt door; verbeteren doe je zelf met Backspace
+        T.misslagen++; T.mis.add(T.i); const s = spans[T.i]; s.classList.add('echtfout'); piep('fout'); T.i++;
+        hint.textContent = 'Rode letter? Ga terug met Backspace en verbeter hem.';
+        if (T.i >= tekst.length) hint.textContent = 'Er staan nog rode letters in je tekst. Ga terug met Backspace en verbeter ze.';
+        else { zetHuidig(); toonHulp(false); }
+        toonStats(); return;
+      }
       if (opt.foutloos) { T.misslagen++; spans[T.i].classList.add('mis'); piep('fout'); hint.innerHTML = esc(uitlegToets(verwacht) || ''); T.klaar = true; clearInterval(T.haasKlok); vang.blur(); markeer(hulpvak, null); bewaar(); if (opt.mis) setTimeout(() => opt.mis(stats()), 700); return; }
       T.misslagen++; const s = spans[T.i]; s.classList.remove('mis'); void s.offsetWidth; s.classList.add('mis');
       piep('fout');
@@ -120,6 +127,10 @@ function typSessie(houder, tekst, opt) {
       if (hulp !== 'altijd') { hulpvak.hidden = false; toonHulp(true); }
     }
     toonStats();
+  };
+  const terug = () => {   // Backspace in "Echt typen": één teken terug; was het rood, dan telt het als verbeterd
+    if (T.klaar || !T.i) return; T.i--; const s = spans[T.i];
+    if (T.mis.delete(T.i)) T.verbeterd++; s.classList.remove('ok', 'fx', 'echtfout'); hint.textContent = ''; zetHuidig(); toonHulp(false); toonStats();
   };
   const haasStap = () => {
     if (T.klaar) return; const p = Math.min(tekst.length - 1, Math.floor((Date.now() - T.start) / 60000 * opt.haas));
@@ -132,13 +143,14 @@ function typSessie(houder, tekst, opt) {
   };
   vang.addEventListener('input', e => { if (e.isComposing) return; const v = vang.value; vang.value = ''; for (const c of v) verwerk(c); });
   vang.addEventListener('compositionend', () => { const v = vang.value; vang.value = ''; for (const c of v) verwerk(c); });
-  vang.addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); if (e.key === 'Escape' && opt.stop) opt.stop(); });
+  vang.addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); if (e.key === 'Escape' && opt.stop) opt.stop();
+    if (e.key === 'Backspace' && opt.echt) { e.preventDefault(); terug(); } });
   const focus = () => { if (!T.klaar) { try { vang.focus({ preventScroll: true }); } catch (e) { vang.focus(); } } };
   vang.addEventListener('blur', () => { if (!T.klaar && TYP === T) knopFocus.hidden = false; });
   vang.addEventListener('focus', () => { knopFocus.hidden = true; });
   houder.querySelector('.typvak').addEventListener('click', focus);
   T.focus = focus; T.stop = () => { T.klaar = true; clearInterval(T.klok); clearTimeout(T.stil); clearInterval(T.haasKlok); };
-  T.verwerk = verwerk; T.stats = stats;
+  T.verwerk = verwerk; T.stats = stats; T.terug = terug;
   zetHuidig(); toonHulp(false); setTimeout(focus, 30);
   return T;
 }

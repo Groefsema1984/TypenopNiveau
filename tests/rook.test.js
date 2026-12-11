@@ -194,6 +194,26 @@ async function typAlles(p) {
       assert.ok(await p.$('.feest.pauze'), 'pauzemelding na 20 minuten');
       await p.screenshot({ path: path.join(MAP, 'typen-pauze.png') });
       await p.click('#pzOk'); assert.ok(!(await p.$('.feest.pauze')), 'pauzemelding weg');
+      // ronde 4: dagdoel-ring, "Echt typen" (fout blijft staan, verbeteren met Backspace) en de aangepaste norm in de dyslexiemodus
+      await p.evaluate(() => { S.les.l28 = { ok: true, st: 1, apm: 0, nk: 0, n: 1 }; go('home'); }); await wacht(50);
+      assert.ok(await p.$('.dagdoel svg'), 'dagdoel: ring op het overzicht');
+      assert.ok(await p.$('#naarEcht'), 'echt typen: knop na les 28');
+      await p.click('#naarEcht'); await wacht(50);
+      { const t = await p.evaluate(() => TYP.tekst); const fout = t[1] === 'q' ? 'z' : 'q';
+        await p.keyboard.type(t[0]); await p.keyboard.type(fout); await p.keyboard.type(t[2]);
+        const tus = await p.evaluate(() => ({ i: TYP.i, mis: TYP.mis.size, rood: document.querySelectorAll('.c.echtfout').length }));
+        assert.ok(tus.i === 3 && tus.mis === 1 && tus.rood === 1, 'echt typen: fout blijft rood staan en je typt door ' + JSON.stringify(tus));
+        await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace');
+        assert.ok(await p.evaluate(() => TYP.i === 1 && TYP.mis.size === 0 && TYP.verbeterd === 1), 'echt typen: Backspace verbetert');
+        for (const c of t.slice(1)) { if (c === '\n') await p.keyboard.press('Enter'); else await p.keyboard.type(c); } }
+      await wacht(300);
+      assert.ok(await p.evaluate(() => S.echt === 1 && /zelf verbeterd/.test(document.querySelector('.tussen p').textContent)), 'echt typen: klaar met 1 verbeterde fout');
+      await p.evaluate(() => { S.leessteun = true; go('diploma', 'B'); }); await wacht(50);
+      assert.ok(/minstens 75 aanslagen per minuut/.test(await p.evaluate(() => document.querySelector('.eisen').textContent)), 'dyslexiemodus: aangepaste norm B 75');
+      await p.evaluate(() => { S.diplomas.C = { t: Date.now(), apm: 112, nk: 96, naam: 'Accent', norm: 110 }; go('certificaat', 'C'); }); await wacht(50);
+      assert.ok(/Aangepaste norm van Op Niveau: 110/.test(await p.evaluate(() => document.querySelector('.certificaat').textContent)), 'diploma: aangepaste norm vermeld');
+      await p.evaluate(() => { S.leessteun = false; go('diploma', 'B'); }); await wacht(50);
+      assert.ok(/minstens 120 aanslagen per minuut/.test(await p.evaluate(() => document.querySelector('.eisen').textContent)), 'zonder dyslexiemodus: norm B 120');
       await p.close();
     }
     // op school (staat uit tot de lancering): inloggen met de inlogcode, bijnaam blijft op het apparaat, uitgelogd bij 401

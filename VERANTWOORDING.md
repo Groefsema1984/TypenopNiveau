@@ -82,3 +82,11 @@ Overige examenteksten zijn verhalen of voorbeelden zonder feiten (namen, bedrage
 - Woordenregen houdt rekening met de instelling "minder beweging" van het apparaat: de woorden vallen dan niet, maar staan stil en vervagen langzaam. Het trillen bij een fout staat dan ook uit.
 - Woordenregen heeft een pauzeknop (ook met Esc). WCAG 2.2.2 noemt een spel met beweging een uitzondering, maar pauzeren is goede praktijk.
 - De levens in woordenregen zijn voor de schermlezer een getal; de hartjes zijn verborgen voor de schermlezer.
+
+## Verbeterronde 4 (11-12-2026)
+
+- **Echt typen** (vanaf niveau 6): een fout blijft rood staan en je typt door; je verbetert hem zelf met Backspace, zoals in een echte tekst. Typetuin leert dit ook. Het percentage goed telt de eerste poging; het aantal zelf verbeterde fouten staat apart.
+- **Dagdoel**: een ring voor een kwartier typen per dag, zonder straf. Gespreid oefenen werkt beter dan alles in één keer (Donovan & Radosevich, 1999, 63 studies); Typetuin adviseert dagelijks een kwartier.
+- **Aangepaste norm in de dyslexiemodus**: diploma B 75 en diploma C 110 aanslagen per minuut (A blijft 75), zelfde percentage goed. Typetuin hanteert 75 als dyslexienorm. Op het diploma staat "aangepaste norm", zonder reden.
+- **Ouderhoek**: de zin "kinderen in groep 7 en 8 typen vaak 100 tot 150 aanslagen per minuut" had geen bron en is vervangen door de diplomanormen van Op Niveau.
+- Examens B en C blijven 3 minuten (keuze Sander, 11-12).

@@ -1,4 +1,4 @@
-const BOUW = '0c31939aad';
+const BOUW = '68bb350d23';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1195,6 +1195,30 @@ function pauzeCheck(ms) {
   return true;
 }
 
+// ---------- verbeterronde 4 (11-12): dagdoel en "Echt typen" ----------
+// Dagdoel: een kwartier typen per dag, als ring. Geen straf als het niet lukt; kort en vaak oefenen werkt het best
+// (Typetuin adviseert 2x per dag een kwartier; Donovan & Radosevich 1999: gespreid oefenen werkt beter dan alles in één keer).
+const DAGDOEL_MIN = 15;
+function dagdoelHtml() {
+  const min = Math.floor(((S.tijd || {})[vandaag()] || 0) / 60), p = Math.min(1, min / DAGDOEL_MIN), o = 2 * Math.PI * 16;
+  return '<div class="dagdoel"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="ddachter"/><circle cx="20" cy="20" r="16" class="ddvoor" stroke-dasharray="' + (o * p).toFixed(1) + ' ' + o.toFixed(1) + '" transform="rotate(-90 20 20)"/></svg>' +
+    '<span>' + (p >= 1 ? '<b>Kwartier gehaald!</b> Goed bezig vandaag.' : '<b>' + min + ' van de ' + DAGDOEL_MIN + ' minuten</b> getypt vandaag.') + '</span></div>';
+}
+// Echt typen (vanaf niveau 6): zoals in Word of een mail. Een fout blijft rood staan en je typt door;
+// je verbetert hem zelf met Backspace. Zo leer je fouten zien én herstellen, zonder dat het programma stopt.
+const echtOpen = () => lesKlaar('l28');
+function schEcht() {
+  band('Training', 'Echt typen', 'Typ door en verbeter je fouten zelf, zoals in Word.');
+  document.body.dataset.scherm = 'typen';
+  const tekst = snelTekst(45); LAATSTE_TEKST = tekst;
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Training</span><h2>Echt typen</h2></div></div>' +
+    '<div class="kaart" style="margin-bottom:12px"><p style="margin:0">Typ je een verkeerde letter? Dan typ je gewoon door en wordt de letter rood. Verbeter hem met <span class="kbd">Backspace</span> (de pijl naar links, rechtsboven). Je bent klaar als er geen rode letters meer staan.</p></div><div id="typ"></div></div>';
+  knoppenTerug();
+  typSessie($('#typ'), tekst, { soort: 'echt', echt: true, stop: () => go('home'), klaar: r => { S.echt = (S.echt || 0) + 1; punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('echt'), () => go('home'));
+    const p = document.querySelector('.tussen p'); if (p) p.textContent = r.verbeterd ? 'Je hebt ' + r.verbeterd + (r.verbeterd === 1 ? ' fout' : ' fouten') + ' zelf verbeterd. Zo gaat het ook in een echte tekst.' : 'Geen enkele fout. Knap!';
+    $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); } });
+}
+
 /* ===== Toetsenbord op het scherm, handen en de typmachine ===== */
 const VKLEUR = ['v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'];
 function toetsenbordHTML(nadruk) {
@@ -1253,7 +1277,7 @@ function typSessie(houder, tekst, opt) {
     '<button class="weg" id="tsFocus" hidden>Klik hier en typ verder</button></div>';
   const spans = [...houder.querySelectorAll('#tt .c')], vang = houder.querySelector('#vang'), tt = houder.querySelector('#tt');
   const hulpvak = houder.querySelector('#tsHulp'), hint = houder.querySelector('#tsHint'), knopFocus = houder.querySelector('#tsFocus');
-  const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null };
+  const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null, mis: new Set(), verbeterd: 0 };
   const toonHulp = (direct) => {
     clearTimeout(T.stil);
     const t = tekst[T.i];
@@ -1268,7 +1292,7 @@ function typSessie(houder, tekst, opt) {
     const nu = T.klaar ? T.laatste : Date.now(), ms = T.start ? nu - T.start : 0;
     const apm = T.start && T.i > 2 ? apmVan(T.i, ms) : 0;
     const gedaan = T.i + (T.fout.has(T.i) ? 1 : 0), nk = gedaan ? Math.round(100 * (gedaan - T.fout.size) / gedaan) : 100;
-    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice() };
+    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice(), verbeterd: T.verbeterd, open: T.mis.size };
   };
   const toonStats = () => { const s = stats(); houder.querySelector('#tsApm').textContent = s.apm; houder.querySelector('#tsNk').textContent = s.nk; const v = houder.querySelector('#tsVoort'); if (v) v.textContent = Math.round(100 * T.i / tekst.length) + '%'; };
   const einde = () => {
@@ -1306,10 +1330,17 @@ function typSessie(houder, tekst, opt) {
       lpMeet(tekst, T.i, T.dt, T.fout);   // Nederlandse letterparen (extra.js)
       const s = spans[T.i]; s.classList.add(T.fout.has(T.i) ? 'fx' : 'ok'); s.classList.remove('mis');
       T.i++; hint.textContent = '';
-      if (T.i >= tekst.length) { toonStats(); einde(); return; }
+      if (T.i >= tekst.length) { if (opt.echt && T.mis.size) { hint.textContent = 'Er staan nog rode letters in je tekst. Ga terug met Backspace en verbeter ze.'; toonStats(); return; } toonStats(); einde(); return; }
       zetHuidig(); toonHulp(false);
     } else {
       if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); }
+      if (opt.echt) {   // "Echt typen": de fout blijft rood staan en je typt door; verbeteren doe je zelf met Backspace
+        T.misslagen++; T.mis.add(T.i); const s = spans[T.i]; s.classList.add('echtfout'); piep('fout'); T.i++;
+        hint.textContent = 'Rode letter? Ga terug met Backspace en verbeter hem.';
+        if (T.i >= tekst.length) hint.textContent = 'Er staan nog rode letters in je tekst. Ga terug met Backspace en verbeter ze.';
+        else { zetHuidig(); toonHulp(false); }
+        toonStats(); return;
+      }
       if (opt.foutloos) { T.misslagen++; spans[T.i].classList.add('mis'); piep('fout'); hint.innerHTML = esc(uitlegToets(verwacht) || ''); T.klaar = true; clearInterval(T.haasKlok); vang.blur(); markeer(hulpvak, null); bewaar(); if (opt.mis) setTimeout(() => opt.mis(stats()), 700); return; }
       T.misslagen++; const s = spans[T.i]; s.classList.remove('mis'); void s.offsetWidth; s.classList.add('mis');
       piep('fout');
@@ -1317,6 +1348,10 @@ function typSessie(houder, tekst, opt) {
       if (hulp !== 'altijd') { hulpvak.hidden = false; toonHulp(true); }
     }
     toonStats();
+  };
+  const terug = () => {   // Backspace in "Echt typen": één teken terug; was het rood, dan telt het als verbeterd
+    if (T.klaar || !T.i) return; T.i--; const s = spans[T.i];
+    if (T.mis.delete(T.i)) T.verbeterd++; s.classList.remove('ok', 'fx', 'echtfout'); hint.textContent = ''; zetHuidig(); toonHulp(false); toonStats();
   };
   const haasStap = () => {
     if (T.klaar) return; const p = Math.min(tekst.length - 1, Math.floor((Date.now() - T.start) / 60000 * opt.haas));
@@ -1329,13 +1364,14 @@ function typSessie(houder, tekst, opt) {
   };
   vang.addEventListener('input', e => { if (e.isComposing) return; const v = vang.value; vang.value = ''; for (const c of v) verwerk(c); });
   vang.addEventListener('compositionend', () => { const v = vang.value; vang.value = ''; for (const c of v) verwerk(c); });
-  vang.addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); if (e.key === 'Escape' && opt.stop) opt.stop(); });
+  vang.addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); if (e.key === 'Escape' && opt.stop) opt.stop();
+    if (e.key === 'Backspace' && opt.echt) { e.preventDefault(); terug(); } });
   const focus = () => { if (!T.klaar) { try { vang.focus({ preventScroll: true }); } catch (e) { vang.focus(); } } };
   vang.addEventListener('blur', () => { if (!T.klaar && TYP === T) knopFocus.hidden = false; });
   vang.addEventListener('focus', () => { knopFocus.hidden = true; });
   houder.querySelector('.typvak').addEventListener('click', focus);
   T.focus = focus; T.stop = () => { T.klaar = true; clearInterval(T.klok); clearTimeout(T.stil); clearInterval(T.haasKlok); };
-  T.verwerk = verwerk; T.stats = stats;
+  T.verwerk = verwerk; T.stats = stats; T.terug = terug;
   zetHuidig(); toonHulp(false); setTimeout(focus, 30);
   return T;
 }
@@ -1424,7 +1460,7 @@ function drieSterren(n) { return '<span class="drie">' + [0, 1, 2].map(i => ster
 function go(s, a, b) {
   s = gezinBlok(s, a); stopTyp(); SCHERM = s; document.querySelectorAll('.feest').forEach(f => f.remove()); try { aoedeStop(); } catch (e) { }
   window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.doelgroep = S.doelgroep || 'po'; profiel(); band('');
-  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, school: schSchool })[s](a, b); opnKnop(s);
+  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, echt: schEcht, school: schSchool })[s](a, b); opnKnop(s);
 }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
@@ -1486,16 +1522,17 @@ function schHome() {
   if (!klaar) h += '<div class="kaart houdingtip"><b>Eerst goed zitten.</b> Voeten plat op de grond, rug tegen de leuning, scherm recht voor je. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>';
   h += '<div class="sectie">De lessen <small>' + klaar + ' van ' + LESSEN.length + ' gehaald</small></div><div class="niveaus">';
   h += lessenHtml(vl);
-  h += '</div><div class="sectie">' + tg('Diploma\'s', 'Certificaten') + '</div><div class="diplomas">' + DIPLOMAS.map(dp => { const g = S.diplomas[dp.id], open_ = lesKlaar(dp.na); return '<button class="diploma' + (g ? ' gehaald' : '') + '" data-dipl="' + dp.id + '"><b>' + dpNaam(dp) + '</b><span class="klein zacht">' + esc(dpUitleg(dp)) + '</span><span class="klein">' + (g ? 'Gehaald op ' + new Date(g.t).toLocaleDateString('nl-NL') + ' · ' + g.apm + ' apm' : dp.apm + ' aanslagen per minuut, ' + dp.nk + '% goed' + (open_ ? '' : ' · na les ' + (LES[dp.na].i + 1))) + '</span>' + (g ? '<span class="stempel">GEHAALD</span>' : '') + '</button>'; }).join('') + '</div>';
+  h += '</div><div class="sectie">' + tg('Diploma\'s', 'Certificaten') + '</div><div class="diplomas">' + DIPLOMAS.map(dp => { const g = S.diplomas[dp.id], open_ = lesKlaar(dp.na); return '<button class="diploma' + (g ? ' gehaald' : '') + '" data-dipl="' + dp.id + '"><b>' + dpNaam(dp) + '</b><span class="klein zacht">' + esc(dpUitleg(dp)) + '</span><span class="klein">' + (g ? 'Gehaald op ' + new Date(g.t).toLocaleDateString('nl-NL') + ' · ' + g.apm + ' apm' : dpApm(dp) + ' aanslagen per minuut, ' + dp.nk + '% goed' + (open_ ? '' : ' · na les ' + (LES[dp.na].i + 1))) + '</span>' + (g ? '<span class="stempel">GEHAALD</span>' : '') + '</button>'; }).join('') + '</div>';
   h += '</div><aside class="zij">' +
     '<div class="kaart"><span class="eyebrow">Trainingen</span><div class="oefenrij"><button class="spel hoofd" id="naarSlim"><b>Slim oefenen</b><span>De toetsen die jij nog lastig vindt</span></button><button class="spel" id="naarHerhaal"><b>Herhalingsronde' + (due.length ? ' <span class="teller">' + due.length + '</span>' : '') + '</b><span>' + (due.length ? due.length + ' toetsen zijn toe aan herhaling' : 'Houd vast wat je al kunt') + '</span></button><button class="spel" id="naarFoutloos"><b>Foutloos typen</b><span>' + FOUTLOOS_DOEL + ' regels zonder één fout</span></button><button class="spel" id="naarHaas"><b>Snelheidstrainer</b><span>' + tg('Race tegen de haas', 'Houd het tempo bij') + '</span></button><button class="spel" id="naarSnel"><b>Snelheidstest</b><span>Eén minuut zo snel en goed mogelijk</span></button><button class="spel" id="naarRegen"><b>Woordenregen</b><span>Typ de vallende woorden' + (S.regen ? ' · record ' + S.regen : '') + '</span></button>' +
       (lpBekend().length >= 3 ? '<button class="spel" id="naarParen2"><b>Letterparen</b><span>ij, ui, oe, sch en meer</span></button>' : '') +
+      (echtOpen() ? '<button class="spel" id="naarEcht"><b>Echt typen</b><span>Fouten zelf verbeteren</span></button>' : '') +
       (accentOpen() ? '<button class="spel" id="naarAccent"><b>Accenten en trema</b><span>één, café, België</span></button>' : '') +
       (eigenOpen() ? '<button class="spel" id="naarEigen"><b>Eigen tekst</b><span>' + tg('Je spreekbeurt of werkstuk', 'Een tekst van jezelf') + '</span></button>' : '') + '</div></div>' +
     '<div class="kaart"><span class="eyebrow">Jouw snelheid</span><div class="pctrij" style="margin:6px 0"><b>' + best + '</b><span class="zacht">aanslagen per minuut (record)</span></div>' + grafiek(snelheden()) + '</div>' +
     '<div class="kaart"><span class="eyebrow">Jouw toetsen</span><p class="klein zacht" style="margin:6px 0 8px">Hoe voller de toets, hoe beter je hem kent. Een stip: tijd om te herhalen.</p><div id="vaardigKaart"></div></div>' + parenHtml() +
     '<div class="kaart"><span class="eyebrow">' + tg('Medailles', 'Prestaties') + '</span><p style="margin:6px 0 8px"><b>' + med.length + '</b> van de ' + MEDAILLES.length + tg(' medailles', ' behaald') + '</p><div class="medrij">' + med.slice(-6).map(m => '<span class="med" title="' + esc(medailleNaam(m)) + '">' + medIcoon(m) + '</span>').join('') + '</div><button class="terug" id="naarMed">Bekijk alles →</button></div>' +
-    '<div class="kaart"><span class="eyebrow">Dagmissie</span><p style="margin:6px 0 10px">Doe vandaag drie oefeningen. ' + (rk > 1 ? 'Je oefent al <b>' + rk + ' dagen op rij</b>.' : 'Kort en vaak oefenen werkt het best.') + '</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div></div>' +
+    '<div class="kaart"><span class="eyebrow">Dagmissie</span><p style="margin:6px 0 10px">Doe vandaag drie oefeningen. ' + (rk > 1 ? 'Je oefent al <b>' + rk + ' dagen op rij</b>.' : 'Kort en vaak oefenen werkt het best.') + '</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div>' + dagdoelHtml() + '</div>' +
     '<div class="kaart"><span class="eyebrow">Typ-sterren</span><div class="sterren" style="margin:8px 0">' + Array.from({ length: 10 }, (_, i) => ster(i < S.sterren % 10 || (S.sterren && S.sterren % 10 === 0))).join('') + '</div><p class="klein zacht" style="margin:0">' + S.meter + ' van de ' + PER_STER + ' punten tot je volgende ster.</p></div>' +
     '<div class="kaart"><span class="eyebrow">Toetsenbord op het scherm</span><p class="klein zacht" style="margin:6px 0 8px">Hoe minder je kijkt, hoe beter je blind leert typen.</p><div class="kiezer" id="hulpkies">' + [['altijd', 'Altijd'], ['pauze', 'Als ik twijfel'], ['nooit', 'Nooit']].map(([k, n]) => '<button class="chip knopje' + (S.hulp === k ? ' aan' : '') + '" data-hulp="' + k + '">' + n + '</button>').join('') + '</div></div>' +
     '</aside></div></div>';
@@ -1508,7 +1545,7 @@ function schHome() {
   $('#naarHerhaal').onclick = () => go('herhaal'); $('#naarFoutloos').onclick = () => go('foutloos'); $('#naarHaas').onclick = () => go('haas'); $('#naarMed').onclick = () => go('medailles');
   $('#naarSlim').onclick = () => go('oefen'); $('#naarSnel').onclick = () => go('snel'); $('#naarRegen').onclick = () => go('regen');
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
-  for (const [id, sch] of [['naarInstap', 'instap'], ['naarParen', 'paren'], ['naarParen2', 'paren'], ['naarWeek', 'onderhoud'], ['naarEigen', 'eigen'], ['naarAccent', 'accent']]) { const b = document.getElementById(id); if (b) b.onclick = () => go(sch); }
+  for (const [id, sch] of [['naarInstap', 'instap'], ['naarParen', 'paren'], ['naarParen2', 'paren'], ['naarWeek', 'onderhoud'], ['naarEigen', 'eigen'], ['naarAccent', 'accent'], ['naarEcht', 'echt']]) { const b = document.getElementById(id); if (b) b.onclick = () => go(sch); }
 }
 
 // ---------- les ----------
@@ -1627,7 +1664,7 @@ function schRegen() {
 function diplomaTekst(dp) { return examenTekst(dp.id, dp.minuten * dp.apm * 2); }
 function schDiploma(id, proef) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id], open_ = lesKlaar(dp.na);
-  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Diploma-examen</span><h1>' + dpNaam(dp) + '</h1></div></div><div class="kaart"><p>' + esc(dpUitleg(dp)) + '</p><ul class="eisen"><li>Je typt ' + dp.minuten + ' minuten een tekst over.</li><li>Het toetsenbord op het scherm is verborgen: je typt blind.</li><li>Je haalt het diploma met minstens <b>' + dp.apm + ' aanslagen per minuut</b> en <b>' + dp.nk + '% goed</b>.</li><li class="zacht">Dit is de norm van Op Niveau. Een landelijke norm voor typen bestaat niet.</li></ul>' +
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Diploma-examen</span><h1>' + dpNaam(dp) + '</h1></div></div><div class="kaart"><p>' + esc(dpUitleg(dp)) + '</p><ul class="eisen"><li>Je typt ' + dp.minuten + ' minuten een tekst over.</li><li>Het toetsenbord op het scherm is verborgen: je typt blind.</li><li>Je haalt het diploma met minstens <b>' + dpApm(dp) + ' aanslagen per minuut</b> en <b>' + dp.nk + '% goed</b>.</li><li class="zacht">' + (dpAangepast(dp) ? 'Dit is de aangepaste norm van Op Niveau (gewone norm: ' + dp.apm + '). Dat staat ook op je diploma.' : 'Dit is de norm van Op Niveau. Een landelijke norm voor typen bestaat niet.') + '</li></ul>' +
     (open_ ? '' : '<div class="melding">We raden dit examen aan na les ' + (LES[dp.na].i + 1) + ' (' + esc(LES[dp.na].naam) + '). Je mag het wel al proberen.</div>') +
     '<div class="rij" style="margin-top:14px"><button class="knop oranje groot" id="dpStart">Start het examen</button><button class="knop zacht" id="dpProef">Proefexamen</button>' + (g ? '<button class="knop zacht" id="dpCert">Bekijk je diploma</button>' : '') + '</div>' +
     '<p class="klein zacht" style="margin:10px 0 0">Een proefexamen gaat precies zo, met een andere tekst. Het telt niet mee en niemand anders ziet de uitslag.</p></div><div id="typ"></div></div>';
@@ -1636,12 +1673,12 @@ function schDiploma(id, proef) {
   const start = proef => {
     document.body.dataset.scherm = 'typen'; $('.kaart').hidden = true;
     typSessie($('#typ'), diplomaTekst(dp), { soort: proef ? 'proefexamen' : 'diploma', seconden: dp.minuten * 60, hulp: 'nooit', stop: () => go('diploma', id), klaar: r => {
-      const ok = r.apm >= dp.apm && r.nk >= dp.nk;
+      const ok = r.apm >= dpApm(dp) && r.nk >= dp.nk;
       if (proef) { proefUitslag(dp, r, ok); return; }
       gezinEvent({ t: 'diploma', id, apm: r.apm, nk: r.nk, ok });
-      if (ok && (!g || r.apm > g.apm)) { S.diplomas[id] = { t: Date.now(), apm: r.apm, nk: r.nk, naam: S.naam }; punten(100); bewaar(); }
+      if (ok && (!g || r.apm > g.apm)) { S.diplomas[id] = { t: Date.now(), apm: r.apm, nk: r.nk, naam: S.naam }; if (dpAangepast(dp)) S.diplomas[id].norm = dpApm(dp); punten(100); bewaar(); }
       rondeKlaar();
-      app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (ok ? 'gehaald' : '') + '"><span class="eyebrow">' + dpNaam(dp) + '</span><h1>' + (ok ? 'Geslaagd!' : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dp.apm + ')</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' +
+      app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (ok ? 'gehaald' : '') + '"><span class="eyebrow">' + dpNaam(dp) + '</span><h1>' + (ok ? 'Geslaagd!' : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dpApm(dp) + ')</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' +
         (ok ? '' : '<p>' + (r.nk < dp.nk ? 'Je maakte nog te veel fouten. Typ iets rustiger.' : 'Je bent nog niet snel genoeg. Oefen met de snelheidstest en Slim oefenen.') + '</p>') +
         '<div class="rij" style="justify-content:center">' + (ok ? '<button class="knop oranje groot" id="dpCert2">Bekijk je diploma</button>' : '<button class="knop oranje groot" id="dpNog">Opnieuw proberen</button>') + '<button class="knop zacht" id="dpThuis">Naar het overzicht</button></div></div></div>';
       if (ok) { piep('ster'); zeg('Gefeliciteerd! Je hebt je diploma.'); $('#dpCert2').onclick = () => go('certificaat', id); } else $('#dpNog').onclick = () => go('diploma', id);
@@ -1654,7 +1691,7 @@ function schDiploma(id, proef) {
 // proefexamen: alleen de uitslag op het scherm; niets bewaard, niets verstuurd (geen extra toetsdruk)
 function proefUitslag(dp, r, ok) {
   rondeKlaar();
-  app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Proefexamen · ' + dpNaam(dp) + '</span><h1>' + (ok ? 'Je zou geslaagd zijn!' : 'Nog even oefenen') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dp.apm + ')</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' +
+  app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Proefexamen · ' + dpNaam(dp) + '</span><h1>' + (ok ? 'Je zou geslaagd zijn!' : 'Nog even oefenen') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dpApm(dp) + ')</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' +
     '<p>' + (ok ? 'Je bent klaar voor het echte examen. Dat krijgt weer een andere tekst.' : r.nk < dp.nk ? 'Typ iets rustiger: zo maak je minder fouten.' : 'Oefen nog wat met Slim oefenen en de snelheidstest.') + '</p><p class="klein zacht">Een proefexamen telt niet mee en wordt niet bewaard.</p>' +
     '<div class="rij" style="justify-content:center">' + (ok ? '<button class="knop oranje groot" id="pfEcht">Naar het echte examen</button>' : '') + '<button class="knop zacht" id="pfNog">Nog een proefexamen</button><button class="knop zacht" id="pfThuis">Naar het overzicht</button></div></div></div>';
   const e = $('#pfEcht'); if (e) e.onclick = () => go('diploma', dp.id);
@@ -1664,10 +1701,15 @@ function schCertificaat(id) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id]; if (!g) { go('diploma', id); return; }
   document.body.dataset.scherm = 'certificaat';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop geenprint">' + terugKnop() + '<span class="sp"></span><button class="knop" id="print">Afdrukken of opslaan als pdf</button></div>' +
-    '<div class="certificaat"><img class="cwm" src="huisstijl/logo/woordmerk-typen-donker.svg" alt="Typen op Niveau"><div class="cdraad"></div><span class="eyebrow">' + tg('Diploma', 'Certificaat') + '</span><h1>' + dpNaam(dp) + '</h1><p>Hierbij verklaren wij dat</p><div class="cnaam">' + esc(g.naam || S.naam) + '</div><p>blind kan typen met tien vingers, met</p><div class="cijfers"><div><b>' + g.apm + '</b><span>aanslagen per minuut</span></div><div><b>' + g.nk + '%</b><span>goed</span></div></div><p class="zacht">' + esc(dpUitleg(dp)) + '</p><p class="klein zacht">Norm van Op Niveau: ' + dp.apm + ' aanslagen per minuut en ' + dp.nk + '% goed.</p><p class="cdatum">' + new Date(g.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) + '</p><img class="cwm2" src="huisstijl/logo/woordmerk-algemeen-donker.svg" alt="Op Niveau"></div></div>';
+    '<div class="certificaat"><img class="cwm" src="huisstijl/logo/woordmerk-typen-donker.svg" alt="Typen op Niveau"><div class="cdraad"></div><span class="eyebrow">' + tg('Diploma', 'Certificaat') + '</span><h1>' + dpNaam(dp) + '</h1><p>Hierbij verklaren wij dat</p><div class="cnaam">' + esc(g.naam || S.naam) + '</div><p>blind kan typen met tien vingers, met</p><div class="cijfers"><div><b>' + g.apm + '</b><span>aanslagen per minuut</span></div><div><b>' + g.nk + '%</b><span>goed</span></div></div><p class="zacht">' + esc(dpUitleg(dp)) + '</p><p class="klein zacht">' + (g.norm ? 'Aangepaste norm van Op Niveau: ' + g.norm : 'Norm van Op Niveau: ' + dp.apm) + ' aanslagen per minuut en ' + dp.nk + '% goed.</p><p class="cdatum">' + new Date(g.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) + '</p><img class="cwm2" src="huisstijl/logo/woordmerk-algemeen-donker.svg" alt="Op Niveau"></div></div>';
   knoppenTerug(); $('#print').onclick = () => window.print();
 }
 
+// aangepaste norm in de dyslexiemodus (ronde 4, Typetuin-norm 75): B 75 en C 110 aanslagen per minuut, A blijft 75.
+// Op het diploma staat dan "aangepaste norm", zonder reden: we bewaren en tonen geen gegevens over dyslexie.
+const DP_AANGEPAST = { B: 75, C: 110 };
+const dpAangepast = dp => leesSteun() && !!DP_AANGEPAST[dp.id];
+const dpApm = dp => dpAangepast(dp) ? DP_AANGEPAST[dp.id] : dp.apm;
 function dpNaam(dp) { return isVO() ? dp.vo : dp.naam; }
 function dpUitleg(dp) { return isVO() ? dp.voUitleg : dp.uitleg; }
 // ---------- vaardigheid per toets: een toetsenbord dat volloopt ----------
@@ -1788,7 +1830,7 @@ function schOuder() {
   let h = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<h1>Voortgang van ' + esc(S.naam) + '</h1></div>' +
     '<div class="kaart"><div class="cijfers links"><div><b>' + LESSEN.filter(l => lesKlaar(l.id)).length + '/' + LESSEN.length + '</b><span>lessen gehaald</span></div><div><b>' + (S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : '-') + '</b><span>beste snelheid (apm)</span></div><div><b>' + Math.round(totaal / 60) + '</b><span>minuten getypt</span></div><div><b>' + DIPLOMAS.filter(d => S.diplomas[d.id]).map(d => d.id).join(', ') + (DIPLOMAS.some(d => S.diplomas[d.id]) ? '' : '-') + '</b><span>diploma\'s</span></div></div></div>' +
     ogKaart(S.naam) +
-    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Snelheid per test</span>' + grafiek(S.tests.slice(-20)) + '<p class="klein zacht" style="margin:8px 0 0">Aanslagen per minuut tellen alleen goed getypte tekens. Ter vergelijking: na een typcursus typen kinderen in groep 7 en 8 vaak 100 tot 150 aanslagen per minuut.</p></div>' +
+    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Snelheid per test</span>' + grafiek(S.tests.slice(-20)) + '<p class="klein zacht" style="margin:8px 0 0">Aanslagen per minuut tellen alleen goed getypte tekens. Ter vergelijking: voor typdiploma A is 75 aanslagen per minuut nodig, voor B 120 en voor C 170 (de norm van Op Niveau).</p></div>' +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Lessen</span><table><thead><tr><th>Les</th><th>Gehaald</th><th>Beste apm</th><th>Beste % goed</th></tr></thead><tbody>' + LESSEN.filter(l => S.les[l.id]).map(l => '<tr><td>' + (l.i + 1) + '. ' + esc(l.naam) + '</td><td>' + (lesKlaar(l.id) ? drieSterren(lesSterren(l.id)) : 'nog niet') + '</td><td>' + (l.sneltoets ? '-' : S.les[l.id].apm) + '</td><td>' + S.les[l.id].nk + '%</td></tr>').join('') + '</tbody></table>' + (Object.keys(S.les).length ? '' : '<p class="zacht klein">Nog geen lessen gedaan.</p>') + '</div>' +
     (zwak.length ? '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Toetsen die nog lastig zijn</span><p class="klein" style="margin:8px 0 0">' + zwak.map(t => '<span class="kbd">' + esc(t) + '</span> ' + Math.round(100 * S.k[t].f / (S.k[t].g + S.k[t].f)) + '% fout').join(' · ') + '</p><p class="klein zacht" style="margin:6px 0 0">Met Slim oefenen komen deze toetsen vaker terug.</p></div>' : '') +
     (S.school ? schoolAccountKaart() : gezinOuderKaart()) +

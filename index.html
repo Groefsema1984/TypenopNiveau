@@ -205,6 +205,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}
 .c{border-radius:3px;color:var(--ink)}
 .c.ok{color:#9AA2B4}
 .c.fx{color:var(--fout);opacity:.75}
+.c.echtfout{background:#FBE3E3;color:var(--fout);text-decoration:underline wavy var(--fout)}
 .c.nu{background:var(--acc);color:#fff;box-shadow:0 2px 0 #7a2149}
 .c.sp.nu{background:color-mix(in srgb,var(--acc) 55%,#fff)}
 .c.nl{color:#B9C0CF;font-size:.7em}.c.nl.nu{color:#fff}
@@ -522,6 +523,12 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .eigenvak{width:100%;font:16px/1.5 var(--tekst,inherit);padding:10px 12px;border:2px solid var(--lijn);border-radius:8px;resize:vertical;font-family:var(--tekst)}
 .eigenvak:focus{border-color:var(--acc);outline:0}
 
+/* dagdoel (ronde 4) */
+.dagdoel{display:flex;align-items:center;gap:10px;margin-top:10px}
+.dagdoel svg{width:40px;height:40px;flex:none}
+.ddachter{fill:none;stroke:var(--lijn);stroke-width:5}
+.ddvoor{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}
+
 </style>
 </head>
 <body>
@@ -548,7 +555,7 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 </header>
 <div id="app"></div>
 <footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span data-sociaal></span></div></footer>
-<script src="app.0c31939aad.js"></script>
+<script src="app.68bb350d23.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

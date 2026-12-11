@@ -175,6 +175,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}
 .c{border-radius:3px;color:var(--ink)}
 .c.ok{color:#9AA2B4}
 .c.fx{color:var(--fout);opacity:.75}
+.c.echtfout{background:#FBE3E3;color:var(--fout);text-decoration:underline wavy var(--fout)}
 .c.nu{background:var(--acc);color:#fff;box-shadow:0 2px 0 #7a2149}
 .c.sp.nu{background:color-mix(in srgb,var(--acc) 55%,#fff)}
 .c.nl{color:#B9C0CF;font-size:.7em}.c.nl.nu{color:#fff}
@@ -491,3 +492,9 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .blindmelding{margin:10px 0 0}
 .eigenvak{width:100%;font:16px/1.5 var(--tekst,inherit);padding:10px 12px;border:2px solid var(--lijn);border-radius:8px;resize:vertical;font-family:var(--tekst)}
 .eigenvak:focus{border-color:var(--acc);outline:0}
+
+/* dagdoel (ronde 4) */
+.dagdoel{display:flex;align-items:center;gap:10px;margin-top:10px}
+.dagdoel svg{width:40px;height:40px;flex:none}
+.ddachter{fill:none;stroke:var(--lijn);stroke-width:5}
+.ddvoor{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}

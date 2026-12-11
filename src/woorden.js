@@ -4,7 +4,7 @@ const WOORDEN = (
   'als las sla dal das kas laf lak jas dak kaas kalf klas gas glas hal half had dag lag haas kaal hals slag gala ja al ' +
   'saga gaf hak glad kalk ' +
   // met e en i
-  'de die dief lief kies fee heel geel heks deel dik dikke ijs ijsje kijk lijk fiets hij zij gek leek sein ' +
+  'de die dief lief kies fee heel geel heks deel dik dikke ijs ijsje kijk fiets hij zij gek leek sein ' +
   'is in kin lid lied liedje dag ik die vis hek elf zes ' +
   'des leg geld half glas idee heg lees les held hield fijn kei ideaal ' +
   // met r u t o w p q y
@@ -79,7 +79,7 @@ const ZINNEN = [
 const ZINNEN_CIJFERS = [
   'Ik woon op nummer 27.', 'De les begint om 8.30 uur.', 'Het boek kost 12 euro.', 'In de klas zitten 28 kinderen.',
   'Mijn verjaardag is op 14 mei.', 'We lopen 5 kilometer.', 'Bus 19 rijdt om de 10 minuten.', 'Het is 21 graden.',
-  'Ik heb 3 broers en 1 zus.', 'De toets is op 6 juni.', 'In 2026 gaan we naar Texel.', 'Bel me na 4 uur.',
+  'Ik heb 3 broers en 1 zus.', 'De toets is op 6 juni.', 'In de zomer gaan we naar Texel.', 'Bel me na 4 uur.',
   'Op pagina 45 staat de opdracht.', 'Er passen 60 mensen in de bus.', 'Hij sprong 1,5 meter hoog.', 'De film duurt 98 minuten.',
 ];
 ZINNEN.push(...ZINNEN_CIJFERS);
@@ -115,10 +115,10 @@ const TEKSTEN = [
   { nv: 6, titel: 'Mijn hobby', tekst: 'Mijn hobby is tekenen. Ik teken het liefst dieren, vooral paarden en honden. Op woensdag ga ik naar tekenles. Daar leer ik hoe je schaduw maakt en hoe je een tekening echt laat lijken. Later wil ik strips maken.' },
   { nv: 6, titel: 'Het schoolplein', tekst: 'Ons schoolplein is helemaal nieuw. Er staat een klimrek, een zandbak en een moestuin. In de moestuin groeien tomaten, radijsjes en sla. Elke klas zorgt een week voor de planten. Wie vergeet water te geven, krijgt slappe sla.' },
   { nv: 7, titel: 'Een spreekbeurt voorbereiden', tekst: 'Een goede spreekbeurt begint met een onderwerp dat je zelf leuk vindt. Zoek informatie in boeken en op betrouwbare websites. Schrijf de belangrijkste punten op kaartjes. Oefen thuis een paar keer hardop, en let op de tijd: 10 minuten is vaak genoeg.' },
-  { nv: 7, titel: 'Water besparen', tekst: 'Een gemiddelde Nederlander gebruikt ongeveer 120 liter water per dag. Het meeste gaat op aan douchen en het doortrekken van de wc. Wie 2 minuten korter doucht, bespaart al snel 15 liter. Ook een volle wasmachine scheelt veel water en energie.' },
+  { nv: 7, titel: 'Water besparen', tekst: 'Een gemiddelde Nederlander gebruikt ongeveer 130 liter water per dag. Het meeste gaat op aan douchen en het doortrekken van de wc. Wie 2 minuten korter doucht, bespaart al snel 15 liter. Ook een volle wasmachine scheelt veel water en energie.' },
   { nv: 7, titel: 'De eerste computer', tekst: 'De eerste computers waren zo groot als een kamer. Ze konden alleen rekenen en waren heel duur. Rond 1980 kwamen er computers voor thuis. Nu heeft bijna iedereen een computer in zijn broekzak: de smartphone. Toch is een toetsenbord nog steeds heel handig om lange teksten te maken.' },
   { nv: 7, titel: 'Veilig online', tekst: 'Gebruik voor elk account een ander wachtwoord, en maak het lang: een zin van een paar woorden werkt goed. Deel nooit je wachtwoord met vrienden. Krijg je een vreemd bericht met een link? Klik er niet op, maar vraag eerst een volwassene wat het is.' },
-  { nv: 7, titel: 'Goed zitten', tekst: 'Wie veel typt, moet goed zitten. Zet je voeten plat op de grond en houd je rug recht tegen de leuning. Je ellebogen maken ongeveer een hoek van 90 graden. Het scherm staat recht voor je, op een armlengte afstand. Neem elk half uur een korte pauze.' },
+  { nv: 7, titel: 'Goed zitten', tekst: 'Wie veel typt, moet goed zitten. Zet je voeten plat op de grond en houd je rug recht tegen de leuning. Je ellebogen maken ongeveer een hoek van 90 graden. Het scherm staat recht voor je, op een armlengte afstand. Sta regelmatig even op en neem een korte pauze.' },
   { nv: 7, titel: 'De Waddenzee', tekst: 'De Waddenzee is sinds 2009 Werelderfgoed. Twee keer per dag valt een groot deel droog. Dan kun je met een gids over de bodem van de zee lopen: wadlopen. In het slik leven wormen, schelpdieren en krabben. Vogels komen er van heinde en verre om te eten.' },
   { nv: 6, vo: true, titel: 'Thuiswerken', tekst: 'Steeds meer mensen werken een paar dagen per week thuis. Dat scheelt reistijd, maar vraagt ook discipline. Een vaste werkplek helpt, net als een duidelijk begin en einde van de werkdag. Wie de hele dag typt, doet er goed aan om elk uur even op te staan.' },
   { nv: 6, vo: true, titel: 'Een goede samenvatting', tekst: 'Een samenvatting is korter dan de oorspronkelijke tekst, maar bevat wel alle hoofdzaken. Lees eerst de hele tekst. Markeer daarna per alinea de belangrijkste zin. Schrijf de samenvatting in je eigen woorden en laat voorbeelden en details weg.' },

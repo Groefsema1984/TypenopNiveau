@@ -227,7 +227,7 @@ function lesStappen(id) {
   } else {
     const nv = l.id === 'l37' ? 7 : 6;
     if (l.id === 'l31') { st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenTekst(set, 160) }); st.push({ soort: 'toets', titel: 'Lestoets', tekst: zinnenTekst(set, 200) }); }
-    else { const t = schud(TEKSTEN.filter(x => x.nv <= nv && (l.id !== 'l37' || x.nv >= 6))); st.push({ soort: 'typ', titel: t[0].titel, tekst: t[0].tekst }); st.push({ soort: 'toets', titel: 'Lestoets: ' + t[1].titel, tekst: t[1].tekst }); }
+    else { const t = schud(TEKSTEN.filter(x => x.nv <= nv && (l.id !== 'l37' || x.nv >= 6) && (!x.vo || (typeof isVO === 'function' && isVO())))); st.push({ soort: 'typ', titel: t[0].titel, tekst: t[0].tekst }); st.push({ soort: 'toets', titel: 'Lestoets: ' + t[1].titel, tekst: t[1].tekst }); }
   }
   return st;
 }

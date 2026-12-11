@@ -13,10 +13,13 @@ function luisterZinnen() {
 }
 const luisterOpen = () => luisterZinnen().length >= 8;
 // vergelijken per woord; hoofdletters en leestekens tellen mee, dubbele spaties niet
-function luisterVergelijk(doel, getypt) {
+// mild (dyslexiemodus, ronde 6): alleen de spelling telt; een vergeten hoofdletter of leesteken is een aparte tip
+const luisterKaal = w => (w || '').toLowerCase().replace(/[^a-zà-ÿ0-9]/g, '');
+function luisterVergelijk(doel, getypt, mild) {
   const a = doel.trim().split(/\s+/), b = getypt.trim().split(/\s+/).filter(Boolean);
-  const goed = a.map((w, i) => b[i] === w);
-  return { woorden: a.length, goed: goed.filter(Boolean).length, perWoord: goed, extra: Math.max(0, b.length - a.length) };
+  const goed = a.map((w, i) => b[i] === w || (!!mild && luisterKaal(b[i]) === luisterKaal(w) && luisterKaal(w) !== ''));
+  const vorm = a.filter((w, i) => goed[i] && b[i] !== w).length;   // goed gespeld, maar hoofdletter of leesteken anders
+  return { woorden: a.length, goed: goed.filter(Boolean).length, perWoord: goed, extra: Math.max(0, b.length - a.length), vorm };
 }
 function luisterZeg(zin) { try { aoedeLees([{ taal: 'nl', t: zin }], { tempo: .85, aoedeTempo: .95, stem: () => STEM }); } catch (e) { } }
 function schLuister() {
@@ -38,10 +41,10 @@ function schLuister() {
       if (e.key !== 'Enter') return; e.preventDefault();
       if (vak.dataset.klaar) { volgende(); return; }
       if (!vak.value.trim()) return;
-      const v = luisterVergelijk(zin, vak.value); vak.dataset.klaar = '1'; vak.readOnly = true;
+      const v = luisterVergelijk(zin, vak.value, leesSteun()); vak.dataset.klaar = '1'; vak.readOnly = true;
       L.woorden += v.woorden; L.goed += v.goed; L.tekens += vak.value.trim().length; if (L.start) { L.ms += Date.now() - L.start; L.start = 0; }
       const woorden = zin.split(/\s+/).map((w, i) => '<span class="' + (v.perWoord[i] ? 'lsgoed' : 'lsfout') + '">' + esc(w) + '</span>').join(' ');
-      $('#lsUitslag').innerHTML = '<p class="lszin">' + woorden + '</p><p class="klein zacht">' + (v.goed === v.woorden && !v.extra ? 'Helemaal goed!' : v.goed + ' van de ' + v.woorden + ' woorden goed. Rood: kijk nog eens hoe je dat woord schrijft.') + '</p>' +
+      $('#lsUitslag').innerHTML = '<p class="lszin">' + woorden + '</p><p class="klein zacht">' + (v.goed === v.woorden && !v.extra ? (v.vorm ? 'Alles goed gespeld! Let nog op de hoofdletters en leestekens.' : 'Helemaal goed!') : v.goed + ' van de ' + v.woorden + ' woorden goed. Rood: kijk nog eens hoe je dat woord schrijft.' + (v.vorm ? ' Let ook op de hoofdletters en leestekens.' : '')) + '</p>' +
         '<button class="knop" id="lsVolgende">' + (L.i + 1 < zinnen.length ? 'Volgende zin (Enter)' : 'Klaar (Enter)') + '</button>';
       $('#lsVolgende').onclick = volgende; piep(v.goed === v.woorden ? 'goed' : 'fout');
     });
@@ -84,7 +87,7 @@ function schrijven(o) {
     if (W.klaar) return; W.klaar = true; clearInterval(W.klok); vak.readOnly = true;
     const tekens = vak.value.trim().length, woorden = telW(), apm = apmVan(tekens, SCHRIJF_SEC * 1000);
     vak.value = '';   // niets bewaren
-    const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + SCHRIJF_SEC; S.schrijf = (S.schrijf || 0) + 1;
+    const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + SCHRIJF_SEC; S.schrijf = (S.schrijf || 0) + 1; S.schrijfMax = Math.max(S.schrijfMax || 0, woorden);
     punten(Math.round(tekens / 8)); rondeKlaar(); bewaar();
     gezinEvent({ t: 'item', soort: 'schrijf', goed: true, sec: SCHRIJF_SEC, apm, nk: 100 });
     app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Zelf schrijven · ' + esc(o.t) + '</span><h1>Tijd is om!</h1><div class="cijfers"><div><b>' + woorden + '</b><span>woorden</span></div><div><b>' + apm + '</b><span>aanslagen per minuut</span></div></div>' +

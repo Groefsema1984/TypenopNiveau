@@ -3,6 +3,7 @@
 // Gebruik: node tests/rook.test.js   (schermafbeeldingen in $TYPEN_SCHERM, standaard /tmp)
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const path = require('path'); const assert = require('assert');
 const POORT = 8789, root = path.join(__dirname, '..'), MAP = process.env.TYPEN_SCHERM || '/tmp';
+const require_fs_exists = u => require('fs').existsSync(path.join(root, u, 'index.html'));
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 async function typAlles(p) {
   // typt de huidige oefentekst helemaal, met af en toe een tikfout
@@ -28,6 +29,9 @@ async function typAlles(p) {
       const vp = await p.evaluate(() => ({ film: !!document.querySelector('#filmpje video source[src="media/promo-typen.mp4"]'), n: document.querySelectorAll('.vpschermen img').length, breed: document.documentElement.scrollWidth }));
       if (!vp.film || vp.n !== 6) throw new Error(breed + ': voorpagina mist filmpje of schermen ' + JSON.stringify(vp));
       if (vp.breed > breed) throw new Error(breed + ': voorpagina is breder dan het scherm (' + vp.breed + ')');
+      { const meer = await p.evaluate(() => [...document.querySelectorAll('.vpmeer a')].map(a => a.getAttribute('href')));
+        if (meer.length !== 8) throw new Error(breed + ': voorpagina mist links naar de infopagina\'s ' + meer.join());
+        for (const u of meer) if (!require_fs_exists(u)) throw new Error('link naar niet-bestaande pagina ' + u); }
       await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-voorpagina.png'), fullPage: true });
       // kop en "Al een account?" zoals de andere apps: Inloggen en Aanmelden op op-niveau.nl, geen ouderportaal
       const kop = await p.evaluate(() => ({ kop: [...document.querySelectorAll('#profiel a')].map(a => a.textContent + '|' + a.getAttribute('href')), tekst: document.body.innerText, koppel: !!document.querySelector('#vpKoppel') }));
@@ -221,6 +225,9 @@ async function typAlles(p) {
         await p.keyboard.press('Enter'); await wacht(30);
       }
       assert.ok(await p.evaluate(() => S.luister === 1 && !!document.querySelector('#lsNog')), 'luistertypen: ronde klaar');
+      // ronde 6: in de dyslexiemodus telt alleen de spelling; hoofdletter en leesteken worden een tip
+      assert.ok(await p.evaluate(() => { const s = S.leessteun; S.leessteun = true; const v = luisterVergelijk('De kat slaapt.', 'de kat slaapt', leesSteun()); const w = luisterVergelijk('De kat slaapt.', 'de kat slaapt', false); S.leessteun = s; return v.goed === 3 && v.vorm === 2 && w.goed === 1; }), 'luistertypen: mild in de dyslexiemodus');
+      assert.ok(await p.evaluate(() => ['echt5', 'luister5', 'schrijf100'].every(id => MEDAILLES.some(m => m.id === id))), 'medailles voor de nieuwe trainingen');
       assert.ok(await p.evaluate(() => window.__gezegd.every(t => !/\p{Extended_Pictographic}/u.test(t) && !t.includes('|'))), 'luistertypen: stem zegt alleen de zin');
       await p.evaluate(() => go('schrijf')); await wacht(50); await p.click('[data-ond="0"]'); await wacht(50);
       await p.keyboard.type('Geheimzin over mijn dag op het strand.'); await wacht(300);

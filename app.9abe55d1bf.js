@@ -1,4 +1,4 @@
-const BOUW = 'ea069f51b7';
+const BOUW = '9abe55d1bf';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -993,6 +993,9 @@ const MEDAILLES = [
   { id: 'apm100', po: '100 per minuut', vo: '100 aanslagen per minuut', uitleg: '100 aanslagen per minuut in de snelheidstest', ok: () => S.tests.some(x => x.apm >= 100 && x.nk >= 90) },
   { id: 'apm150', po: '150 per minuut', vo: '150 aanslagen per minuut', uitleg: '150 aanslagen per minuut in de snelheidstest', ok: () => S.tests.some(x => x.apm >= 150 && x.nk >= 90) },
   { id: 'apm200', po: '200 per minuut', vo: '200 aanslagen per minuut', uitleg: '200 aanslagen per minuut in de snelheidstest', ok: () => S.tests.some(x => x.apm >= 200 && x.nk >= 90) },
+  { id: 'echt5', po: 'Zelf verbeterd', vo: 'Echt typen', uitleg: 'Vijf rondes Echt typen gedaan', ok: () => (S.echt || 0) >= 5 },
+  { id: 'luister5', po: 'Goed geluisterd', vo: 'Luistertypen', uitleg: 'Vijf rondes Luistertypen gedaan', ok: () => (S.luister || 0) >= 5 },
+  { id: 'schrijf100', po: 'Schrijver', vo: 'Zelf geschreven', uitleg: '100 woorden in één keer Zelf schrijven', ok: () => (S.schrijfMax || 0) >= 100 },
   { id: 'dipA', po: 'Diploma A', vo: 'Certificaat A', uitleg: 'Typdiploma A gehaald', ok: () => !!S.diplomas.A },
   { id: 'dipB', po: 'Diploma B', vo: 'Certificaat B', uitleg: 'Typdiploma B gehaald', ok: () => !!S.diplomas.B },
   { id: 'dipC', po: 'Blind typen!', vo: 'Eindexamen blind typen', uitleg: 'Het eindexamen (diploma C) gehaald', ok: () => !!S.diplomas.C },
@@ -1339,10 +1342,13 @@ function luisterZinnen() {
 }
 const luisterOpen = () => luisterZinnen().length >= 8;
 // vergelijken per woord; hoofdletters en leestekens tellen mee, dubbele spaties niet
-function luisterVergelijk(doel, getypt) {
+// mild (dyslexiemodus, ronde 6): alleen de spelling telt; een vergeten hoofdletter of leesteken is een aparte tip
+const luisterKaal = w => (w || '').toLowerCase().replace(/[^a-zà-ÿ0-9]/g, '');
+function luisterVergelijk(doel, getypt, mild) {
   const a = doel.trim().split(/\s+/), b = getypt.trim().split(/\s+/).filter(Boolean);
-  const goed = a.map((w, i) => b[i] === w);
-  return { woorden: a.length, goed: goed.filter(Boolean).length, perWoord: goed, extra: Math.max(0, b.length - a.length) };
+  const goed = a.map((w, i) => b[i] === w || (!!mild && luisterKaal(b[i]) === luisterKaal(w) && luisterKaal(w) !== ''));
+  const vorm = a.filter((w, i) => goed[i] && b[i] !== w).length;   // goed gespeld, maar hoofdletter of leesteken anders
+  return { woorden: a.length, goed: goed.filter(Boolean).length, perWoord: goed, extra: Math.max(0, b.length - a.length), vorm };
 }
 function luisterZeg(zin) { try { aoedeLees([{ taal: 'nl', t: zin }], { tempo: .85, aoedeTempo: .95, stem: () => STEM }); } catch (e) { } }
 function schLuister() {
@@ -1364,10 +1370,10 @@ function schLuister() {
       if (e.key !== 'Enter') return; e.preventDefault();
       if (vak.dataset.klaar) { volgende(); return; }
       if (!vak.value.trim()) return;
-      const v = luisterVergelijk(zin, vak.value); vak.dataset.klaar = '1'; vak.readOnly = true;
+      const v = luisterVergelijk(zin, vak.value, leesSteun()); vak.dataset.klaar = '1'; vak.readOnly = true;
       L.woorden += v.woorden; L.goed += v.goed; L.tekens += vak.value.trim().length; if (L.start) { L.ms += Date.now() - L.start; L.start = 0; }
       const woorden = zin.split(/\s+/).map((w, i) => '<span class="' + (v.perWoord[i] ? 'lsgoed' : 'lsfout') + '">' + esc(w) + '</span>').join(' ');
-      $('#lsUitslag').innerHTML = '<p class="lszin">' + woorden + '</p><p class="klein zacht">' + (v.goed === v.woorden && !v.extra ? 'Helemaal goed!' : v.goed + ' van de ' + v.woorden + ' woorden goed. Rood: kijk nog eens hoe je dat woord schrijft.') + '</p>' +
+      $('#lsUitslag').innerHTML = '<p class="lszin">' + woorden + '</p><p class="klein zacht">' + (v.goed === v.woorden && !v.extra ? (v.vorm ? 'Alles goed gespeld! Let nog op de hoofdletters en leestekens.' : 'Helemaal goed!') : v.goed + ' van de ' + v.woorden + ' woorden goed. Rood: kijk nog eens hoe je dat woord schrijft.' + (v.vorm ? ' Let ook op de hoofdletters en leestekens.' : '')) + '</p>' +
         '<button class="knop" id="lsVolgende">' + (L.i + 1 < zinnen.length ? 'Volgende zin (Enter)' : 'Klaar (Enter)') + '</button>';
       $('#lsVolgende').onclick = volgende; piep(v.goed === v.woorden ? 'goed' : 'fout');
     });
@@ -1410,7 +1416,7 @@ function schrijven(o) {
     if (W.klaar) return; W.klaar = true; clearInterval(W.klok); vak.readOnly = true;
     const tekens = vak.value.trim().length, woorden = telW(), apm = apmVan(tekens, SCHRIJF_SEC * 1000);
     vak.value = '';   // niets bewaren
-    const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + SCHRIJF_SEC; S.schrijf = (S.schrijf || 0) + 1;
+    const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + SCHRIJF_SEC; S.schrijf = (S.schrijf || 0) + 1; S.schrijfMax = Math.max(S.schrijfMax || 0, woorden);
     punten(Math.round(tekens / 8)); rondeKlaar(); bewaar();
     gezinEvent({ t: 'item', soort: 'schrijf', goed: true, sec: SCHRIJF_SEC, apm, nk: 100 });
     app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Zelf schrijven · ' + esc(o.t) + '</span><h1>Tijd is om!</h1><div class="cijfers"><div><b>' + woorden + '</b><span>woorden</span></div><div><b>' + apm + '</b><span>aanslagen per minuut</span></div></div>' +
@@ -2606,6 +2612,8 @@ function ogKaart(naam) {
 // geen onclick in de HTML (strenge Content-Security-Policy)
 function ogKnoppen() { document.querySelectorAll('.og-knop').forEach(b => b.onclick = () => ogModus(b.dataset.m)); }
 
+// links naar de informatiepagina's (ronde 6): ouders en Google vinden ze zo vanaf de voorpagina
+const VP_MEER = [['blind-typen-leren', 'Blind typen leren'], ['typcursus-voor-kinderen', 'Typcursus voor kinderen'], ['typdiploma-halen', 'Typdiploma halen'], ['sneller-leren-typen', 'Sneller leren typen'], ['typen-voor-de-middelbare-school', 'Typen voor de middelbare school'], ['typen-met-dyslexie', 'Typen met dyslexie'], ['typen-op-school', 'Typen op school'], ['handleiding-leerkracht', 'Handleiding voor de leerkracht']];
 /* ===== Voorpagina Typen op Niveau =====
    Vaste opbouw van elke vakpagina (zelfde als Rekenen, Taal en Topo; keuze Sander 2-12, "format A"):
    kop zoals op-niveau.nl · hero · filmpje · wat oefent uw kind · zo werkt het (4 vaste kaarten) · zo ziet het eruit (6)
@@ -2697,7 +2705,8 @@ function schVoorpagina() {
     '<div class="vpschermen">' + VP.schermen.map(([f, t, x], i) => '<figure class="kaart"><img src="voorpagina/' + f + '.jpg" alt="' + esc(t) + '" loading="lazy" width="960" height="600"><figcaption><b>' + (i + 1) + '. ' + esc(t) + '</b>' + esc(x) + '</figcaption></figure>').join('') + '</div></div></section>' +
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Voor wie en welke niveaus?</span><h2>Van ' + esc(VP.doelgroep) + '</h2>' +
     '<p class="vplead">' + esc(VP.niveaus) + '</p><ol class="vpladder vpladder7" aria-label="De zeven niveaus">' + VP.ladder.map((g, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(g) + '</span></li>').join('') + '</ol>' +
-    '<p class="zacht vpnoot">Op school? Typen op Niveau is er ook voor hele klassen en scholen: een kwartier per dag in de klas en thuis extra oefenen. <a href="typen-op-school/">Meer voor scholen</a></p></div></section>' +
+    '<p class="zacht vpnoot">Op school? Typen op Niveau is er ook voor hele klassen en scholen: een kwartier per dag in de klas en thuis extra oefenen. <a href="typen-op-school/">Meer voor scholen</a></p>' +
+    '<nav class="vpmeer" aria-label="Meer weten over typen"><h3>Meer weten</h3><ul>' + VP_MEER.map(([u, t]) => '<li><a href="' + u + '/">' + esc(t) + '</a></li>').join('') + '</ul></nav></div></section>' +
     '<section class="vpblok vpgrijs" id="aan-de-slag"><div class="vpin"><div class="kaart vpstartblok"><div><span class="eyebrow">Aan de slag</span><h2>Probeer de eerste les gratis</h2>' +
     '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang voor al uw kinderen. Typen zit ook in het pakket Compleet, samen met Rekenen, Taal en Topo. Alle prijzen vindt u op op-niveau.nl. Na het inloggen koppelt u het apparaat van uw kind met een QR-code of link, en gaat het verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
     '<div class="rij vprij"><button class="knop oranje" id="vpBegin2" type="button">Begin met typen</button><a class="knop zacht" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><a class="knop zacht" href="' + b + 'prijzen.html">Prijzen</a><a class="knop zacht" href="' + b + 'account.html">Inloggen</a></div>' + (typeof winkelKnoppen === 'function' && winkelKnoppen() ? '<p class="klein" style="margin:14px 0 6px">Of download de gratis app Op Niveau:</p>' + winkelKnoppen() : '') + '</div></div></section>' +

@@ -498,3 +498,7 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .dagdoel svg{width:40px;height:40px;flex:none}
 .ddachter{fill:none;stroke:var(--lijn);stroke-width:5}
 .ddvoor{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}
+.vpmeer{margin-top:22px}
+.vpmeer h3{margin:0 0 8px;font-size:18px}
+.vpmeer ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.vpmeer a{color:var(--acc);font-weight:700}

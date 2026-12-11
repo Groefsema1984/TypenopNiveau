@@ -87,6 +87,13 @@ async function typAlles(p) {
       const w = await p.evaluate(() => TYP.G.woorden[0] && TYP.G.woorden[0].w); if (w) await p.keyboard.type(w); await wacht(100);
       await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-regen.png') });
       assert.ok(await p.evaluate(() => TYP.G.raak) >= (w ? 1 : 0), 'woordenregen: woord weggetypt');
+      // pauze met Esc: woorden staan stil, Verder gaat door; levens ook als getal voor de schermlezer
+      await p.focus('#vang'); await p.keyboard.press('Escape'); await wacht(100);
+      const pz = await p.evaluate(() => ({ pauze: !!TYP.G.pauze, zicht: !document.querySelector('#rgPz').hidden, y: TYP.G.woorden.map(x => x.y).join() }));
+      await wacht(400); const pz2 = await p.evaluate(() => TYP.G.woorden.map(x => x.y).join());
+      assert.ok(pz.pauze && pz.zicht && pz.y === pz2, 'woordenregen: pauze met Esc ' + JSON.stringify(pz));
+      await p.click('#rgVerder'); await wacht(100); assert.ok(!(await p.evaluate(() => TYP.G.pauze)), 'woordenregen: verder na pauze');
+      assert.equal(await p.evaluate(() => document.querySelector('#rgLtal').textContent), String(await p.evaluate(() => TYP.G.levens)), 'woordenregen: levens als getal');
       await p.evaluate(() => { TYP.G.levens = 1; TYP.G.woorden.forEach(x => x.y = 9999); }); await wacht(300);
       if (await p.$('#rgThuis')) await p.click('#rgThuis');
       // letterparen (training + kaart op het overzicht) en eigen tekst

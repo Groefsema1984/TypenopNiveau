@@ -76,3 +76,9 @@ Uitgevoerd na de analyse van didacticus, inspectie, vakexpert en literatuur (Cla
 | Een wachtwoord maken (examen C) | minstens 12 tekens, niet je naam of geboortedatum | algemeen advies (Veilig internetten) | 11-12-2026 |
 
 Overige examenteksten zijn verhalen of voorbeelden zonder feiten (namen, bedragen en tijden zijn verzonnen).
+
+## Verbeterronde 5 (11-12-2026): toegankelijkheid
+
+- Woordenregen houdt rekening met de instelling "minder beweging" van het apparaat: de woorden vallen dan niet, maar staan stil en vervagen langzaam. Het trillen bij een fout staat dan ook uit.
+- Woordenregen heeft een pauzeknop (ook met Esc). WCAG 2.2.2 noemt een spel met beweging een uitzondering, maar pauzeren is goede praktijk.
+- De levens in woordenregen zijn voor de schermlezer een getal; de hartjes zijn verborgen voor de schermlezer.

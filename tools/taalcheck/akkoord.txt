@@ -9,6 +9,7 @@ MORFOLOGIK_RULE_NL_NL | %goed | %goed (nodig:
 MORFOLOGIK_RULE_NL_NL | Cmd | Met sneltoetsen werk je veel sneller in Word, Google Docs en op je Chromebook. Houd Ctrl ingedrukt (op een Mac: Cmd) en tik de letter.
 MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | > Dyslexiemodus (extra leessteun)
 MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | Dyslexiemodus staat
+MORFOLOGIK_RULE_NL_NL | Esc | Pauze (Esc)
 MORFOLOGIK_RULE_NL_NL | Letterparenij | Letterparenij, ui, oe, sch en meer
 MORFOLOGIK_RULE_NL_NL | any-pointer | (any-pointer: fine)
 MORFOLOGIK_RULE_NL_NL | apm | Beste apm
@@ -26,8 +27,10 @@ MORFOLOGIK_RULE_NL_NL | lestoets | Doel voor de lestoets:
 MORFOLOGIK_RULE_NL_NL | lestoets | Doel voor de lestoets: 90% goed, in je eigen tempo
 MORFOLOGIK_RULE_NL_NL | linker-Shift | Het vraagteken zit boven de / (rechterpink + linker-Shift), het uitroepteken boven de 1 (linkerpink + rechter-Shift).
 MORFOLOGIK_RULE_NL_NL | linker-Shift | Hoofdletter met je rechterhand? Houd met je linkerpink de linker-Shift ingedrukt.
+MORFOLOGIK_RULE_NL_NL | prefers-reduced-motion | (prefers-reduced-motion: reduce)
 MORFOLOGIK_RULE_NL_NL | rechter-Shift | Het vraagteken zit boven de / (rechterpink + linker-Shift), het uitroepteken boven de 1 (linkerpink + rechter-Shift).
 MORFOLOGIK_RULE_NL_NL | rechter-Shift | Hoofdletter met je linkerhand? Houd met je rechterpink de rechter-Shift ingedrukt. Altijd de Shift van de andere hand.
+MORFOLOGIK_RULE_NL_NL | reduce | (prefers-reduced-motion: reduce)
 MORFOLOGIK_RULE_NL_NL | sch | Letterparenij, ui, oe, sch en meer
 MORFOLOGIK_RULE_NL_NL | sch | Snelheid zit ook in vaste rijtjes, zoals ij, ui, oe en sch. De app meet die apart en laat de lastigste extra oefenen.
 MORFOLOGIK_RULE_NL_NL | tremaéén | Accenten en tremaéén, café, België

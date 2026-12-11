@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const ctx = { console, Math, Date, JSON, Set, Object, Array, String, Number, localStorage: { getItem: () => null, setItem: () => { } }, document: {}, gezinVuil() { }, gezinEvent() { }, sync() { }, toast() { }, piep() { }, setTimeout: () => 0, speechSynthesis: { getVoices: () => [] } };
 vm.createContext(ctx);
-vm.runInContext(src('woorden.js') + '\n' + src('examen.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={EXAMENTEKSTEN,zwaarte,examenTekst,ACCENT_WOORDEN,ACCENT_ZINNEN,ACCENT_NAMEN,LETTERPAREN,accentTekst,ACCENT,kijkBewaar,kijkGrens,instapNorm,lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
+vm.runInContext(src('woorden.js') + '\n' + src('teksten.js') + '\n' + src('examen.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={LUISTER_EXTRA,SCHRIJF_ONDERWERPEN,EXAMENTEKSTEN,zwaarte,examenTekst,ACCENT_WOORDEN,ACCENT_ZINNEN,ACCENT_NAMEN,LETTERPAREN,accentTekst,ACCENT,kijkBewaar,kijkGrens,instapNorm,lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
 const X = ctx.X; let n = 0;
 const ok = (v, t) => { assert.ok(v, t); n++; };
 // alle tekens in de teksten staan op het toetsenbord
@@ -124,9 +124,28 @@ const st3 = X.lesStappen('l8'); ok(st3.some(s => s.titel === 'Jouw lastige toets
   ok(gem(7) >= gem(6), 'lesteksten niveau 7 zijn gemiddeld zwaarder dan niveau 6');
   // woorden die niet in een typcursus voor kinderen horen (en Sanders regel: nooit "hangen", altijd "onthouden")
   const VERBODEN = ['lijk', 'dood', 'doden', 'moord', 'bloed', 'sterven', 'kanker', 'seks', 'drugs', 'alcohol', 'bier', 'wijn', 'sigaret', 'roken', 'wapen', 'pistool', 'geweer', 'bom', 'oorlog', 'dom', 'stom', 'lelijk', 'idioot', 'hangen', 'hangt', 'hing', 'hingen', 'opgehangen', 'afhangen'];
-  const bronnen = { WOORDEN: X.WOORDEN, VAAK: X.VAAK, ZINNEN: X.ZINNEN, TEKSTEN: X.TEKSTEN.map(t => t.tekst), MAILS: X.MAILS, EXAMEN: Object.values(X.EXAMENTEKSTEN).flat().map(t => t.tekst), ACCENT: X.ACCENT_WOORDEN.concat(X.ACCENT_ZINNEN) };
+  const bronnen = { WOORDEN: X.WOORDEN, VAAK: X.VAAK, ZINNEN: X.ZINNEN, TEKSTEN: X.TEKSTEN.map(t => t.tekst), LUISTER: X.LUISTER_EXTRA, SCHRIJF: X.SCHRIJF_ONDERWERPEN.map(o => o.t + ' ' + o.hulp), MAILS: X.MAILS, EXAMEN: Object.values(X.EXAMENTEKSTEN).flat().map(t => t.tekst), ACCENT: X.ACCENT_WOORDEN.concat(X.ACCENT_ZINNEN) };
   for (const [naam, lijst] of Object.entries(bronnen)) for (const t of lijst) for (const w of t.toLowerCase().split(/[^a-zà-ÿ]+/)) ok(!VERBODEN.includes(w), naam + ': woord "' + w + '" hoort niet in de cursus (' + t.slice(0, 40) + ')');
   // namen met een trema in de accenttraining
   for (const n of X.ACCENT_NAMEN) { ok(X.ACCENT_ZINNEN.some(z => z.includes(n)), 'accentnaam ' + n + ' komt in een zin voor'); for (const c of n) ok(X.TEKEN[c], 'accentnaam ' + n + ': teken ' + c); }
+}
+// ronde 2: genoeg teksten, geen dubbele titels, geen examentekst in de lessen; luisterzinnen volgens de voorleesstandaard
+{
+  ok(X.TEKSTEN.length >= 60, 'tekstenbank: minstens 60 teksten (' + X.TEKSTEN.length + ')');
+  const titels = X.TEKSTEN.map(t => t.titel); ok(new Set(titels).size === titels.length, 'tekstenbank: geen dubbele titels');
+  const ex = new Set(Object.values(X.EXAMENTEKSTEN).flat().map(t => t.titel)); for (const t of titels) ok(!ex.has(t), 'tekst ' + t + ' is ook een examentekst');
+  for (const t of X.TEKSTEN) ok(t.tekst.length >= 150 && t.tekst.length <= 320, 'tekst ' + t.titel + ': lengte ' + t.tekst.length);
+  for (const z of X.LUISTER_EXTRA.concat(X.ZINNEN)) {
+    ok(!/\p{Extended_Pictographic}/u.test(z), 'luisterzin zonder plaatje: ' + z);
+    ok(/^[A-Z0-9].*[.?!]"?$/.test(z) && z.length <= 80, 'luisterzin begint met een hoofdletter, eindigt met een leesteken en is kort: ' + z);
+    for (const c of z) ok(X.TEKEN[c], 'luisterzin: teken ' + c + ' staat op het toetsenbord');
+  }
+  const lz = X.LUISTER_EXTRA; ok(new Set(lz).size === lz.length && lz.length >= 30, 'genoeg verschillende luisterzinnen');
+  ok(X.SCHRIJF_ONDERWERPEN.length >= 12 && X.SCHRIJF_ONDERWERPEN.every(o => !/naam|adres|woon|school heet/i.test(o.hulp)), 'schrijfonderwerpen vragen geen persoonsgegevens');
+}
+// vaste regel Sander (7-12): het woord "hangen" in geen enkele vorm, ook niet in schermteksten en zoekpagina's
+{
+  const map = path.join(__dirname, '..', 'src'), bestanden = fs.readdirSync(map).filter(f => /\.(js|html|css)$/.test(f)).map(f => path.join(map, f)).concat([path.join(__dirname, '..', 'tools', 'zoekpaginas', 'inhoud.mjs')]);
+  for (const f of bestanden) { const m = fs.readFileSync(f, 'utf8').match(/[a-zà-ÿ]*(hang|hing)[a-zà-ÿ]*/gi) || []; ok(!m.some(w => /^(af|op|samen|onderuit|neer|vast|aan|uit|rond|bij)?(hangen|hangt|hang|hing|hingen|gehangen|hanger)$/i.test(w)), path.basename(f) + ': vorm van "hangen" gevonden: ' + m.join(', ')); }
 }
 console.log('motortest geslaagd (' + n + ' controles)');

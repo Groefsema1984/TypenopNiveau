@@ -268,3 +268,27 @@ function pauzeCheck(ms) {
   }, 900);
   return true;
 }
+
+// ---------- verbeterronde 4 (11-12): dagdoel en "Echt typen" ----------
+// Dagdoel: een kwartier typen per dag, als ring. Geen straf als het niet lukt; kort en vaak oefenen werkt het best
+// (Typetuin adviseert 2x per dag een kwartier; Donovan & Radosevich 1999: gespreid oefenen werkt beter dan alles in één keer).
+const DAGDOEL_MIN = 15;
+function dagdoelHtml() {
+  const min = Math.floor(((S.tijd || {})[vandaag()] || 0) / 60), p = Math.min(1, min / DAGDOEL_MIN), o = 2 * Math.PI * 16;
+  return '<div class="dagdoel"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="ddachter"/><circle cx="20" cy="20" r="16" class="ddvoor" stroke-dasharray="' + (o * p).toFixed(1) + ' ' + o.toFixed(1) + '" transform="rotate(-90 20 20)"/></svg>' +
+    '<span>' + (p >= 1 ? '<b>Kwartier gehaald!</b> Goed bezig vandaag.' : '<b>' + min + ' van de ' + DAGDOEL_MIN + ' minuten</b> getypt vandaag.') + '</span></div>';
+}
+// Echt typen (vanaf niveau 6): zoals in Word of een mail. Een fout blijft rood staan en je typt door;
+// je verbetert hem zelf met Backspace. Zo leer je fouten zien én herstellen, zonder dat het programma stopt.
+const echtOpen = () => lesKlaar('l28');
+function schEcht() {
+  band('Training', 'Echt typen', 'Typ door en verbeter je fouten zelf, zoals in Word.');
+  document.body.dataset.scherm = 'typen';
+  const tekst = snelTekst(45); LAATSTE_TEKST = tekst;
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Training</span><h2>Echt typen</h2></div></div>' +
+    '<div class="kaart" style="margin-bottom:12px"><p style="margin:0">Typ je een verkeerde letter? Dan typ je gewoon door en wordt de letter rood. Verbeter hem met <span class="kbd">Backspace</span> (de pijl naar links, rechtsboven). Je bent klaar als er geen rode letters meer staan.</p></div><div id="typ"></div></div>';
+  knoppenTerug();
+  typSessie($('#typ'), tekst, { soort: 'echt', echt: true, stop: () => go('home'), klaar: r => { S.echt = (S.echt || 0) + 1; punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('echt'), () => go('home'));
+    const p = document.querySelector('.tussen p'); if (p) p.textContent = r.verbeterd ? 'Je hebt ' + r.verbeterd + (r.verbeterd === 1 ? ' fout' : ' fouten') + ' zelf verbeterd. Zo gaat het ook in een echte tekst.' : 'Geen enkele fout. Knap!';
+    $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); } });
+}

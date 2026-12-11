@@ -56,7 +56,7 @@ function typSessie(houder, tekst, opt) {
     '<button class="weg" id="tsFocus" hidden>Klik hier en typ verder</button></div>';
   const spans = [...houder.querySelectorAll('#tt .c')], vang = houder.querySelector('#vang'), tt = houder.querySelector('#tt');
   const hulpvak = houder.querySelector('#tsHulp'), hint = houder.querySelector('#tsHint'), knopFocus = houder.querySelector('#tsFocus');
-  const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null };
+  const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null, mis: new Set(), verbeterd: 0 };
   const toonHulp = (direct) => {
     clearTimeout(T.stil);
     const t = tekst[T.i];
@@ -71,7 +71,7 @@ function typSessie(houder, tekst, opt) {
     const nu = T.klaar ? T.laatste : Date.now(), ms = T.start ? nu - T.start : 0;
     const apm = T.start && T.i > 2 ? apmVan(T.i, ms) : 0;
     const gedaan = T.i + (T.fout.has(T.i) ? 1 : 0), nk = gedaan ? Math.round(100 * (gedaan - T.fout.size) / gedaan) : 100;
-    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice() };
+    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice(), verbeterd: T.verbeterd, open: T.mis.size };
   };
   const toonStats = () => { const s = stats(); houder.querySelector('#tsApm').textContent = s.apm; houder.querySelector('#tsNk').textContent = s.nk; const v = houder.querySelector('#tsVoort'); if (v) v.textContent = Math.round(100 * T.i / tekst.length) + '%'; };
   const einde = () => {
@@ -109,10 +109,17 @@ function typSessie(houder, tekst, opt) {
       lpMeet(tekst, T.i, T.dt, T.fout);   // Nederlandse letterparen (extra.js)
       const s = spans[T.i]; s.classList.add(T.fout.has(T.i) ? 'fx' : 'ok'); s.classList.remove('mis');
       T.i++; hint.textContent = '';
-      if (T.i >= tekst.length) { toonStats(); einde(); return; }
+      if (T.i >= tekst.length) { if (opt.echt && T.mis.size) { hint.textContent = 'Er staan nog rode letters in je tekst. Ga terug met Backspace en verbeter ze.'; toonStats(); return; } toonStats(); einde(); return; }
       zetHuidig(); toonHulp(false);
     } else {
       if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); }
+      if (opt.echt) {   // "Echt typen": de fout blijft rood staan en je typt door; verbeteren doe je zelf met Backspace
+        T.misslagen++; T.mis.add(T.i); const s = spans[T.i]; s.classList.add('echtfout'); piep('fout'); T.i++;
+        hint.textContent = 'Rode letter? Ga terug met Backspace en verbeter hem.';
+        if (T.i >= tekst.length) hint.textContent = 'Er staan nog rode letters in je tekst. Ga terug met Backspace en verbeter ze.';
+        else { zetHuidig(); toonHulp(false); }
+        toonStats(); return;
+      }
       if (opt.foutloos) { T.misslagen++; spans[T.i].classList.add('mis'); piep('fout'); hint.innerHTML = esc(uitlegToets(verwacht) || ''); T.klaar = true; clearInterval(T.haasKlok); vang.blur(); markeer(hulpvak, null); bewaar(); if (opt.mis) setTimeout(() => opt.mis(stats()), 700); return; }
       T.misslagen++; const s = spans[T.i]; s.classList.remove('mis'); void s.offsetWidth; s.classList.add('mis');
       piep('fout');
@@ -120,6 +127,10 @@ function typSessie(houder, tekst, opt) {
       if (hulp !== 'altijd') { hulpvak.hidden = false; toonHulp(true); }
     }
     toonStats();
+  };
+  const terug = () => {   // Backspace in "Echt typen": één teken terug; was het rood, dan telt het als verbeterd
+    if (T.klaar || !T.i) return; T.i--; const s = spans[T.i];
+    if (T.mis.delete(T.i)) T.verbeterd++; s.classList.remove('ok', 'fx', 'echtfout'); hint.textContent = ''; zetHuidig(); toonHulp(false); toonStats();
   };
   const haasStap = () => {
     if (T.klaar) return; const p = Math.min(tekst.length - 1, Math.floor((Date.now() - T.start) / 60000 * opt.haas));
@@ -132,13 +143,14 @@ function typSessie(houder, tekst, opt) {
   };
   vang.addEventListener('input', e => { if (e.isComposing) return; const v = vang.value; vang.value = ''; for (const c of v) verwerk(c); });
   vang.addEventListener('compositionend', () => { const v = vang.value; vang.value = ''; for (const c of v) verwerk(c); });
-  vang.addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); if (e.key === 'Escape' && opt.stop) opt.stop(); });
+  vang.addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); if (e.key === 'Escape' && opt.stop) opt.stop();
+    if (e.key === 'Backspace' && opt.echt) { e.preventDefault(); terug(); } });
   const focus = () => { if (!T.klaar) { try { vang.focus({ preventScroll: true }); } catch (e) { vang.focus(); } } };
   vang.addEventListener('blur', () => { if (!T.klaar && TYP === T) knopFocus.hidden = false; });
   vang.addEventListener('focus', () => { knopFocus.hidden = true; });
   houder.querySelector('.typvak').addEventListener('click', focus);
   T.focus = focus; T.stop = () => { T.klaar = true; clearInterval(T.klok); clearTimeout(T.stil); clearInterval(T.haasKlok); };
-  T.verwerk = verwerk; T.stats = stats;
+  T.verwerk = verwerk; T.stats = stats; T.terug = terug;
   zetHuidig(); toonHulp(false); setTimeout(focus, 30);
   return T;
 }
@@ -177,18 +189,20 @@ function sneltoetsSessie(houder, items, klaar) {
 function regenSpel(houder, klaar) {
   stopTyp();
   const set = mijnTekens(); let ws = woordenMet(set).filter(w => w.length >= 2); if (ws.length < 8) ws = ws.concat(Array.from({ length: 12 }, () => drill([...set].filter(c => /[a-z]/.test(c)), 3).replace(/ /g, '')));
-  houder.innerHTML = '<div class="regen"><div class="typstat"><span>Punten <b id="rgP">0</b></span><span>Levens <b id="rgL">♥♥♥</b></span><span class="zacht">Typ het woord voordat het de grond raakt</span></div><div class="regenveld" id="rgV"><div class="rgbuf" id="rgB"></div></div><textarea id="vang" class="vang" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ hier"></textarea><button class="weg" id="rgFocus" hidden>Klik hier en typ verder</button></div>';
+  // "minder beweging" aan: woorden vallen niet, maar staan stil en vervagen langzaam (Sander 11-12, ronde 5)
+  const rustig = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  houder.innerHTML = '<div class="regen"><div class="typstat"><span>Punten <b id="rgP">0</b></span><span>Levens <b id="rgL" aria-hidden="true">♥♥♥</b><span class="srtekst" id="rgLtal">3</span></span><span class="zacht">' + (rustig ? 'Typ het woord voordat het verdwijnt' : 'Typ het woord voordat het de grond raakt') + '</span><button class="knop zacht klein" id="rgPauze" type="button">Pauze (Esc)</button></div><div class="regenveld' + (rustig ? ' rustig' : '') + '" id="rgV"><div class="rgpauze" id="rgPz" hidden><p>Pauze</p><button class="knop" id="rgVerder" type="button">Verder</button></div><div class="rgbuf" id="rgB"></div></div><textarea id="vang" class="vang" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ hier"></textarea><button class="weg" id="rgFocus" hidden>Klik hier en typ verder</button></div>';
   const veld = houder.querySelector('#rgV'), vang = houder.querySelector('#vang'), buf = houder.querySelector('#rgB');
   const G = { woorden: [], buf: '', punten: 0, levens: 3, tempo: 28, volgende: 0, t0: performance.now(), vorige: performance.now(), raak: 0, klaar: false, raf: 0 };
-  const nieuwWoord = () => { const w = kies(ws); const el = document.createElement('span'); el.className = 'rgw'; el.textContent = w; el.style.left = (5 + Math.random() * 70) + '%'; veld.appendChild(el); G.woorden.push({ w, el, y: -30 }); };
+  const nieuwWoord = () => { const w = kies(ws); const el = document.createElement('span'); el.className = 'rgw'; el.textContent = w; el.style.left = (5 + Math.random() * 70) + '%'; veld.appendChild(el); if (rustig) el.style.top = (8 + Math.random() * 62) + '%'; G.woorden.push({ w, el, y: -30 }); };
   const stop = () => { if (G.klaar) return; G.klaar = true; cancelAnimationFrame(G.raf); vang.blur(); S.regen = Math.max(S.regen || 0, G.punten); bewaar(); klaar({ punten: G.punten, woorden: G.raak }); };
   const stap = (nu) => {
-    if (G.klaar) return; const dt = Math.min(100, nu - G.vorige) / 1000; G.vorige = nu;
+    if (G.klaar || G.pauze) return; const dt = Math.min(100, nu - G.vorige) / 1000; G.vorige = nu;
     if (nu >= G.volgende) { nieuwWoord(); G.volgende = nu + Math.max(900, 2600 - G.raak * 60); }
     const h = veld.clientHeight;
     for (const x of G.woorden.slice()) {
-      x.y += G.tempo * dt; x.el.style.transform = 'translateY(' + x.y + 'px)';
-      if (x.y > h - 40) { x.el.remove(); G.woorden.splice(G.woorden.indexOf(x), 1); G.levens--; piep('fout'); houder.querySelector('#rgL').textContent = '♥'.repeat(Math.max(0, G.levens)) || '-'; if (G.levens <= 0) { stop(); return; } }
+      x.y += G.tempo * dt; if (rustig) x.el.style.opacity = String(Math.max(.15, 1 - .85 * Math.max(0, x.y) / (h - 40))); else x.el.style.transform = 'translateY(' + x.y + 'px)';
+      if (x.y > h - 40) { x.el.remove(); G.woorden.splice(G.woorden.indexOf(x), 1); G.levens--; piep('fout'); houder.querySelector('#rgL').textContent = '♥'.repeat(Math.max(0, G.levens)) || '-'; houder.querySelector('#rgLtal').textContent = String(Math.max(0, G.levens)); if (G.levens <= 0) { stop(); return; } }
     }
     G.raf = requestAnimationFrame(stap);
   };
@@ -203,11 +217,17 @@ function regenSpel(houder, klaar) {
     buf.textContent = G.buf;
   };
   vang.addEventListener('input', e => { if (e.isComposing) return; const v = vang.value; vang.value = ''; for (const c of v) teken(c); });
-  vang.addEventListener('keydown', e => { if (e.key === 'Backspace') { G.buf = G.buf.slice(0, -1); buf.textContent = G.buf; } if (e.key === 'Tab') e.preventDefault(); });
+  const pz = houder.querySelector('#rgPz');
+  const pauze = () => { if (G.klaar || G.pauze) return; G.pauze = performance.now(); cancelAnimationFrame(G.raf); pz.hidden = false; houder.querySelector('#rgVerder').focus(); };
+  const verder = () => { if (G.klaar || !G.pauze) return; const nu = performance.now(); G.volgende += nu - G.pauze; G.vorige = nu; G.pauze = 0; pz.hidden = true; vang.focus(); G.raf = requestAnimationFrame(stap); };
+  houder.querySelector('#rgPauze').onclick = e => { e.stopPropagation(); pauze(); };
+  houder.querySelector('#rgVerder').onclick = e => { e.stopPropagation(); verder(); };
+  houder.querySelector('#rgVerder').addEventListener('keydown', e => { if (e.key === 'Escape') verder(); });
+  vang.addEventListener('keydown', e => { if (e.key === 'Backspace') { G.buf = G.buf.slice(0, -1); buf.textContent = G.buf; } if (e.key === 'Tab') e.preventDefault(); if (e.key === 'Escape') { e.preventDefault(); pauze(); } });
   const knop = houder.querySelector('#rgFocus');
-  vang.addEventListener('blur', () => { if (!G.klaar) knop.hidden = false; });
+  vang.addEventListener('blur', () => { if (!G.klaar && !G.pauze) knop.hidden = false; });
   vang.addEventListener('focus', () => { knop.hidden = true; });
-  houder.querySelector('.regen').addEventListener('click', () => vang.focus());
-  TYP = { stop: () => { G.klaar = true; cancelAnimationFrame(G.raf); }, verwerk: c => teken(c), G };
+  houder.querySelector('.regen').addEventListener('click', () => { if (!G.pauze) vang.focus(); });
+  TYP = { stop: () => { G.klaar = true; cancelAnimationFrame(G.raf); }, verwerk: c => { if (!G.pauze) teken(c); }, G, pauze, verder, rustig };
   vang.focus(); G.raf = requestAnimationFrame(stap);
 }

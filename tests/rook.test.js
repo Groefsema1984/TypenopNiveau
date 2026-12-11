@@ -87,6 +87,13 @@ async function typAlles(p) {
       const w = await p.evaluate(() => TYP.G.woorden[0] && TYP.G.woorden[0].w); if (w) await p.keyboard.type(w); await wacht(100);
       await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-regen.png') });
       assert.ok(await p.evaluate(() => TYP.G.raak) >= (w ? 1 : 0), 'woordenregen: woord weggetypt');
+      // pauze met Esc: woorden staan stil, Verder gaat door; levens ook als getal voor de schermlezer
+      await p.focus('#vang'); await p.keyboard.press('Escape'); await wacht(100);
+      const pz = await p.evaluate(() => ({ pauze: !!TYP.G.pauze, zicht: !document.querySelector('#rgPz').hidden, y: TYP.G.woorden.map(x => x.y).join() }));
+      await wacht(400); const pz2 = await p.evaluate(() => TYP.G.woorden.map(x => x.y).join());
+      assert.ok(pz.pauze && pz.zicht && pz.y === pz2, 'woordenregen: pauze met Esc ' + JSON.stringify(pz));
+      await p.click('#rgVerder'); await wacht(100); assert.ok(!(await p.evaluate(() => TYP.G.pauze)), 'woordenregen: verder na pauze');
+      assert.equal(await p.evaluate(() => document.querySelector('#rgLtal').textContent), String(await p.evaluate(() => TYP.G.levens)), 'woordenregen: levens als getal');
       await p.evaluate(() => { TYP.G.levens = 1; TYP.G.woorden.forEach(x => x.y = 9999); }); await wacht(300);
       if (await p.$('#rgThuis')) await p.click('#rgThuis');
       // letterparen (training + kaart op het overzicht) en eigen tekst
@@ -187,6 +194,45 @@ async function typAlles(p) {
       assert.ok(await p.$('.feest.pauze'), 'pauzemelding na 20 minuten');
       await p.screenshot({ path: path.join(MAP, 'typen-pauze.png') });
       await p.click('#pzOk'); assert.ok(!(await p.$('.feest.pauze')), 'pauzemelding weg');
+      // ronde 4: dagdoel-ring, "Echt typen" (fout blijft staan, verbeteren met Backspace) en de aangepaste norm in de dyslexiemodus
+      await p.evaluate(() => { S.les.l28 = { ok: true, st: 1, apm: 0, nk: 0, n: 1 }; go('home'); }); await wacht(50);
+      assert.ok(await p.$('.dagdoel svg'), 'dagdoel: ring op het overzicht');
+      assert.ok(await p.$('#naarEcht'), 'echt typen: knop na les 28');
+      await p.click('#naarEcht'); await wacht(50);
+      { const t = await p.evaluate(() => TYP.tekst); const fout = t[1] === 'q' ? 'z' : 'q';
+        await p.keyboard.type(t[0]); await p.keyboard.type(fout); await p.keyboard.type(t[2]);
+        const tus = await p.evaluate(() => ({ i: TYP.i, mis: TYP.mis.size, rood: document.querySelectorAll('.c.echtfout').length }));
+        assert.ok(tus.i === 3 && tus.mis === 1 && tus.rood === 1, 'echt typen: fout blijft rood staan en je typt door ' + JSON.stringify(tus));
+        await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace');
+        assert.ok(await p.evaluate(() => TYP.i === 1 && TYP.mis.size === 0 && TYP.verbeterd === 1), 'echt typen: Backspace verbetert');
+        for (const c of t.slice(1)) { if (c === '\n') await p.keyboard.press('Enter'); else await p.keyboard.type(c); } }
+      await wacht(300);
+      assert.ok(await p.evaluate(() => S.echt === 1 && /zelf verbeterd/.test(document.querySelector('.tussen p').textContent)), 'echt typen: klaar met 1 verbeterde fout');
+      // ronde 2: luistertypen (stem zegt alleen de zin, de zin staat pas na het nakijken op het scherm) en zelf schrijven (niets bewaard)
+      await p.evaluate(() => { window.__gezegd = []; aoedeLees = (st) => { window.__gezegd.push(st.map(x => x.t).join('|')); }; go('home'); }); await wacht(50);
+      assert.ok(await p.$('#naarLuister') && await p.$('#naarSchrijf'), 'luistertypen en zelf schrijven op het overzicht');
+      await p.click('#naarLuister'); await wacht(50);
+      for (let k = 0; k < 5; k++) {
+        await p.click('#lsLuister'); const zin = await p.evaluate(() => window.__gezegd[window.__gezegd.length - 1]);
+        assert.ok(zin && !(await p.evaluate(z => document.querySelector('.wrap').innerText.includes(z), zin)), 'luistertypen: zin niet zichtbaar voor het nakijken');
+        await p.keyboard.type(k === 0 ? zin.replace(/\.$/, '') + 'x.' : zin); await p.keyboard.press('Enter'); await wacht(30);
+        if (k === 0) assert.ok(await p.$('.lsfout'), 'luistertypen: fout woord rood');
+        else assert.ok(!(await p.$('.lsfout')), 'luistertypen: goede zin helemaal groen');
+        await p.keyboard.press('Enter'); await wacht(30);
+      }
+      assert.ok(await p.evaluate(() => S.luister === 1 && !!document.querySelector('#lsNog')), 'luistertypen: ronde klaar');
+      assert.ok(await p.evaluate(() => window.__gezegd.every(t => !/\p{Extended_Pictographic}/u.test(t) && !t.includes('|'))), 'luistertypen: stem zegt alleen de zin');
+      await p.evaluate(() => go('schrijf')); await wacht(50); await p.click('[data-ond="0"]'); await wacht(50);
+      await p.keyboard.type('Geheimzin over mijn dag op het strand.'); await wacht(300);
+      assert.ok(/[1-9]/.test(await p.evaluate(() => document.querySelector('#swKlok').textContent)), 'zelf schrijven: klok loopt');
+      await p.evaluate(() => TYP.W.einde()); await wacht(50);
+      assert.ok(await p.evaluate(() => S.schrijf === 1 && !JSON.stringify(localStorage).includes('Geheimzin') && /woorden/.test(document.body.innerText)), 'zelf schrijven: niets bewaard, wel woorden geteld');
+      await p.evaluate(() => { S.leessteun = true; go('diploma', 'B'); }); await wacht(50);
+      assert.ok(/minstens 75 aanslagen per minuut/.test(await p.evaluate(() => document.querySelector('.eisen').textContent)), 'dyslexiemodus: aangepaste norm B 75');
+      await p.evaluate(() => { S.diplomas.C = { t: Date.now(), apm: 112, nk: 96, naam: 'Accent', norm: 110 }; go('certificaat', 'C'); }); await wacht(50);
+      assert.ok(/Aangepaste norm van Op Niveau: 110/.test(await p.evaluate(() => document.querySelector('.certificaat').textContent)), 'diploma: aangepaste norm vermeld');
+      await p.evaluate(() => { S.leessteun = false; go('diploma', 'B'); }); await wacht(50);
+      assert.ok(/minstens 120 aanslagen per minuut/.test(await p.evaluate(() => document.querySelector('.eisen').textContent)), 'zonder dyslexiemodus: norm B 120');
       await p.close();
     }
     // op school (staat uit tot de lancering): inloggen met de inlogcode, bijnaam blijft op het apparaat, uitgelogd bij 401

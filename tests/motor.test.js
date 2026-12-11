@@ -148,4 +148,20 @@ const st3 = X.lesStappen('l8'); ok(st3.some(s => s.titel === 'Jouw lastige toets
   const map = path.join(__dirname, '..', 'src'), bestanden = fs.readdirSync(map).filter(f => /\.(js|html|css)$/.test(f)).map(f => path.join(map, f)).concat([path.join(__dirname, '..', 'tools', 'zoekpaginas', 'inhoud.mjs')]);
   for (const f of bestanden) { const m = fs.readFileSync(f, 'utf8').match(/[a-zà-ÿ]*(hang|hing)[a-zà-ÿ]*/gi) || []; ok(!m.some(w => /^(af|op|samen|onderuit|neer|vast|aan|uit|rond|bij)?(hangen|hangt|hang|hing|hingen|gehangen|hanger)$/i.test(w)), path.basename(f) + ': vorm van "hangen" gevonden: ' + m.join(', ')); }
 }
+// ronde 8: vingerkleuren ook bij kleurenblindheid uit elkaar te houden (Machado e.a. 2009, ΔE in CIELAB), en letters leesbaar
+{
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.css'), 'utf8');
+  const kl = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const m = css.match(new RegExp('\\.v' + i + '\\{background:#([0-9A-Fa-f]{6})\\}')); ok(m, 'vingerkleur v' + i + ' gevonden'); return [0, 2, 4].map(k => parseInt(m[1].slice(k, k + 2), 16) / 255); });
+  const lin = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4, tos = c => { c = Math.max(0, Math.min(1, c)); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
+  const M = { deut: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]], prot: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]], trit: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]] };
+  const sim = (c, m) => { const l = c.map(lin); return m.map(r => tos(r[0] * l[0] + r[1] * l[1] + r[2] * l[2])); };
+  const lab = c => { const [r, g, b] = c.map(lin), f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; const X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, Y = 0.2126 * r + 0.7152 * g + 0.0722 * b, Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883; return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))]; };
+  const paren = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3], [4, 5], [4, 6], [4, 7], [5, 6], [5, 7], [6, 7], [3, 4], [0, 7]];
+  for (const [naam, m] of [['normaal', null], ['deuteranopie', M.deut], ['protanopie', M.prot], ['tritanopie', M.trit]]) {
+    const L = kl.map(c => lab(m ? sim(c, m) : c));
+    for (const [i, j] of paren) { const d = Math.hypot(L[i][0] - L[j][0], L[i][1] - L[j][1], L[i][2] - L[j][2]); ok(d >= 10, 'vingerkleuren v' + i + ' en v' + j + ' lijken te veel op elkaar bij ' + naam + ' (ΔE ' + d.toFixed(1) + ')'); }
+  }
+  const Ylum = c => { const [r, g, b] = c.map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, tekst = Ylum([0x3b / 255, 0x42 / 255, 0x57 / 255]);   // letterkleur van .toets
+  for (const c of kl) ok((Ylum(c) + 0.05) / (tekst + 0.05) >= 4.5, 'letter op vingerkleur leesbaar (contrast)');
+}
 console.log('motortest geslaagd (' + n + ' controles)');

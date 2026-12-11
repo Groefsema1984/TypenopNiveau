@@ -111,3 +111,7 @@ Overige examenteksten zijn verhalen of voorbeelden zonder feiten (namen, bedrage
 - Kaart "Blind typen en trainingen": in hoeveel van de laatste rondes het kind (bijna) niet naar het toetsenbord keek (kijkmeter, uit S.kijkRecent) en het aantal rondes per training.
 - Kaart "Zo helpt u thuis" met drie tips. Steun die zelfstandigheid helpt, werkt beter dan meekijken en verbeteren (Patall, Cooper & Robinson, 2008).
 - Alles uit getallen die al op het apparaat staan; niets nieuws bewaard of verstuurd.
+
+## Verbeterronde 8 (11-12-2026): vingerkleuren voor kleurenblinde kinderen
+
+Ongeveer 1 op de 12 jongens en 1 op de 200 meisjes ziet rood en groen minder goed (Birch 2012). In het oude palet waren bij deuteranopie de ringvinger en middelvinger van de rechterhand bijna gelijk (kleurverschil ΔE 1,8). Het nieuwe zachte palet houdt dezelfde kleurfamilies, maar buurvingers verschillen nu minstens ΔE 10 bij normaal zien, deuteranopie, protanopie en tritanopie (simulatie volgens Machado, Oliveira en Fernandes 2009). De motortest controleert dit bij elke wijziging, en ook dat de letters op de toetsen een contrast van minstens 4,5 hebben.

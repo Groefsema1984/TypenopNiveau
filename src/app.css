@@ -195,7 +195,8 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}
 .toets.mod{font-size:clamp(9px,1.1vw,12px);color:#5B6478;background:#F7F8FB}
 .toets.leeg{opacity:.5}
 .toets.streep::after{content:"";position:absolute;bottom:5px;width:28%;height:2px;border-radius:2px;background:currentColor;opacity:.6}
-.v0{background:#F9D5E5}.v1{background:#FDE2C4}.v2{background:#FFF1B8}.v3{background:#D3F0D8}.v4{background:#CDEBF5}.v5{background:#D9DDF8}.v6{background:#E9D9F7}.v7{background:#F6D3D9}.v8{background:#E6E8EE}
+/* vingerkleuren (ronde 8): ook bij kleurenblindheid uit elkaar te houden; tests/motor.test.js rekent dit na */
+.v0{background:#E6CDEA}.v1{background:#F1CDB1}.v2{background:#F8F6BF}.v3{background:#D9F2DB}.v4{background:#C2F4F4}.v5{background:#D1D6FA}.v6{background:#B9B0DD}.v7{background:#F1C6CA}.v8{background:#E6E8EE}
 .toets.mod.v0,.toets.mod.v7{background:#F7F8FB}
 .toets.nieuw{outline:3px solid var(--acc);outline-offset:-1px}
 .toets.doel{background:var(--acc)!important;color:#fff;transform:translateY(1px);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
@@ -258,7 +259,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}
 .cnaam{font:800 40px var(--kop);border-bottom:2px solid var(--lijn);padding:0 30px 6px}
 .cdatum{font-weight:700}
 @media print{.topnav,.onder,.geenprint{display:none!important}body{background:#fff}.wrap{padding:0}.certificaat{border:0;box-shadow:none}}
-.handen .vg.v0{fill:#F9D5E5}.handen .vg.v1{fill:#FDE2C4}.handen .vg.v2{fill:#FFF1B8}.handen .vg.v3{fill:#D3F0D8}.handen .vg.v4{fill:#CDEBF5}.handen .vg.v5{fill:#D9DDF8}.handen .vg.v6{fill:#E9D9F7}.handen .vg.v7{fill:#F6D3D9}.handen .vg.v8{fill:#E6E8EE}
+.handen .vg.v0{fill:#E6CDEA}.handen .vg.v1{fill:#F1CDB1}.handen .vg.v2{fill:#F8F6BF}.handen .vg.v3{fill:#D9F2DB}.handen .vg.v4{fill:#C2F4F4}.handen .vg.v5{fill:#D1D6FA}.handen .vg.v6{fill:#B9B0DD}.handen .vg.v7{fill:#F1C6CA}.handen .vg.v8{fill:#E6E8EE}
 .handen .vg.doel{fill:var(--acc)}
 .nieuwe.veel{gap:8px}.nieuwe.veel .toets.groot{width:48px;height:48px;font-size:22px}
 .nt{max-width:130px;text-align:center}

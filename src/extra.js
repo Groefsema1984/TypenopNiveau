@@ -228,14 +228,16 @@ function schEigen() {
 // Nederlands heeft é, è, ë, ï, ö en ü nodig (één, ideeën, België, reünie). Op de meeste schoolcomputers en Chromebooks
 // typ je die met een "dode toets": eerst ' (accent aigu), ` (accent grave) of " (trema), daarna de letter.
 // Op een toetsenbord zonder dode toetsen komen de twee tekens los binnen; ook dat telt als goed (zie typ.js).
-const ACCENT = { 'é': { dood: "'", basis: 'e' }, 'è': { dood: '`', basis: 'e' }, 'ë': { dood: '"', basis: 'e' }, 'ï': { dood: '"', basis: 'i' }, 'ö': { dood: '"', basis: 'o' }, 'ü': { dood: '"', basis: 'u' } };
+const ACCENT = { 'é': { dood: "'", basis: 'e' }, 'è': { dood: '`', basis: 'e' }, 'ë': { dood: '"', basis: 'e' }, 'ï': { dood: '"', basis: 'i' }, 'ö': { dood: '"', basis: 'o' }, 'ü': { dood: '"', basis: 'u' }, 'Ü': { dood: '"', basis: 'U' } };
 for (const [c, a] of Object.entries(ACCENT)) if (!TEKEN[c]) TEKEN[c] = { k: a.dood === '`' ? '`' : "'", v: a.dood === '`' ? 0 : 7, shift: a.dood === '"', accent: a };
 const accentOpen = () => lesKlaar('l23');
 function accentUitleg(t) { const a = ACCENT[t]; return a ? 'De ' + t + ' typ je zo: eerst ' + (a.dood === '"' ? 'het aanhalingsteken " (Shift + \')' : a.dood === '`' ? 'de ` (linksboven)' : "de ' (rechterpink)") + ', dan de ' + a.basis + '.' : ''; }
 const ACCENT_WOORDEN = ['één', 'café', 'ideeën', 'België', 'reünie', 'knieën', 'zeeën', 'ruïne', 'coördinator', 'crème', 'scène', 'patiënt', 'naïef', 'beëindigen', 'geïnteresseerd', 'financiën'];
-const ACCENT_ZINNEN = ['Ik heb één idee, maar jij hebt twee ideeën.', 'Wij gaan op vakantie naar België.', 'In het café drinken we thee.', 'Morgen is de reünie van de klas.', 'De patiënt zit in de wachtkamer.', 'Op de heuvel staat de ruïne van een kasteel.', 'Mijn knieën doen pijn van het voetballen.', 'Ben jij geïnteresseerd in sterren?', 'De film heeft een spannende scène.', 'Hè, wat jammer!'];
+// namen met een trema (verbeterronde 3): ook die moet je goed kunnen typen
+const ACCENT_NAMEN = ['Zoë', 'Chloë', 'Noël', 'Joël', 'Ünal'];
+const ACCENT_ZINNEN = ['Zoë en Ünal fietsen samen naar school.', 'Noël woont in België.', 'Chloë drinkt thee in het café.', 'Joël heeft één broer en twee zussen.', 'Ik heb één idee, maar jij hebt twee ideeën.', 'Wij gaan op vakantie naar België.', 'In het café drinken we thee.', 'Morgen is de reünie van de klas.', 'De patiënt zit in de wachtkamer.', 'Op de heuvel staat de ruïne van een kasteel.', 'Mijn knieën doen pijn van het voetballen.', 'Ben jij geïnteresseerd in sterren?', 'De film heeft een spannende scène.', 'Hè, wat jammer!'];
 function accentTekst(lengte) {
-  let s = 'é é é ë ë ë ' + schud(ACCENT_WOORDEN).slice(0, 8).join(' ');
+  let s = 'é é é ë ë ë ' + schud(ACCENT_WOORDEN).slice(0, 6).concat(schud(ACCENT_NAMEN).slice(0, 2)).join(' ');
   for (const z of schud(ACCENT_ZINNEN)) { if (s.length >= lengte) break; s += ' ' + z; }
   return s;
 }

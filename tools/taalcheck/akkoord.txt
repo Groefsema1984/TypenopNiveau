@@ -20,6 +20,8 @@ MORFOLOGIK_RULE_NL_NL | fjf | Hoe werkt het? Uw kind typt rijtjes als "fff jjj f
 MORFOLOGIK_RULE_NL_NL | is-gelijk | Plus en is-gelijk zitten rechtsboven, procent boven de 5 en het sterretje boven de 8.
 MORFOLOGIK_RULE_NL_NL | jfj | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
 MORFOLOGIK_RULE_NL_NL | jjj | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
+MORFOLOGIK_RULE_NL_NL | klassenkas | De klassenkas
+MORFOLOGIK_RULE_NL_NL | klassenkas | Iedere leerling doet 2 euro in de klassenkas voor het eindfeest. Met 28 leerlingen is dat 28 x 2 = 56 euro. De versiering kost 18 euro en het drinken 24 euro. E
 MORFOLOGIK_RULE_NL_NL | lestoets | Doel voor de lestoets:
 MORFOLOGIK_RULE_NL_NL | lestoets | Doel voor de lestoets: 90% goed, in je eigen tempo
 MORFOLOGIK_RULE_NL_NL | linker-Shift | Het vraagteken zit boven de / (rechterpink + linker-Shift), het uitroepteken boven de 1 (linkerpink + rechter-Shift).

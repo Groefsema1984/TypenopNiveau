@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const ctx = { console, Math, Date, JSON, Set, Object, Array, String, Number, localStorage: { getItem: () => null, setItem: () => { } }, document: {}, gezinVuil() { }, gezinEvent() { }, sync() { }, toast() { }, piep() { }, setTimeout: () => 0, speechSynthesis: { getVoices: () => [] } };
 vm.createContext(ctx);
-vm.runInContext(src('woorden.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={accentTekst,ACCENT,kijkBewaar,kijkGrens,instapNorm,lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
+vm.runInContext(src('woorden.js') + '\n' + src('examen.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={EXAMENTEKSTEN,zwaarte,examenTekst,ACCENT_WOORDEN,ACCENT_ZINNEN,ACCENT_NAMEN,LETTERPAREN,accentTekst,ACCENT,kijkBewaar,kijkGrens,instapNorm,lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
 const X = ctx.X; let n = 0;
 const ok = (v, t) => { assert.ok(v, t); n++; };
 // alle tekens in de teksten staan op het toetsenbord
@@ -103,4 +103,30 @@ const st3 = X.lesStappen('l8'); ok(st3.some(s => s.titel === 'Jouw lastige toets
   for (const [c, a] of Object.entries(X.ACCENT)) ok(X.TEKEN[c].accent === a, 'accent ' + c);
   ok(X.eigenSchoon('Één idee in België', X.bekend('l23'), true) === 'Eén idee in België', 'eigen tekst met accenten: ' + X.eigenSchoon('Één idee in België', X.bekend('l23'), true));
   X.setS(bewaard); }
+// ---------- verbeterronde 3: examenteksten, typbaarheid, verboden woorden ----------
+{ const lesTeksten = new Set(X.TEKSTEN.map(t => t.tekst)), med = a => { const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+  const mediaan = {};
+  for (const d of X.DIPLOMAS) {
+    const pool = X.EXAMENTEKSTEN[d.id], set = X.bekend(d.na); ok(pool.length >= 8, 'genoeg examenteksten voor ' + d.id);
+    for (const t of pool) { ok(!lesTeksten.has(t.tekst), 'examentekst komt ook in een les voor: ' + t.titel); for (const c of t.tekst) ok(set.has(c), 'examen ' + d.id + ' ' + t.titel + ': teken ' + JSON.stringify(c) + ' is dan nog niet geleerd'); ok(t.tekst.length >= 220 && t.tekst.length <= 300, 'examentekst lengte ' + t.titel); }
+    if (d.id === 'A') ok(pool.every(t => !/[0-9]/.test(t.tekst)), 'diploma A zonder cijfers');
+    const z = pool.map(t => X.zwaarte(t.tekst)); mediaan[d.id] = med(z);
+    for (const t of pool) { const v = X.zwaarte(t.tekst) / mediaan[d.id]; ok(v >= .85 && v <= 1.15, 'examen ' + d.id + ' ' + t.titel + ' wijkt te veel af in zwaarte (' + v.toFixed(2) + ')'); }
+    // een examen is minstens twee keer de norm lang; een volgend (proef)examen begint met andere teksten
+    const bewaard = JSON.parse(JSON.stringify(X.S())); X.setS(X.nieuweToestand());
+    const e1 = X.examenTekst(d.id, d.minuten * d.apm * 2), e2 = X.examenTekst(d.id, d.minuten * d.apm * 2);
+    ok(e1.length > d.minuten * d.apm * 2 && e2.length > d.minuten * d.apm * 2, 'examen ' + d.id + ' lang genoeg');
+    ok(e1.slice(0, 60) !== e2.slice(0, 60), 'volgend examen ' + d.id + ' begint met een andere tekst');
+    X.setS(bewaard);
+  }
+  ok(mediaan.A < mediaan.B && mediaan.B < mediaan.C, 'examens A, B, C worden zwaarder: ' + JSON.stringify(mediaan));
+  const gem = nv => { const z = X.TEKSTEN.filter(t => t.nv === nv).map(t => X.zwaarte(t.tekst)); return z.reduce((a, b) => a + b, 0) / z.length; };
+  ok(gem(7) >= gem(6), 'lesteksten niveau 7 zijn gemiddeld zwaarder dan niveau 6');
+  // woorden die niet in een typcursus voor kinderen horen (en Sanders regel: nooit "hangen", altijd "onthouden")
+  const VERBODEN = ['lijk', 'dood', 'doden', 'moord', 'bloed', 'sterven', 'kanker', 'seks', 'drugs', 'alcohol', 'bier', 'wijn', 'sigaret', 'roken', 'wapen', 'pistool', 'geweer', 'bom', 'oorlog', 'dom', 'stom', 'lelijk', 'idioot', 'hangen', 'hangt', 'hing', 'hingen', 'opgehangen', 'afhangen'];
+  const bronnen = { WOORDEN: X.WOORDEN, VAAK: X.VAAK, ZINNEN: X.ZINNEN, TEKSTEN: X.TEKSTEN.map(t => t.tekst), MAILS: X.MAILS, EXAMEN: Object.values(X.EXAMENTEKSTEN).flat().map(t => t.tekst), ACCENT: X.ACCENT_WOORDEN.concat(X.ACCENT_ZINNEN) };
+  for (const [naam, lijst] of Object.entries(bronnen)) for (const t of lijst) for (const w of t.toLowerCase().split(/[^a-zà-ÿ]+/)) ok(!VERBODEN.includes(w), naam + ': woord "' + w + '" hoort niet in de cursus (' + t.slice(0, 40) + ')');
+  // namen met een trema in de accenttraining
+  for (const n of X.ACCENT_NAMEN) { ok(X.ACCENT_ZINNEN.some(z => z.includes(n)), 'accentnaam ' + n + ' komt in een zin voor'); for (const c of n) ok(X.TEKEN[c], 'accentnaam ' + n + ': teken ' + c); }
+}
 console.log('motortest geslaagd (' + n + ' controles)');

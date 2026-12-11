@@ -1,4 +1,4 @@
-const BOUW = '03f7bd6c7e';
+const BOUW = '1800b8ac9b';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -434,6 +434,72 @@ const TEKSTEN = [
   { nv: 7, vo: true, titel: 'Een zakelijke e-mail', tekst: 'Een zakelijke e-mail begint met een duidelijke onderwerpregel. Houd de tekst kort: wat wil je, en wanneer heb je het nodig? Sluit af met een groet en je naam. Lees de e-mail altijd nog een keer na voordat je op Verzenden klikt.' },
   { nv: 7, vo: true, titel: 'Het stemrecht', tekst: 'In Nederland mag je stemmen vanaf je 18e. Je kiest dan wie er namens jou in de gemeenteraad, de Provinciale Staten of de Tweede Kamer komt. In 1919 kregen ook vrouwen kiesrecht. Sindsdien mag iedere volwassen Nederlander meebeslissen over de toekomst van het land.' },
 ];
+
+// ===== Examenteksten voor typdiploma A, B en C (verbeterronde 3, 11-12) =====
+// Deze teksten komen NIET in de lessen of trainingen voor: een examen is altijd een onbekende tekst.
+// Alle teksten passen bij groep 6 tot en met de middelbare school (geen teksten alleen voor volwassenen).
+// A: letters, hoofdletters en leestekens (geen cijfers). B: ook cijfers. C: alle tekens tot en met les 34.
+// De zwaarte per tekst (typbaarheid, zie hieronder) ligt per diploma dicht bij elkaar; de motortest bewaakt dat.
+// Feiten in deze teksten staan met bron in VERANTWOORDING.md.
+const EXAMENTEKSTEN = {
+  A: [
+    { titel: 'De nieuwe buren', tekst: 'Naast ons zijn nieuwe buren komen wonen. Ze hebben een zoon van mijn leeftijd en een kleine hond. Gisteren kwam de hond door een gat in de heg onze tuin in. Mijn broer en ik brachten hem terug. Nu spelen we bijna elke middag samen buiten.' },
+    { titel: 'Een regenachtige zondag', tekst: 'Het regent de hele dag, dus we blijven binnen. Papa bakt pannenkoeken en mijn zus zoekt een spel uit de kast. Ik lees een boek over een meisje dat op een schip woont. Als de zon aan het eind van de middag toch nog schijnt, gaan we samen naar het park.' },
+    { titel: 'De moestuin', tekst: 'Op school hebben we een kleine moestuin. Elke groep heeft een eigen stukje grond. Wij planten bonen, wortels en radijsjes. Om de beurt geven we water. Na een paar weken zie je de eerste blaadjes boven de grond komen. Wie had gedacht dat het zo snel zou gaan?' },
+    { titel: 'Het verloren boek', tekst: 'Mila kon haar bibliotheekboek nergens vinden. Ze keek onder haar bed, in haar tas en zelfs in de keuken. Haar moeder zei: "Kijk eens in de auto." En ja hoor, daar lag het, onder de stoel. Mila was blij, want het boek moest morgen terug naar de bibliotheek.' },
+    { titel: 'Een middag bij opa', tekst: 'Op woensdag ga ik na school naar opa. Hij woont in een oud huis met een grote tuin. We werken samen in de schuur, waar hij van hout een vogelhuisje maakt. Ik mag het verven. Daarna drinken we thee met een koekje en vertelt hij over vroeger.' },
+    { titel: 'De schoolmusical', tekst: 'Aan het eind van het jaar speelt groep acht een musical. Iedereen doet mee: sommige kinderen zingen, andere maken het decor of regelen het licht. Ik speel een kapitein op een piratenschip. De tekst ken ik al bijna uit mijn hoofd. Ik ben wel een beetje zenuwachtig!' },
+    { titel: 'Op de fiets naar school', tekst: 'Elke ochtend fiets ik met mijn vriendin naar school. We nemen de route langs het kanaal, want daar is een breed fietspad. In de winter is het soms nog donker als we vertrekken. Dan zetten we onze lampjes aan en dragen we een jas die goed opvalt.' },
+    { titel: 'Een dag aan het strand', tekst: 'Vorige zomer gingen we met het hele gezin naar het strand. Mijn broertje bouwde een zandkasteel met een gracht eromheen. Ik zocht schelpen en vond er een die helemaal roze was. Toen het tij keerde, spoelde de zee het kasteel weg. Mijn broertje lachte er gewoon om.' },
+  ],
+  B: [
+    { titel: 'Het voetbaltoernooi', tekst: 'Zaterdag deden 12 teams mee aan het voetbaltoernooi van de club. Elke wedstrijd duurde 15 minuten. Ons team won 3 keer en speelde 1 keer gelijk. In de finale stonden we na 10 minuten met 2-1 achter, maar vlak voor het einde scoorden we nog 2 keer. We wonnen met 3-2!' },
+    { titel: 'De klassenreis', tekst: 'Op dinsdag vertrekt de bus om 8.15 uur van het schoolplein. Neem een lunchpakket, een regenjas en goede schoenen mee. We fietsen 25 kilometer door het bos en logeren 2 nachten in een kampeerboerderij. Donderdag zijn we rond 16.00 uur weer terug op school.' },
+    { titel: 'Sparen voor een fiets', tekst: 'Daan wil een nieuwe fiets. Die kost 240 euro. Hij heeft al 95 euro op zijn spaarrekening. Elke week krijgt hij 5 euro zakgeld, en met de krantenwijk verdient hij 15 euro per week. Als hij alles spaart, heeft hij in ongeveer 7 weken genoeg geld bij elkaar.' },
+    { titel: 'De kerstmarkt', tekst: 'Groep 7 en 8 organiseren een kerstmarkt in de aula. Er staan 14 kraampjes met zelfgemaakte kaarten, koekjes en kerststukjes. Een beker warme chocolademelk kost 1 euro. Aan het eind van de avond telden we de opbrengst: 356 euro voor het goede doel van de school.' },
+    { titel: 'Een week weerbericht', tekst: 'Maandag wordt het 6 graden met veel wind. Dinsdag en woensdag blijft het droog en schijnt soms de zon, met 8 tot 9 graden. Donderdag komt er regen: op sommige plaatsen valt 20 millimeter. Vanaf vrijdag wordt het kouder. In de nacht kan het vriezen, tot 3 graden onder nul.' },
+    { titel: 'De sponsorloop', tekst: 'Bij de sponsorloop liepen 186 kinderen mee. Elk rondje om het park is 800 meter. Lotte liep 9 rondjes en haalde 45 euro op. De hele school liep samen bijna 1400 rondjes. Met het geld kopen we nieuwe spullen voor het schoolplein, zoals een tafeltennistafel en 6 hockeysticks.' },
+    { titel: 'Een recept voor pannenkoeken', tekst: 'Voor 4 personen heb je 250 gram bloem, 2 eieren en een halve liter melk nodig. Doe de bloem in een kom en maak een kuiltje in het midden. Breek de eieren erin en roer er beetje bij beetje de melk door. Bak de pannenkoeken in ongeveer 3 minuten goudbruin.' },
+    { titel: 'De bibliotheek', tekst: 'De bibliotheek in onze wijk is open van dinsdag tot en met zaterdag, van 10.00 tot 17.00 uur. Je mag 8 boeken tegelijk lenen, voor 3 weken. Kinderen tot 18 jaar betalen niets. Op woensdagmiddag leest iemand voor in de kinderhoek. Iedereen is welkom.' },
+    { titel: 'Het zwemdiploma', tekst: 'Voor zwemdiploma A leer je onder andere op je buik en op je rug zwemmen. Je zwemt ook een stuk met kleren aan, zodat je weet hoe dat voelt. Sem had 42 lessen nodig. Op 1 juni deed hij examen, samen met 11 andere kinderen. Ze slaagden allemaal.' },
+    { titel: 'De verhuizing', tekst: 'Over 3 weken verhuizen we naar een huis met 4 slaapkamers. Mijn kamer is 3 meter breed en 4 meter lang. Mama heeft 60 dozen gekocht. Elke avond pakken we er een paar in. Op de dag zelf komen 5 vrienden helpen. Om 9 uur staat de verhuiswagen voor de deur.' },
+  ],
+  C: [
+    { titel: 'Een e-mail aan de schoolkrant', tekst: 'Beste redactie, ik wil graag een stuk schrijven voor de schoolkrant (ongeveer 300 woorden). Het gaat over de sponsorloop van 12 april: we haalden samen 2.150 euro op! U kunt mij bereiken via schoolkrant@voorbeeldschool.nl. Met vriendelijke groet, Fleur uit groep 8.' },
+    { titel: 'Rekenen met procenten', tekst: 'In de klas zitten 25 leerlingen. Van hen komt 40% met de fiets naar school, dat zijn er 10. Nog eens 12% komt lopend (3 leerlingen) en de rest komt met de bus of de auto. Reken maar na: 10 + 3 = 13, dus 25 - 13 = 12 leerlingen gebruiken de bus of de auto.' },
+    { titel: 'De spelregels', tekst: 'Spelregels voor het bordspel (2 tot 4 spelers, vanaf 8 jaar): elke speler krijgt 5 kaarten. Gooi je een 6, dan mag je nog een keer. Kom je op een vakje met een * (sterretje), dan pak je een extra kaart. Wie als eerste het eindvak haalt, wint. Met 2 spelers duurt een spel ongeveer 30 minuten.' },
+    { titel: 'Een wachtwoord maken', tekst: 'Een sterk wachtwoord is lang en moeilijk te raden. Gebruik minstens 12 tekens, met hoofdletters, cijfers en tekens zoals # of &. Een voorbeeld: Fiets#Regen_Boek12. Gebruik nooit je naam of je geboortedatum. En deel je wachtwoord met niemand, ook niet met je beste vriend (of vriendin).' },
+    { titel: 'Het werkstuk', tekst: 'Mijn werkstuk gaat over walvissen. Het heeft 4 hoofdstukken: (1) soorten, (2) voedsel, (3) leefgebied en (4) bedreigingen. Ik gebruik minstens 3 bronnen, zoals boeken en betrouwbare websites. Op de laatste pagina komt mijn bronnenlijst. Inleveren mag tot en met vrijdag 16.00 uur.' },
+    { titel: 'De klassenkas', tekst: 'Iedere leerling doet 2 euro in de klassenkas voor het eindfeest. Met 28 leerlingen is dat 28 x 2 = 56 euro. De versiering kost 18 euro en het drinken 24 euro. Er blijft dus 56 - 18 - 24 = 14 euro over. Daarvan kopen we een cadeau voor de juf (dat is een geheim!).' },
+    { titel: 'Een korte handleiding', tekst: 'Zo maak je een nieuw document: open het programma, klik op Bestand en kies Nieuw. Geef het een duidelijke naam, bijvoorbeeld werkstuk_walvissen_v1. Sla je werk vaak op met Ctrl + S. Wil je een woord dikgedrukt maken? Selecteer het en druk op Ctrl + B. Handig, toch?' },
+    { titel: 'Het sportverslag', tekst: 'Uitslag schoolhockey (zaterdag): Groep 7A - Groep 7B werd 4-2. Topscorer was Noor met 3 doelpunten (& 1 assist). In de tweede helft regende het hard, maar beide teams bleven sportief. De volgende wedstrijd is op 18 maart om 10.30 uur. Kom je ook kijken? Neem een paraplu mee!' },
+    { titel: 'Een uitnodiging', tekst: 'Uitnodiging! Op vrijdag 21 juni geven we een afscheidsfeest voor groep 8. Tijd: 19.00 - 22.00 uur. Plaats: de aula van school. Neem iets lekkers mee voor het buffet (geen noten, want 2 kinderen zijn allergisch). Laat voor 14 juni weten of je komt via feest@voorbeeldschool.nl.' },
+    { titel: 'Een proef met water', tekst: 'Proef: hoe snel smelt ijs? Leg 3 ijsblokjes van 20 gram op 3 plekken: in de zon, in de schaduw en in de koelkast. Kijk elke 10 minuten. Noteer de tijd in een tabel, bijvoorbeeld zon = 25 min. Voorspelling: in de zon smelt het ijs het snelst (want daar is het het warmst).' },
+    { titel: 'Een bericht aan de klas', tekst: 'Hoi allemaal! Morgen hebben we de 1e les van het project #duurzaam. Neem een lege pot of fles mee (schoon graag). We gaan er een plantenbak van maken. Vergeet ook je gymspullen niet: gym is om 13.15 uur. Vragen? Stuur een berichtje naar de juf of naar mij. Groetjes, Sem :-)' },
+    { titel: 'De schoolbieb', tekst: 'Nieuw in de schoolbieb: 45 boeken voor groep 6 tot en met 8 (strips, informatieboeken & spannende verhalen). Lenen kan op maandag en donderdag in de grote pauze. Je mag 2 boeken tegelijk meenemen, voor 14 dagen. Lever je te laat in? Dan krijg je een herinnering, geen boete.' },
+  ],
+};
+// typbaarheid (naar de Typability Index, Williams e.a.): hoe zwaar een tekst is om te typen.
+// Hoger = zwaarder: veel lettergrepen per woord, weinig kleine letters (hoofdletters, cijfers, tekens), weinig veelgebruikte woorden.
+function zwaarte(tekst) {
+  const tekens = [...tekst].filter(c => c !== ' ' && c !== '\n'); if (!tekens.length) return 0;
+  const klein = tekens.filter(c => /[a-zà-ÿ]/.test(c)).length / tekens.length;
+  const woorden = tekst.split(/\s+/).map(w => w.replace(/[^A-Za-zÀ-ÿ]/g, '').toLowerCase()).filter(Boolean);
+  const vaak = new Set(VAAK.map(w => w.toLowerCase()));
+  const lg = woorden.reduce((a, w) => a + Math.max(1, (w.match(/[aeiouyà-ÿ]+/g) || []).length), 0) / (woorden.length || 1);
+  const fr = woorden.filter(w => vaak.has(w)).length / (woorden.length || 1);
+  return Math.round(10 * (10 * lg + 100 * (1 - klein) + 10 * (1 - fr))) / 10;
+}
+// kies examenteksten: eerst teksten die je nog niet in een examen of proefexamen zag
+function examenTekst(id, minTekens) {
+  const pool = EXAMENTEKSTEN[id]; S.exGezien = S.exGezien || {}; const gezien = new Set(S.exGezien[id] || []);
+  const volgorde = schud(pool.filter(t => !gezien.has(t.titel))).concat(schud(pool.filter(t => gezien.has(t.titel))));
+  let s = ''; const gebruikt = [];
+  for (const t of volgorde) { s += (s ? ' ' : '') + t.tekst; gebruikt.push(t.titel); if (s.length > minTekens) break; }
+  const alle = [...gezien].filter(x => !gebruikt.includes(x)).concat(gebruikt);
+  S.exGezien[id] = alle.slice(-Math.max(1, pool.length - 2));   // onthoud de laatst gebruikte teksten (alleen titels, op dit apparaat)
+  return s;
+}
 
 /* ===== Motor: toetsenbord, lessen, voortgang en slim oefenen ===== */
 
@@ -1088,14 +1154,16 @@ function schEigen() {
 // Nederlands heeft é, è, ë, ï, ö en ü nodig (één, ideeën, België, reünie). Op de meeste schoolcomputers en Chromebooks
 // typ je die met een "dode toets": eerst ' (accent aigu), ` (accent grave) of " (trema), daarna de letter.
 // Op een toetsenbord zonder dode toetsen komen de twee tekens los binnen; ook dat telt als goed (zie typ.js).
-const ACCENT = { 'é': { dood: "'", basis: 'e' }, 'è': { dood: '`', basis: 'e' }, 'ë': { dood: '"', basis: 'e' }, 'ï': { dood: '"', basis: 'i' }, 'ö': { dood: '"', basis: 'o' }, 'ü': { dood: '"', basis: 'u' } };
+const ACCENT = { 'é': { dood: "'", basis: 'e' }, 'è': { dood: '`', basis: 'e' }, 'ë': { dood: '"', basis: 'e' }, 'ï': { dood: '"', basis: 'i' }, 'ö': { dood: '"', basis: 'o' }, 'ü': { dood: '"', basis: 'u' }, 'Ü': { dood: '"', basis: 'U' } };
 for (const [c, a] of Object.entries(ACCENT)) if (!TEKEN[c]) TEKEN[c] = { k: a.dood === '`' ? '`' : "'", v: a.dood === '`' ? 0 : 7, shift: a.dood === '"', accent: a };
 const accentOpen = () => lesKlaar('l23');
 function accentUitleg(t) { const a = ACCENT[t]; return a ? 'De ' + t + ' typ je zo: eerst ' + (a.dood === '"' ? 'het aanhalingsteken " (Shift + \')' : a.dood === '`' ? 'de ` (linksboven)' : "de ' (rechterpink)") + ', dan de ' + a.basis + '.' : ''; }
 const ACCENT_WOORDEN = ['één', 'café', 'ideeën', 'België', 'reünie', 'knieën', 'zeeën', 'ruïne', 'coördinator', 'crème', 'scène', 'patiënt', 'naïef', 'beëindigen', 'geïnteresseerd', 'financiën'];
-const ACCENT_ZINNEN = ['Ik heb één idee, maar jij hebt twee ideeën.', 'Wij gaan op vakantie naar België.', 'In het café drinken we thee.', 'Morgen is de reünie van de klas.', 'De patiënt zit in de wachtkamer.', 'Op de heuvel staat de ruïne van een kasteel.', 'Mijn knieën doen pijn van het voetballen.', 'Ben jij geïnteresseerd in sterren?', 'De film heeft een spannende scène.', 'Hè, wat jammer!'];
+// namen met een trema (verbeterronde 3): ook die moet je goed kunnen typen
+const ACCENT_NAMEN = ['Zoë', 'Chloë', 'Noël', 'Joël', 'Ünal'];
+const ACCENT_ZINNEN = ['Zoë en Ünal fietsen samen naar school.', 'Noël woont in België.', 'Chloë drinkt thee in het café.', 'Joël heeft één broer en twee zussen.', 'Ik heb één idee, maar jij hebt twee ideeën.', 'Wij gaan op vakantie naar België.', 'In het café drinken we thee.', 'Morgen is de reünie van de klas.', 'De patiënt zit in de wachtkamer.', 'Op de heuvel staat de ruïne van een kasteel.', 'Mijn knieën doen pijn van het voetballen.', 'Ben jij geïnteresseerd in sterren?', 'De film heeft een spannende scène.', 'Hè, wat jammer!'];
 function accentTekst(lengte) {
-  let s = 'é é é ë ë ë ' + schud(ACCENT_WOORDEN).slice(0, 8).join(' ');
+  let s = 'é é é ë ë ë ' + schud(ACCENT_WOORDEN).slice(0, 6).concat(schud(ACCENT_NAMEN).slice(0, 2)).join(' ');
   for (const z of schud(ACCENT_ZINNEN)) { if (s.length >= lengte) break; s += ' ' + z; }
   return s;
 }
@@ -1547,23 +1615,21 @@ function schRegen() {
 }
 
 // ---------- diploma ----------
-function diplomaTekst(dp) {
-  const ts = TEKSTEN.filter(t => (dp.id === 'A' ? t.nv === 6 : t.nv >= 6) && (isVO() || !t.vo));   // basisschool: geen teksten voor volwassenen
-  let s = ''; for (const t of schud(ts)) { s += (s ? ' ' : '') + t.tekst; if (s.length > dp.minuten * dp.apm * 1.8) break; }
-  if (dp.id === 'A') s = s.replace(/[0-9]/g, '');
-  return s;
-}
-function schDiploma(id) {
+// examen: eigen examenteksten (examen.js), nooit teksten uit de lessen
+function diplomaTekst(dp) { return examenTekst(dp.id, dp.minuten * dp.apm * 2); }
+function schDiploma(id, proef) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id], open_ = lesKlaar(dp.na);
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Diploma-examen</span><h1>' + dpNaam(dp) + '</h1></div></div><div class="kaart"><p>' + esc(dpUitleg(dp)) + '</p><ul class="eisen"><li>Je typt ' + dp.minuten + ' minuten een tekst over.</li><li>Het toetsenbord op het scherm is verborgen: je typt blind.</li><li>Je haalt het diploma met minstens <b>' + dp.apm + ' aanslagen per minuut</b> en <b>' + dp.nk + '% goed</b>.</li><li class="zacht">Dit is de norm van Op Niveau. Een landelijke norm voor typen bestaat niet.</li></ul>' +
     (open_ ? '' : '<div class="melding">We raden dit examen aan na les ' + (LES[dp.na].i + 1) + ' (' + esc(LES[dp.na].naam) + '). Je mag het wel al proberen.</div>') +
-    '<div class="rij" style="margin-top:14px"><button class="knop oranje groot" id="dpStart">Start het examen</button>' + (g ? '<button class="knop zacht" id="dpCert">Bekijk je diploma</button>' : '') + '</div></div><div id="typ"></div></div>';
+    '<div class="rij" style="margin-top:14px"><button class="knop oranje groot" id="dpStart">Start het examen</button><button class="knop zacht" id="dpProef">Proefexamen</button>' + (g ? '<button class="knop zacht" id="dpCert">Bekijk je diploma</button>' : '') + '</div>' +
+    '<p class="klein zacht" style="margin:10px 0 0">Een proefexamen gaat precies zo, met een andere tekst. Het telt niet mee en niemand anders ziet de uitslag.</p></div><div id="typ"></div></div>';
   knoppenTerug();
   const c = $('#dpCert'); if (c) c.onclick = () => go('certificaat', id);
-  $('#dpStart').onclick = () => {
+  const start = proef => {
     document.body.dataset.scherm = 'typen'; $('.kaart').hidden = true;
-    typSessie($('#typ'), diplomaTekst(dp), { soort: 'diploma', seconden: dp.minuten * 60, hulp: 'nooit', stop: () => go('diploma', id), klaar: r => {
+    typSessie($('#typ'), diplomaTekst(dp), { soort: proef ? 'proefexamen' : 'diploma', seconden: dp.minuten * 60, hulp: 'nooit', stop: () => go('diploma', id), klaar: r => {
       const ok = r.apm >= dp.apm && r.nk >= dp.nk;
+      if (proef) { proefUitslag(dp, r, ok); return; }
       gezinEvent({ t: 'diploma', id, apm: r.apm, nk: r.nk, ok });
       if (ok && (!g || r.apm > g.apm)) { S.diplomas[id] = { t: Date.now(), apm: r.apm, nk: r.nk, naam: S.naam }; punten(100); bewaar(); }
       rondeKlaar();
@@ -1574,6 +1640,17 @@ function schDiploma(id) {
       $('#dpThuis').onclick = () => go('home'); sterFeest(); checkMedailles();
     } });
   };
+  $('#dpStart').onclick = () => start(false); $('#dpProef').onclick = () => start(true);
+  if (proef) start(true);
+}
+// proefexamen: alleen de uitslag op het scherm; niets bewaard, niets verstuurd (geen extra toetsdruk)
+function proefUitslag(dp, r, ok) {
+  rondeKlaar();
+  app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Proefexamen · ' + dpNaam(dp) + '</span><h1>' + (ok ? 'Je zou geslaagd zijn!' : 'Nog even oefenen') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dp.apm + ')</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' +
+    '<p>' + (ok ? 'Je bent klaar voor het echte examen. Dat krijgt weer een andere tekst.' : r.nk < dp.nk ? 'Typ iets rustiger: zo maak je minder fouten.' : 'Oefen nog wat met Slim oefenen en de snelheidstest.') + '</p><p class="klein zacht">Een proefexamen telt niet mee en wordt niet bewaard.</p>' +
+    '<div class="rij" style="justify-content:center">' + (ok ? '<button class="knop oranje groot" id="pfEcht">Naar het echte examen</button>' : '') + '<button class="knop zacht" id="pfNog">Nog een proefexamen</button><button class="knop zacht" id="pfThuis">Naar het overzicht</button></div></div></div>';
+  const e = $('#pfEcht'); if (e) e.onclick = () => go('diploma', dp.id);
+  $('#pfNog').onclick = () => go('diploma', dp.id, true); $('#pfThuis').onclick = () => go('home');
 }
 function schCertificaat(id) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id]; if (!g) { go('diploma', id); return; }

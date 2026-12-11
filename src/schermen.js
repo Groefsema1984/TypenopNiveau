@@ -204,23 +204,21 @@ function schRegen() {
 }
 
 // ---------- diploma ----------
-function diplomaTekst(dp) {
-  const ts = TEKSTEN.filter(t => (dp.id === 'A' ? t.nv === 6 : t.nv >= 6) && (isVO() || !t.vo));   // basisschool: geen teksten voor volwassenen
-  let s = ''; for (const t of schud(ts)) { s += (s ? ' ' : '') + t.tekst; if (s.length > dp.minuten * dp.apm * 1.8) break; }
-  if (dp.id === 'A') s = s.replace(/[0-9]/g, '');
-  return s;
-}
-function schDiploma(id) {
+// examen: eigen examenteksten (examen.js), nooit teksten uit de lessen
+function diplomaTekst(dp) { return examenTekst(dp.id, dp.minuten * dp.apm * 2); }
+function schDiploma(id, proef) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id], open_ = lesKlaar(dp.na);
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Diploma-examen</span><h1>' + dpNaam(dp) + '</h1></div></div><div class="kaart"><p>' + esc(dpUitleg(dp)) + '</p><ul class="eisen"><li>Je typt ' + dp.minuten + ' minuten een tekst over.</li><li>Het toetsenbord op het scherm is verborgen: je typt blind.</li><li>Je haalt het diploma met minstens <b>' + dp.apm + ' aanslagen per minuut</b> en <b>' + dp.nk + '% goed</b>.</li><li class="zacht">Dit is de norm van Op Niveau. Een landelijke norm voor typen bestaat niet.</li></ul>' +
     (open_ ? '' : '<div class="melding">We raden dit examen aan na les ' + (LES[dp.na].i + 1) + ' (' + esc(LES[dp.na].naam) + '). Je mag het wel al proberen.</div>') +
-    '<div class="rij" style="margin-top:14px"><button class="knop oranje groot" id="dpStart">Start het examen</button>' + (g ? '<button class="knop zacht" id="dpCert">Bekijk je diploma</button>' : '') + '</div></div><div id="typ"></div></div>';
+    '<div class="rij" style="margin-top:14px"><button class="knop oranje groot" id="dpStart">Start het examen</button><button class="knop zacht" id="dpProef">Proefexamen</button>' + (g ? '<button class="knop zacht" id="dpCert">Bekijk je diploma</button>' : '') + '</div>' +
+    '<p class="klein zacht" style="margin:10px 0 0">Een proefexamen gaat precies zo, met een andere tekst. Het telt niet mee en niemand anders ziet de uitslag.</p></div><div id="typ"></div></div>';
   knoppenTerug();
   const c = $('#dpCert'); if (c) c.onclick = () => go('certificaat', id);
-  $('#dpStart').onclick = () => {
+  const start = proef => {
     document.body.dataset.scherm = 'typen'; $('.kaart').hidden = true;
-    typSessie($('#typ'), diplomaTekst(dp), { soort: 'diploma', seconden: dp.minuten * 60, hulp: 'nooit', stop: () => go('diploma', id), klaar: r => {
+    typSessie($('#typ'), diplomaTekst(dp), { soort: proef ? 'proefexamen' : 'diploma', seconden: dp.minuten * 60, hulp: 'nooit', stop: () => go('diploma', id), klaar: r => {
       const ok = r.apm >= dp.apm && r.nk >= dp.nk;
+      if (proef) { proefUitslag(dp, r, ok); return; }
       gezinEvent({ t: 'diploma', id, apm: r.apm, nk: r.nk, ok });
       if (ok && (!g || r.apm > g.apm)) { S.diplomas[id] = { t: Date.now(), apm: r.apm, nk: r.nk, naam: S.naam }; punten(100); bewaar(); }
       rondeKlaar();
@@ -231,6 +229,17 @@ function schDiploma(id) {
       $('#dpThuis').onclick = () => go('home'); sterFeest(); checkMedailles();
     } });
   };
+  $('#dpStart').onclick = () => start(false); $('#dpProef').onclick = () => start(true);
+  if (proef) start(true);
+}
+// proefexamen: alleen de uitslag op het scherm; niets bewaard, niets verstuurd (geen extra toetsdruk)
+function proefUitslag(dp, r, ok) {
+  rondeKlaar();
+  app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Proefexamen · ' + dpNaam(dp) + '</span><h1>' + (ok ? 'Je zou geslaagd zijn!' : 'Nog even oefenen') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dp.apm + ')</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' +
+    '<p>' + (ok ? 'Je bent klaar voor het echte examen. Dat krijgt weer een andere tekst.' : r.nk < dp.nk ? 'Typ iets rustiger: zo maak je minder fouten.' : 'Oefen nog wat met Slim oefenen en de snelheidstest.') + '</p><p class="klein zacht">Een proefexamen telt niet mee en wordt niet bewaard.</p>' +
+    '<div class="rij" style="justify-content:center">' + (ok ? '<button class="knop oranje groot" id="pfEcht">Naar het echte examen</button>' : '') + '<button class="knop zacht" id="pfNog">Nog een proefexamen</button><button class="knop zacht" id="pfThuis">Naar het overzicht</button></div></div></div>';
+  const e = $('#pfEcht'); if (e) e.onclick = () => go('diploma', dp.id);
+  $('#pfNog').onclick = () => go('diploma', dp.id, true); $('#pfThuis').onclick = () => go('home');
 }
 function schCertificaat(id) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id]; if (!g) { go('diploma', id); return; }

@@ -135,11 +135,12 @@ function lesResultaat(id, r) {
   bewaar(); return { gehaald, st, nieuw };
 }
 
-// ---------- punten, sterren, dagmissie ----------
+// ---------- punten, sterren, oefendagen ----------
 const PER_STER = 100;
 let STERWACHT = 0;
 function punten(n) { if (n <= 0) return; S.pt += n; S.meter += n; while (S.meter >= PER_STER) { S.meter -= PER_STER; S.sterren++; STERWACHT++; } bewaar(); }
-function rondeKlaar() { const d = vandaag(); S.dag[d] = (S.dag[d] || 0) + 1; if (S.dag[d] >= 3 && !S.missie[d]) { S.missie[d] = true; punten(30); setTimeout(() => toast('Dagmissie volbracht: +30 punten!'), 300); } bewaar(); sync(); }
+// geen dagmissie meer (groei boven doelen, 11-12); S.dag telt alleen de oefendagen
+function rondeKlaar() { const d = vandaag(); S.dag[d] = (S.dag[d] || 0) + 1; bewaar(); sync(); }
 
 // ---------- teksten maken ----------
 function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }

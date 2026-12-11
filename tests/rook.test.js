@@ -208,6 +208,25 @@ async function typAlles(p) {
         for (const c of t.slice(1)) { if (c === '\n') await p.keyboard.press('Enter'); else await p.keyboard.type(c); } }
       await wacht(300);
       assert.ok(await p.evaluate(() => S.echt === 1 && /zelf verbeterd/.test(document.querySelector('.tussen p').textContent)), 'echt typen: klaar met 1 verbeterde fout');
+      // ronde 2: luistertypen (stem zegt alleen de zin, de zin staat pas na het nakijken op het scherm) en zelf schrijven (niets bewaard)
+      await p.evaluate(() => { window.__gezegd = []; aoedeLees = (st) => { window.__gezegd.push(st.map(x => x.t).join('|')); }; go('home'); }); await wacht(50);
+      assert.ok(await p.$('#naarLuister') && await p.$('#naarSchrijf'), 'luistertypen en zelf schrijven op het overzicht');
+      await p.click('#naarLuister'); await wacht(50);
+      for (let k = 0; k < 5; k++) {
+        await p.click('#lsLuister'); const zin = await p.evaluate(() => window.__gezegd[window.__gezegd.length - 1]);
+        assert.ok(zin && !(await p.evaluate(z => document.querySelector('.wrap').innerText.includes(z), zin)), 'luistertypen: zin niet zichtbaar voor het nakijken');
+        await p.keyboard.type(k === 0 ? zin.replace(/\.$/, '') + 'x.' : zin); await p.keyboard.press('Enter'); await wacht(30);
+        if (k === 0) assert.ok(await p.$('.lsfout'), 'luistertypen: fout woord rood');
+        else assert.ok(!(await p.$('.lsfout')), 'luistertypen: goede zin helemaal groen');
+        await p.keyboard.press('Enter'); await wacht(30);
+      }
+      assert.ok(await p.evaluate(() => S.luister === 1 && !!document.querySelector('#lsNog')), 'luistertypen: ronde klaar');
+      assert.ok(await p.evaluate(() => window.__gezegd.every(t => !/\p{Extended_Pictographic}/u.test(t) && !t.includes('|'))), 'luistertypen: stem zegt alleen de zin');
+      await p.evaluate(() => go('schrijf')); await wacht(50); await p.click('[data-ond="0"]'); await wacht(50);
+      await p.keyboard.type('Geheimzin over mijn dag op het strand.'); await wacht(300);
+      assert.ok(/[1-9]/.test(await p.evaluate(() => document.querySelector('#swKlok').textContent)), 'zelf schrijven: klok loopt');
+      await p.evaluate(() => TYP.W.einde()); await wacht(50);
+      assert.ok(await p.evaluate(() => S.schrijf === 1 && !JSON.stringify(localStorage).includes('Geheimzin') && /woorden/.test(document.body.innerText)), 'zelf schrijven: niets bewaard, wel woorden geteld');
       await p.evaluate(() => { S.leessteun = true; go('diploma', 'B'); }); await wacht(50);
       assert.ok(/minstens 75 aanslagen per minuut/.test(await p.evaluate(() => document.querySelector('.eisen').textContent)), 'dyslexiemodus: aangepaste norm B 75');
       await p.evaluate(() => { S.diplomas.C = { t: Date.now(), apm: 112, nk: 96, naam: 'Accent', norm: 110 }; go('certificaat', 'C'); }); await wacht(50);

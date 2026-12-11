@@ -90,3 +90,11 @@ Overige examenteksten zijn verhalen of voorbeelden zonder feiten (namen, bedrage
 - **Aangepaste norm in de dyslexiemodus**: diploma B 75 en diploma C 110 aanslagen per minuut (A blijft 75), zelfde percentage goed. Typetuin hanteert 75 als dyslexienorm. Op het diploma staat "aangepaste norm", zonder reden.
 - **Ouderhoek**: de zin "kinderen in groep 7 en 8 typen vaak 100 tot 150 aanslagen per minuut" had geen bron en is vervangen door de diplomanormen van Op Niveau.
 - Examens B en C blijven 3 minuten (keuze Sander, 11-12).
+
+## Verbeterronde 2 gebouwd (11-12-2026)
+
+- **Tekstenbank**: 51 nieuwe oefenteksten voor niveau 6 en 7 (src/teksten.js), samen 67. Vooral verhalen en dagelijkse situaties; feiten alleen als ze algemeen bekend zijn (egel duizenden stekels, radijs in ongeveer vier weken, hunebedden in Drenthe, twee keer per dag twee minuten tandenpoetsen). De motortest controleert lengte, tekens per les, dubbele titels, verboden woorden en overlap met examenteksten.
+- **Luistertypen** (vanaf niveau 4, src/luister.js): de stem zegt precies de zin die het kind typt, zonder spelling of plaatjes (VOORLEZEN-STANDAARD). De zin staat pas na het nakijken op het scherm. 30 nieuwe korte zinnen plus de bestaande zinnen.
+- **Zelf schrijven** (vanaf niveau 6): twee minuten typen over een onderwerp. De tekst wordt niet bewaard en niet verstuurd; alleen het aantal tekens en woorden telt. De onderwerpen vragen niet naar persoonsgegevens.
+- **Pagina's**: /typen-met-dyslexie/ (ouders) en /handleiding-leerkracht/ (startles, kwartier per dag, weekplanning, diploma). Geen prijzen en geen datums.
+- Vaste regel "hangen": twee schermteksten (Goed zitten) en een vraag op de schoolpagina aangepast; de motortest controleert nu alle bronbestanden en zoekpagina's.

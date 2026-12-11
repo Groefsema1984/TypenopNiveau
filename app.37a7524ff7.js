@@ -1,4 +1,4 @@
-const BOUW = '68bb350d23';
+const BOUW = '37a7524ff7';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -433,6 +433,95 @@ const TEKSTEN = [
   { nv: 6, vo: true, titel: 'Een goede samenvatting', tekst: 'Een samenvatting is korter dan de oorspronkelijke tekst, maar bevat wel alle hoofdzaken. Lees eerst de hele tekst. Markeer daarna per alinea de belangrijkste zin. Schrijf de samenvatting in je eigen woorden en laat voorbeelden en details weg.' },
   { nv: 7, vo: true, titel: 'Een zakelijke e-mail', tekst: 'Een zakelijke e-mail begint met een duidelijke onderwerpregel. Houd de tekst kort: wat wil je, en wanneer heb je het nodig? Sluit af met een groet en je naam. Lees de e-mail altijd nog een keer na voordat je op Verzenden klikt.' },
   { nv: 7, vo: true, titel: 'Het stemrecht', tekst: 'In Nederland mag je stemmen vanaf je 18e. Je kiest dan wie er namens jou in de gemeenteraad, de Provinciale Staten of de Tweede Kamer komt. In 1919 kregen ook vrouwen kiesrecht. Sindsdien mag iedere volwassen Nederlander meebeslissen over de toekomst van het land.' },
+];
+
+/* ===== Extra oefenteksten, luisterzinnen en schrijfonderwerpen (verbeterronde 2, 11-12) =====
+   Doel: minder herhaling in de lessen vanaf niveau 6. Vooral verhalen en dagelijkse situaties; feiten alleen als ze
+   algemeen bekend en gecontroleerd zijn (bron in VERANTWOORDING.md). Nooit dezelfde tekst als een examentekst (motortest). */
+TEKSTEN.push(
+  // ---- niveau 6, basisschool ----
+  { nv: 6, titel: 'De nieuwe hond', tekst: 'Sinds zaterdag hebben we een hond. Hij heet Bram en hij is nog maar tien weken oud. Bram slaapt in een mand naast de verwarming. Elke ochtend laten we hem uit in het park. Hij rent achter alles aan wat beweegt, zelfs achter blaadjes.' },
+  { nv: 6, titel: 'Pannenkoekendag', tekst: 'Op vrijdag bakken we pannenkoeken met de klas. Iedereen neemt iets mee: meel, eieren, melk of stroop. De meester bakt en wij dekken de tafels. Sommige kinderen eten er drie, anderen maar een. Na afloop ruimen we samen alles op.' },
+  { nv: 6, titel: 'Sneeuw', tekst: 'Toen we vanochtend wakker werden, lag alles wit. Op straat lag een dikke laag sneeuw. Mijn broertje en ik trokken snel onze laarzen aan. We maakten een sneeuwpop met een wortel als neus. Na een uur hadden we koude handen, maar we wilden niet naar binnen.' },
+  { nv: 6, titel: 'Een spreekbeurt over de egel', tekst: 'Voor mijn spreekbeurt koos ik de egel. Een egel heeft wel duizenden stekels op zijn rug. Als hij bang is, rolt hij zich op tot een bal. In de winter slaapt hij in een hoop bladeren. Je kunt egels helpen door een hoekje van je tuin wild te laten.' },
+  { nv: 6, titel: 'Naar de tandarts', tekst: 'Vandaag moest ik naar de tandarts. Ik was een beetje zenuwachtig. De tandarts keek in mijn mond met een klein spiegeltje. Ze telde mijn tanden en kiezen. Alles zag er goed uit, zei ze. Wel moet ik langer poetsen, twee keer per dag twee minuten.' },
+  { nv: 6, titel: 'De verjaardag van opa', tekst: 'Opa werd zeventig en dat vierden we in een zaaltje. Er kwamen ooms, tantes, neven en nichten. Mijn nichtje en ik hadden een lied geschreven. We zongen het voor de hele familie. Opa moest lachen en gaf ons allebei een dikke knuffel.' },
+  { nv: 6, titel: 'Een hut in het bos', tekst: 'In het bos achter de school bouwen we een hut. We slepen takken aan en leggen ze tegen een dikke boom. Op de grond leggen we bladeren, zodat het zacht is. Er passen vier kinderen in. Als het regent, blijven we bijna droog.' },
+  { nv: 6, titel: 'De bus gemist', tekst: 'Ik rende zo hard als ik kon, maar de bus reed net weg. De volgende kwam pas over een half uur. Ik belde mijn moeder en zei dat ik later zou zijn. Daarna ging ik op het bankje zitten en las een stuk in mijn boek. Zo ging de tijd toch snel.' },
+  { nv: 6, titel: 'De bakker', tekst: 'De bakker in onze straat begint al om vier uur in de nacht. Dan kneedt hij het deeg voor brood en broodjes. Om zeven uur gaat de winkel open. Het ruikt er heerlijk. Op zaterdag koop ik daar altijd een krentenbol voor onderweg.' },
+  { nv: 6, titel: 'Mijn kamer', tekst: 'Mijn kamer is klein, maar ik vind hem fijn. Mijn bed staat onder het raam, zodat ik de sterren kan zien. Op de plank staan mijn boeken en een zelfgebouwd ruimteschip. Aan de muur zit een kaart van de wereld. Daarop prik ik elk land waar ik ben geweest.' },
+  { nv: 6, titel: 'Zwemles', tekst: 'Op dinsdag heb ik zwemles. Eerst oefenen we de borstcrawl, daarna mogen we van de hoge plank springen. Dat vond ik eerst eng. Nu durf ik het wel, maar ik hou mijn neus nog dicht. Na de les krijgen we soms een ijsje in de kantine.' },
+  { nv: 6, titel: 'Het verloren knuffeldier', tekst: 'Op de camping was mijn zusje haar knuffelbeer kwijt. Ze huilde de hele avond. De volgende ochtend zochten we overal: bij de speeltuin, bij de douches en in de tent. Uiteindelijk vond een jongen hem bij de receptie. Iemand had hem daar netjes neergezet.' },
+  { nv: 6, titel: 'Wat doet een boswachter?', tekst: 'Een boswachter zorgt voor de natuur. Hij kijkt of de bomen gezond zijn en telt welke dieren er leven. Soms geeft hij een rondleiding aan een groep kinderen. Hij let er ook op dat bezoekers de paden niet verlaten en geen afval achterlaten.' },
+  { nv: 6, titel: 'Een brief aan oma', tekst: 'Lieve oma, hoe gaat het met u? Met mij gaat het goed. Ik zit nu op hockey en ik heb al twee keer gescoord. Op school leren we breuken, dat vind ik best moeilijk. Komt u in de vakantie weer logeren? Dan bakken we samen appeltaart. Veel liefs van Noor.' },
+  { nv: 6, titel: 'De vogelvoertafel', tekst: 'In de winter is het voor vogels lastig om eten te vinden. Daarom hebben wij een voertafel in de tuin. We leggen er zaadjes, pinda\'s en stukjes appel op. Vanuit de keuken kijken we wie er komt eten: mezen, merels en soms een roodborstje.' },
+  { nv: 6, titel: 'Kamperen', tekst: 'Deze zomer gingen we kamperen in de Ardennen. De eerste avond regende het zo hard dat de tent bijna wegspoelde. Gelukkig was het de rest van de week mooi weer. We wandelden langs de rivier en roosterden marshmallows boven een vuurtje.' },
+  { nv: 6, titel: 'Een nieuwe klasgenoot', tekst: 'Vandaag kwam er een nieuwe jongen in de klas. Hij heet Mees en komt uit Groningen. De juf vroeg of iemand hem wilde helpen. Ik stak meteen mijn vinger op. In de pauze liet ik hem de school zien. Hij houdt ook van voetbal, net als ik.' },
+  { nv: 6, titel: 'De markt', tekst: 'Op woensdag is er markt op het plein. Er staan kramen met groente, fruit, kaas en vis. De marktkoopman roept hoe goedkoop zijn aardbeien zijn. Mijn vader koopt altijd een zak appels en een stuk oude kaas. Ik mag een zakje snoep uitkiezen.' },
+  // ---- niveau 7, basisschool ----
+  { nv: 7, titel: 'Een interview met de huismeester', tekst: 'Voor de schoolkrant sprak ik met onze huismeester. Hij werkt al vijftien jaar op school. Wat vindt hij het leukst? "Dat elke dag anders is", zegt hij. De ene keer repareert hij een kapotte stoel, de andere keer helpt hij een kind dat zijn sleutel kwijt is.' },
+  { nv: 7, titel: 'Hoe maak je een filmpje?', tekst: 'Een goed filmpje begint met een plan. Schrijf eerst op wat je wilt laten zien. Maak daarna een lijstje met de shots die je nodig hebt. Film rustig en houd je telefoon dwars. Monteer daarna de beste stukjes achter elkaar en kies er passende muziek bij.' },
+  { nv: 7, titel: 'De bieb op het plein', tekst: 'In ons dorp staat een minibieb: een kastje vol boeken op een paal. Iedereen mag er een boek uit pakken of er een in zetten. Je hoeft je niet in te schrijven en niets te betalen. Zo krijgen oude boeken een tweede leven en lezen meer mensen.' },
+  { nv: 7, titel: 'Een plan voor de vakantie', tekst: 'In de herfstvakantie wil ik drie dingen doen: een boek uitlezen, een taart bakken en een fietstocht maken. Op maandag zoek ik een route uit van ongeveer 25 kilometer. Op dinsdag ga ik naar de bibliotheek. De taart bewaar ik voor het weekend.' },
+  { nv: 7, titel: 'Onze klassenhuisdieren', tekst: 'In onze klas wonen twee cavia\'s: Pip en Pluis. Elke week zorgen twee kinderen voor ze. Ze geven vers water, hooi en groente en maken het hok schoon. In de vakantie gaan Pip en Pluis om de beurt mee naar huis. Iedereen wil ze graag een keer logeren.' },
+  { nv: 7, titel: 'Recycling', tekst: 'Veel afval kun je opnieuw gebruiken. Van oud papier wordt nieuw papier gemaakt, en van glas weer nieuwe potten en flessen. Daarom scheiden we thuis het afval: papier, glas, plastic en groente- en fruitafval apart. Wat overblijft, gaat bij het restafval.' },
+  { nv: 7, titel: 'Het weerbericht maken', tekst: 'Een weerman kijkt naar metingen van temperatuur, wind en luchtdruk. Ook satellietbeelden helpen. Een computer rekent uit hoe het weer de komende dagen waarschijnlijk wordt. Voor morgen klopt de verwachting vaak, voor volgende week is het lastiger.' },
+  { nv: 7, titel: 'Een verslag van het kamp', tekst: 'Groep 8 ging drie dagen op kamp in Drenthe. Op de eerste dag deden we een speurtocht door het bos. De tweede dag fietsten we naar een hunebed. Op de laatste avond was er een bonte avond met toneelstukjes. Bijna niemand heeft die nacht geslapen.' },
+  { nv: 7, titel: 'Een goede vriend', tekst: 'Wat maakt iemand een goede vriend? Volgens onze klas: iemand die luistert, eerlijk is en je helpt als het tegenzit. Een goede vriend lacht niet om je, maar met je. En als je ruzie hebt, praat je het samen uit. Dat is niet altijd makkelijk, maar wel belangrijk.' },
+  { nv: 7, titel: 'De zonnepanelen', tekst: 'Op het dak van onze school liggen sinds kort zonnepanelen. Ze maken stroom van zonlicht. Op een zonnige dag maken ze meer stroom dan de school gebruikt. Op een scherm in de hal kunnen we zien hoeveel stroom er die dag is opgewekt.' },
+  { nv: 7, titel: 'Een boekbespreking', tekst: 'Mijn boek gaat over een meisje dat in een vuurtoren woont. Op een dag vindt ze een fles met een brief erin. Samen met haar vriend probeert ze uit te zoeken wie de brief heeft geschreven. Het boek is spannend en grappig tegelijk. Ik geef het vier sterren.' },
+  { nv: 7, titel: 'Het tosti-apparaat', tekst: 'Een tosti maken is niet moeilijk. Leg een plak kaas en een plak ham tussen twee boterhammen. Zet het apparaat aan en wacht tot het lampje uit gaat. Leg de tosti erin en sluit de klep. Na een paar minuten is de kaas gesmolten. Pas op: het apparaat is heet!' },
+  { nv: 7, titel: 'Een dagje dierentuin', tekst: 'In de dierentuin begonnen we bij de olifanten. Een jong olifantje speelde met een bal in het water. Daarna keken we bij de zeeleeuwen, die net vis kregen. Het leukst vond ik de apen. Eentje deed precies na wat mijn vader deed. Iedereen moest lachen.' },
+  { nv: 7, titel: 'Vragen voor de quiz', tekst: 'Voor de klassenquiz bedachten we tien vragen. Hoeveel poten heeft een spin? Wat is de hoofdstad van Frankrijk? Welke kleur krijg je als je blauw en geel mengt? Elke groep kreeg een bel. Wie het eerst belde, mocht antwoord geven. Groep rood won met 8 punten.' },
+  { nv: 7, titel: 'Mijn opa vertelt', tekst: 'Mijn opa vertelt vaak over vroeger. Toen hij klein was, hadden ze thuis nog geen televisie. Na school speelde hij buiten tot het donker werd. Brieven schreef hij met een pen, en een telefoongesprek naar het buitenland was heel duur. Nu belt hij me gewoon met video.' },
+  { nv: 7, titel: 'Een moestuinbak', tekst: 'Je hebt geen grote tuin nodig om groente te kweken. Een bak op het balkon is genoeg. Vul hem met potgrond en zaai radijs, sla of kruiden. Geef elke dag een beetje water. Radijsjes kun je na ongeveer vier weken al oogsten. Zelf gekweekt smaakt het lekkerst.' },
+  { nv: 7, titel: 'Een afspraak maken', tekst: 'Wil je met een vriend afspreken? Spreek dan duidelijk af wanneer en waar. Bijvoorbeeld: zaterdag om twee uur bij de ingang van het zwembad. Zet het in je agenda of in je telefoon. Lukt het toch niet? Laat het dan op tijd weten, dan hoeft niemand voor niets te wachten.' },
+  { nv: 7, titel: 'Waarom slapen we?', tekst: 'Tijdens je slaap rust je lichaam uit en verwerken je hersenen wat je overdag hebt geleerd. Kinderen hebben meer slaap nodig dan volwassenen. Wie te weinig slaapt, kan zich slechter concentreren. Een vaste bedtijd en geen scherm vlak voor het slapen helpen.' },
+  // ---- voortgezet onderwijs ----
+  { nv: 6, vo: true, titel: 'Een stageplek zoeken', tekst: 'Voor je maatschappelijke stage zoek je zelf een plek. Bedenk eerst wat je leuk vindt: werken met mensen, met dieren of buiten. Bel of mail daarna een paar organisaties. Vertel kort wie je bent en waarom je bij hen wilt. Wie op tijd begint, heeft de meeste keus.' },
+  { nv: 6, vo: true, titel: 'Je rooster lezen', tekst: 'Op de middelbare school heb je elk uur een ander vak, vaak in een ander lokaal. Check je rooster elke ochtend in de app: soms valt een uur uit of verandert een lokaal. Zet je huiswerk meteen in je planner. Zo kom je niet voor verrassingen te staan.' },
+  { nv: 6, vo: true, titel: 'Plannen voor een toets', tekst: 'Een toets leer je niet in een avond. Verdeel de stof over een paar dagen en begin op tijd. Lees eerst alles door, maak daarna samenvattingen en oefen met vragen. Herhaal de dag voor de toets alleen nog de lastige stukken. En zorg dat je goed slaapt.' },
+  { nv: 6, vo: true, titel: 'Een bijbaantje', tekst: 'Veel jongeren hebben een bijbaan: in een supermarkt, als oppas of als krantenbezorger. Zo verdien je eigen geld en leer je samenwerken. Let wel op dat je schoolwerk niet lijdt onder je werk. Spreek met je werkgever af hoeveel uur je per week werkt.' },
+  { nv: 6, vo: true, titel: 'Een presentatie geven', tekst: 'Bij een goede presentatie praat je tegen je publiek, niet tegen je dia\'s. Zet weinig tekst op een dia en gebruik liever een plaatje. Oefen een paar keer hardop en let op je tijd. Begin met iets wat de aandacht trekt en eindig met een duidelijke conclusie.' },
+  { nv: 6, vo: true, titel: 'Nepnieuws herkennen', tekst: 'Niet alles wat online staat, klopt. Kijk wie het bericht heeft geplaatst. Melden andere betrouwbare bronnen hetzelfde? Let op koppen die heel boos of heel verbaasd klinken. Twijfel je? Deel het bericht dan niet, maar zoek eerst uit of het waar is.' },
+  { nv: 6, vo: true, titel: 'De mentorles', tekst: 'Elke week heeft onze klas een mentoruur. We bespreken hoe het gaat met de cijfers, maar ook hoe de sfeer in de klas is. Soms doen we een spel om elkaar beter te leren kennen. Wie ergens mee zit, kan na de les altijd even blijven om te praten.' },
+  { nv: 6, vo: true, titel: 'Sporten na school', tekst: 'Na een lange schooldag is bewegen goed voor je hoofd en je lichaam. Het maakt niet uit welke sport je kiest: voetbal, dansen, zwemmen of hardlopen. Probeer gewoon een paar keer per week te bewegen. Samen met vrienden houd je het vaak langer vol.' },
+  { nv: 6, vo: true, titel: 'Je eerste rekening', tekst: 'Met een eigen bankrekening leer je omgaan met geld. Houd bij wat er binnenkomt en wat eruit gaat. Zet elke maand een vast bedrag opzij als spaargeld. Pas op met achteraf betalen als je online iets koopt: het voelt gratis, maar je moet het later wel betalen.' },
+  { nv: 7, vo: true, titel: 'Een motivatiebrief', tekst: 'In een motivatiebrief leg je uit waarom je ergens geschikt voor bent. Begin met de functie of opleiding waarop je reageert. Noem daarna twee of drie sterke punten, met een voorbeeld erbij. Houd het kort: een halve tot hele pagina is genoeg. Laat iemand de brief nalezen.' },
+  { nv: 7, vo: true, titel: 'Bronnen vermelden', tekst: 'Gebruik je informatie van een ander in je werkstuk? Vermeld dan altijd de bron. Noteer de naam van de schrijver, de titel, het jaar en waar je het vond. Bij een website zet je ook de datum waarop je hem bekeek. Zo kan de lezer controleren waar je informatie vandaan komt.' },
+  { nv: 7, vo: true, titel: 'Schermtijd', tekst: 'Veel jongeren zitten uren per dag op hun telefoon. Dat is niet altijd erg, maar het kan je slaap en concentratie verstoren. Zet meldingen uit tijdens je huiswerk en leg je telefoon \'s avonds buiten je slaapkamer. Je merkt vaak al snel dat je beter slaapt.' },
+  { nv: 7, vo: true, titel: 'Een verslag van een proef', tekst: 'Een verslag van een proef heeft een vaste opbouw: onderzoeksvraag, hypothese, werkwijze, resultaten en conclusie. Schrijf de werkwijze zo op dat een ander de proef precies kan herhalen. Zet de resultaten in een tabel of grafiek. In de conclusie beantwoord je de onderzoeksvraag.' },
+  { nv: 7, vo: true, titel: 'Samenwerken in een groep', tekst: 'Bij een groepsopdracht werkt het goed om meteen taken te verdelen. Spreek af wie wat doet en wanneer het af moet. Gebruik een gedeeld document, zodat iedereen kan zien hoe ver de anderen zijn. Gaat iets mis? Bespreek het op tijd met elkaar of met de docent.' },
+  { nv: 7, vo: true, titel: 'Een klacht indienen', tekst: 'Heb je iets gekocht dat al snel kapot ging? Dan mag je klagen bij de winkel. Neem de bon mee en leg rustig uit wat er mis is. Helpt de winkel je niet, stuur dan een e-mail met een duidelijke beschrijving en een foto. Bewaar een kopie van alles wat je verstuurt.' },
+  { nv: 7, vo: true, titel: 'Duurzaam reizen', tekst: 'Wie op vakantie gaat, kan kiezen hoe hij reist. De trein stoot per persoon veel minder broeikasgas uit dan het vliegtuig. Voor korte afstanden is de fiets nog beter. Lukt vliegen niet te vermijden? Kies dan voor een rechtstreekse vlucht en blijf liever wat langer op je bestemming.' },
+  { nv: 7, vo: true, titel: 'Een sollicitatiegesprek', tekst: 'Bereid een sollicitatiegesprek goed voor. Zoek op wat het bedrijf doet en bedenk waarom je daar wilt werken. Oefen antwoorden op vragen als: wat zijn je sterke punten? Kom op tijd, geef een stevige hand en kijk de ander aan. Stel aan het eind zelf ook een vraag.' },
+);
+// Luistertypen: korte zinnen, alleen woorden die een kind van groep 6 kan spellen; geen namen met lastige spelling
+const LUISTER_EXTRA = [
+  'Mijn broer speelt op het plein.', 'Wij eten vanavond soep.', 'De bus komt om acht uur.', 'Ik lees graag een strip.', 'De bakker bakt vers brood.',
+  'Het gras is nat van de regen.', 'Waar ligt mijn gum?', 'Morgen gaan we naar het bos.', 'De kat slaapt op de bank.', 'Mag ik een stukje kaas?',
+  'Wat is jouw lievelingskleur?', 'We spelen voetbal in de pauze.', 'De juf leest een verhaal voor.', 'Op zaterdag ga ik naar de markt.', 'Mijn fiets heeft een lekke band.',
+  'Het is tijd om naar bed te gaan.', 'Ik heb mijn huiswerk af.', 'De vogels vliegen naar het zuiden.', 'Zet je naam boven het blad.', 'Wie heeft mijn pen gezien?',
+  'De winkel gaat om negen uur open.', 'We maken een tekening van een huis.', 'Hoeveel kost dit boek?', 'Mijn oma woont in een dorp.', 'De trein heeft vertraging.',
+  'Doe je jas maar aan, het is koud.', 'Ik drink een glas melk.', 'De boer melkt de koeien.', 'Na school ga ik naar zwemles.', 'Het water in de zee is zout.',
+];
+// Zelf schrijven: onderwerpen met een hulpvraag; nooit naar persoonlijke gegevens vragen (geen naam, adres of school)
+const SCHRIJF_ONDERWERPEN = [
+  { t: 'Je beste dag ooit', hulp: 'Wat deed je, en waarom was het zo leuk?' },
+  { t: 'Een dier dat je zou willen zijn', hulp: 'Welk dier, en wat zou je dan doen?' },
+  { t: 'Je ideale schoolplein', hulp: 'Wat staat er, en wat mag er?' },
+  { t: 'Een uitvinding', hulp: 'Wat zou je uitvinden, en wie heeft er wat aan?' },
+  { t: 'Een dag zonder elektriciteit', hulp: 'Wat zou je doen, en wat zou je missen?' },
+  { t: 'Je lievelingseten', hulp: 'Wat is het, en hoe maak je het?' },
+  { t: 'Een reis naar de maan', hulp: 'Wat neem je mee, en wat zie je daar?' },
+  { t: 'Als ik de baas van de school was', hulp: 'Wat zou je veranderen?' },
+  { t: 'Een spel dat je graag speelt', hulp: 'Hoe gaat het, en waarom is het leuk?' },
+  { t: 'Het weer van vandaag', hulp: 'Hoe is het buiten, en wat doe je ermee?' },
+  { t: 'Een boek of film die je goed vond', hulp: 'Waar gaat het over, en waarom vond je het goed?' },
+  { t: 'Een beroep voor later', hulp: 'Wat wil je worden, en waarom?' },
+  { t: 'Telefoon op school: wel of niet?', hulp: 'Wat vind jij, en waarom?', vo: true },
+  { t: 'Je ideale weekend', hulp: 'Wat doe je, en met wie?', vo: true },
+  { t: 'Een tip voor nieuwe brugklassers', hulp: 'Wat had jij graag eerder geweten?', vo: true },
 ];
 
 // ===== Examenteksten voor typdiploma A, B en C (verbeterronde 3, 11-12) =====
@@ -1219,6 +1308,108 @@ function schEcht() {
     $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); } });
 }
 
+/* ===== Luistertypen en Zelf schrijven (verbeterronde 2, gebouwd 11-12) =====
+   Luistertypen: de stem (Aoede) zegt een zin, het kind typt hem blind zonder hem te zien.
+   Voorleesregel (VOORLEZEN-STANDAARD): de stem zegt precies de zin die het kind moet typen, één keer per tik op
+   "Luister", zonder spelling, zonder plaatjes en zonder extra woorden. De zin staat pas na het nakijken op het scherm.
+   Zelf schrijven: twee minuten vrij typen over een onderwerp. De tekst blijft alleen op het scherm: we bewaren hem niet
+   en sturen hem nergens heen. We tellen alleen tekens en woorden. */
+const LUISTER_RONDE = 5, SCHRIJF_SEC = 120;
+// zinnen voor luistertypen: alle tekens moeten bekend zijn; zonder plaatjes (wordt ook in de motortest gecontroleerd)
+function luisterZinnen() {
+  const l = laatsteKlaar(); if (!l) return [];
+  const set = bekend(l.id), alle = ZINNEN.concat(typeof LUISTER_EXTRA !== 'undefined' ? LUISTER_EXTRA : []);
+  return alle.filter(z => [...z].every(c => set.has(c)));
+}
+const luisterOpen = () => luisterZinnen().length >= 8;
+// vergelijken per woord; hoofdletters en leestekens tellen mee, dubbele spaties niet
+function luisterVergelijk(doel, getypt) {
+  const a = doel.trim().split(/\s+/), b = getypt.trim().split(/\s+/).filter(Boolean);
+  const goed = a.map((w, i) => b[i] === w);
+  return { woorden: a.length, goed: goed.filter(Boolean).length, perWoord: goed, extra: Math.max(0, b.length - a.length) };
+}
+function luisterZeg(zin) { try { aoedeLees([{ taal: 'nl', t: zin }], { tempo: .85, aoedeTempo: .95, stem: () => STEM }); } catch (e) { } }
+function schLuister() {
+  band('Training', 'Luistertypen', 'Luister naar een zin en typ hem blind.');
+  document.body.dataset.scherm = 'typen';
+  const zinnen = schud(luisterZinnen()).slice(0, LUISTER_RONDE), L = { i: 0, woorden: 0, goed: 0, tekens: 0, ms: 0, start: 0 };
+  const toon = () => {
+    const zin = zinnen[L.i];
+    app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Luistertypen · zin ' + (L.i + 1) + ' van ' + zinnen.length + '</span><h2>Luister en typ</h2></div></div>' +
+      '<div class="kaart"><p style="margin-top:0">Tik op <b>Luister</b>. Typ de zin met hoofdletters en leestekens. Klaar? Druk op <span class="kbd">Enter</span>.</p>' +
+      '<div class="rij"><button class="knop oranje" id="lsLuister">🔊 Luister</button></div>' +
+      '<textarea id="lsVak" class="eigenvak" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ hier de zin die je hoort"></textarea>' +
+      '<div id="lsUitslag" aria-live="polite"></div></div></div>';
+    knoppenTerug();
+    const vak = $('#lsVak');
+    $('#lsLuister').onclick = () => { luisterZeg(zin); vak.focus(); };
+    vak.addEventListener('input', () => { if (!L.start && vak.value) L.start = Date.now(); });
+    vak.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return; e.preventDefault();
+      if (vak.dataset.klaar) { volgende(); return; }
+      if (!vak.value.trim()) return;
+      const v = luisterVergelijk(zin, vak.value); vak.dataset.klaar = '1'; vak.readOnly = true;
+      L.woorden += v.woorden; L.goed += v.goed; L.tekens += vak.value.trim().length; if (L.start) { L.ms += Date.now() - L.start; L.start = 0; }
+      const woorden = zin.split(/\s+/).map((w, i) => '<span class="' + (v.perWoord[i] ? 'lsgoed' : 'lsfout') + '">' + esc(w) + '</span>').join(' ');
+      $('#lsUitslag').innerHTML = '<p class="lszin">' + woorden + '</p><p class="klein zacht">' + (v.goed === v.woorden && !v.extra ? 'Helemaal goed!' : v.goed + ' van de ' + v.woorden + ' woorden goed. Rood: kijk nog eens hoe je dat woord schrijft.') + '</p>' +
+        '<button class="knop" id="lsVolgende">' + (L.i + 1 < zinnen.length ? 'Volgende zin (Enter)' : 'Klaar (Enter)') + '</button>';
+      $('#lsVolgende').onclick = volgende; piep(v.goed === v.woorden ? 'goed' : 'fout');
+    });
+    vak.focus();
+  };
+  const volgende = () => { L.i++; if (L.i < zinnen.length) { toon(); return; } einde(); };
+  const einde = () => {
+    try { aoedeStop(); } catch (e) { }
+    const d = vandaag(), sec = Math.round(L.ms / 1000); S.tijd[d] = (S.tijd[d] || 0) + sec; S.luister = (S.luister || 0) + 1;
+    const pct = L.woorden ? Math.round(100 * L.goed / L.woorden) : 0;
+    punten(Math.round(L.tekens / 8)); rondeKlaar(); bewaar();
+    if (sec) gezinEvent({ t: 'item', soort: 'luister', goed: pct >= 90, sec, apm: L.ms ? apmVan(L.tekens, L.ms) : 0, nk: pct });
+    app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Luistertypen</span><h1>' + (pct >= 90 ? 'Knap gedaan!' : 'Goed geoefend') + '</h1><div class="cijfers"><div><b>' + L.goed + '</b><span>van de ' + L.woorden + ' woorden goed</span></div><div><b>' + pct + '%</b><span>goed</span></div></div>' +
+      '<div class="rij" style="justify-content:center"><button class="knop oranje groot" id="lsNog">Nog een ronde</button><button class="knop zacht" id="lsThuis">Naar het overzicht</button></div></div></div>';
+    $('#lsNog').onclick = () => go('luister'); $('#lsThuis').onclick = () => go('home'); $('#lsNog').focus(); sterFeest(); checkMedailles();
+  };
+  toon();
+}
+// ---------- Zelf schrijven (vanaf niveau 6) ----------
+const schrijfOpen = () => lesKlaar('l28');
+function schSchrijf() {
+  band('Training', 'Zelf schrijven', 'Typ twee minuten over een onderwerp, zonder voorbeeld.');
+  document.body.dataset.scherm = 'typen';
+  const ond = schud(SCHRIJF_ONDERWERPEN.filter(o => !o.vo || (typeof isVO === 'function' && isVO()))).slice(0, 3);
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Zelf schrijven</span><h2>Kies een onderwerp</h2></div></div><div class="kaart">' +
+    '<p style="margin-top:0">Je typt twee minuten over het onderwerp. De klok start bij je eerste letter. Denk niet te lang na: gewoon typen wat in je opkomt.</p>' +
+    '<div class="oefenrij">' + ond.map((o, i) => '<button class="spel" data-ond="' + i + '"><b>' + esc(o.t) + '</b><span>' + esc(o.hulp) + '</span></button>').join('') + '</div>' +
+    '<p class="klein zacht">Je tekst blijft alleen op dit scherm. We bewaren hem niet en sturen hem nergens heen.</p></div></div>';
+  knoppenTerug();
+  document.querySelectorAll('[data-ond]').forEach(b => b.onclick = () => schrijven(ond[+b.dataset.ond]));
+}
+function schrijven(o) {
+  const W = { start: 0, klok: 0, klaar: false };
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop"><button class="terug" id="swStop">← Ander onderwerp</button><div><span class="eyebrow">Zelf schrijven</span><h2>' + esc(o.t) + '</h2></div></div><div class="kaart">' +
+    '<div class="typstat"><span class="klok" id="swKlok">' + klokTekst(SCHRIJF_SEC) + '</span><span><b id="swW">0</b> woorden</span></div>' +
+    '<textarea id="swVak" class="eigenvak" rows="9" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ hier je tekst"></textarea></div></div>';
+  const vak = $('#swVak'), telW = () => (vak.value.trim().match(/[A-Za-zÀ-ÿ0-9]+/g) || []).length;
+  $('#swStop').onclick = () => { clearInterval(W.klok); go('schrijf'); };
+  const einde = () => {
+    if (W.klaar) return; W.klaar = true; clearInterval(W.klok); vak.readOnly = true;
+    const tekens = vak.value.trim().length, woorden = telW(), apm = apmVan(tekens, SCHRIJF_SEC * 1000);
+    vak.value = '';   // niets bewaren
+    const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + SCHRIJF_SEC; S.schrijf = (S.schrijf || 0) + 1;
+    punten(Math.round(tekens / 8)); rondeKlaar(); bewaar();
+    gezinEvent({ t: 'item', soort: 'schrijf', goed: true, sec: SCHRIJF_SEC, apm, nk: 100 });
+    app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Zelf schrijven · ' + esc(o.t) + '</span><h1>Tijd is om!</h1><div class="cijfers"><div><b>' + woorden + '</b><span>woorden</span></div><div><b>' + apm + '</b><span>aanslagen per minuut</span></div></div>' +
+      '<p class="klein zacht">Zelf bedenken én typen gaat langzamer dan overtypen. Dat is normaal. Je tekst is niet bewaard.</p>' +
+      '<div class="rij" style="justify-content:center"><button class="knop oranje groot" id="swNog">Nog een onderwerp</button><button class="knop zacht" id="swThuis">Naar het overzicht</button></div></div></div>';
+    $('#swNog').onclick = () => go('schrijf'); $('#swThuis').onclick = () => go('home'); $('#swNog').focus(); sterFeest(); checkMedailles();
+  };
+  vak.addEventListener('input', () => {
+    $('#swW').textContent = telW();
+    if (!W.start && vak.value) { W.start = Date.now(); W.klok = setInterval(() => { const over = Math.max(0, SCHRIJF_SEC * 1000 - (Date.now() - W.start)); const k = $('#swKlok'); if (k) k.textContent = klokTekst(Math.ceil(over / 1000)); if (over <= 0) einde(); }, 250); }
+  });
+  W.einde = einde; TYP = { stop: () => { W.klaar = true; clearInterval(W.klok); }, verwerk: () => { }, W };
+  vak.focus();
+}
+
 /* ===== Toetsenbord op het scherm, handen en de typmachine ===== */
 const VKLEUR = ['v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'];
 function toetsenbordHTML(nadruk) {
@@ -1460,7 +1651,7 @@ function drieSterren(n) { return '<span class="drie">' + [0, 1, 2].map(i => ster
 function go(s, a, b) {
   s = gezinBlok(s, a); stopTyp(); SCHERM = s; document.querySelectorAll('.feest').forEach(f => f.remove()); try { aoedeStop(); } catch (e) { }
   window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.doelgroep = S.doelgroep || 'po'; profiel(); band('');
-  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, echt: schEcht, school: schSchool })[s](a, b); opnKnop(s);
+  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, echt: schEcht, luister: schLuister, schrijf: schSchrijf, school: schSchool })[s](a, b); opnKnop(s);
 }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
@@ -1526,6 +1717,8 @@ function schHome() {
   h += '</div><aside class="zij">' +
     '<div class="kaart"><span class="eyebrow">Trainingen</span><div class="oefenrij"><button class="spel hoofd" id="naarSlim"><b>Slim oefenen</b><span>De toetsen die jij nog lastig vindt</span></button><button class="spel" id="naarHerhaal"><b>Herhalingsronde' + (due.length ? ' <span class="teller">' + due.length + '</span>' : '') + '</b><span>' + (due.length ? due.length + ' toetsen zijn toe aan herhaling' : 'Houd vast wat je al kunt') + '</span></button><button class="spel" id="naarFoutloos"><b>Foutloos typen</b><span>' + FOUTLOOS_DOEL + ' regels zonder één fout</span></button><button class="spel" id="naarHaas"><b>Snelheidstrainer</b><span>' + tg('Race tegen de haas', 'Houd het tempo bij') + '</span></button><button class="spel" id="naarSnel"><b>Snelheidstest</b><span>Eén minuut zo snel en goed mogelijk</span></button><button class="spel" id="naarRegen"><b>Woordenregen</b><span>Typ de vallende woorden' + (S.regen ? ' · record ' + S.regen : '') + '</span></button>' +
       (lpBekend().length >= 3 ? '<button class="spel" id="naarParen2"><b>Letterparen</b><span>ij, ui, oe, sch en meer</span></button>' : '') +
+      (luisterOpen() ? '<button class="spel" id="naarLuister"><b>Luistertypen</b><span>Hoor een zin en typ hem</span></button>' : '') +
+      (schrijfOpen() ? '<button class="spel" id="naarSchrijf"><b>Zelf schrijven</b><span>Twee minuten over een onderwerp</span></button>' : '') +
       (echtOpen() ? '<button class="spel" id="naarEcht"><b>Echt typen</b><span>Fouten zelf verbeteren</span></button>' : '') +
       (accentOpen() ? '<button class="spel" id="naarAccent"><b>Accenten en trema</b><span>één, café, België</span></button>' : '') +
       (eigenOpen() ? '<button class="spel" id="naarEigen"><b>Eigen tekst</b><span>' + tg('Je spreekbeurt of werkstuk', 'Een tekst van jezelf') + '</span></button>' : '') + '</div></div>' +
@@ -1545,7 +1738,7 @@ function schHome() {
   $('#naarHerhaal').onclick = () => go('herhaal'); $('#naarFoutloos').onclick = () => go('foutloos'); $('#naarHaas').onclick = () => go('haas'); $('#naarMed').onclick = () => go('medailles');
   $('#naarSlim').onclick = () => go('oefen'); $('#naarSnel').onclick = () => go('snel'); $('#naarRegen').onclick = () => go('regen');
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
-  for (const [id, sch] of [['naarInstap', 'instap'], ['naarParen', 'paren'], ['naarParen2', 'paren'], ['naarWeek', 'onderhoud'], ['naarEigen', 'eigen'], ['naarAccent', 'accent'], ['naarEcht', 'echt']]) { const b = document.getElementById(id); if (b) b.onclick = () => go(sch); }
+  for (const [id, sch] of [['naarInstap', 'instap'], ['naarParen', 'paren'], ['naarParen2', 'paren'], ['naarWeek', 'onderhoud'], ['naarEigen', 'eigen'], ['naarAccent', 'accent'], ['naarEcht', 'echt'], ['naarLuister', 'luister'], ['naarSchrijf', 'schrijf']]) { const b = document.getElementById(id); if (b) b.onclick = () => go(sch); }
 }
 
 // ---------- les ----------
@@ -1806,7 +1999,7 @@ function schHaas() {
 function schHouding() {
   band('Gezond typen', 'Zo zit je goed', 'Wie goed zit, typt beter en houdt het langer vol.');
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '</div><div class="kaart houding"><svg viewBox="0 0 220 200" class="zit" aria-hidden="true"><rect x="10" y="182" width="200" height="6" rx="3" fill="#C9D2EA"/><rect x="120" y="96" width="90" height="8" rx="3" fill="#8D97B5"/><rect x="196" y="104" width="6" height="78" fill="#8D97B5"/><rect x="150" y="40" width="50" height="34" rx="4" fill="#0C1D48"/><rect x="172" y="74" width="6" height="22" fill="#0C1D48"/><path d="M40 120 h50 v8 h-50z M46 128 v54 M84 128 v54" stroke="#8D97B5" stroke-width="6" fill="#8D97B5"/><path d="M40 70 v52" stroke="#8D97B5" stroke-width="6"/><circle cx="70" cy="40" r="15" fill="#F7C948"/><path d="M68 56 v58" stroke="#22B8A7" stroke-width="16" stroke-linecap="round"/><path d="M70 70 l22 26 l34 -2" stroke="#22B8A7" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 114 h46 v66" stroke="#7B55D6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M114 180 h14" stroke="#17213C" stroke-width="8" stroke-linecap="round"/><path d="M76 40 L150 56" stroke="#F28C28" stroke-width="1.5" stroke-dasharray="4 3"/></svg>' +
-    '<ol class="tips"><li><b>Voeten plat op de grond.</b> Kom je er niet bij? Zet ze op een kistje of een stapel boeken.</li><li><b>Rug recht tegen de leuning.</b> Niet onderuit hangen.</li><li><b>Ellebogen in een hoek van ongeveer 90 graden</b>, ontspannen langs je lichaam.</li><li><b>Polsen recht en los</b>, niet op de tafel laten hangen. Je vingers rusten licht op de thuisrij.</li><li><b>Het scherm recht voor je</b>, op een armlengte afstand. De bovenkant ongeveer op ooghoogte.</li><li><b>Kijk naar het scherm, niet naar je handen.</b> Je vingers weten de weg.</li><li><b>Neem pauze.</b> Na een half uur even opstaan, rekken en ver weg kijken.</li></ol></div></div>';
+    '<ol class="tips"><li><b>Voeten plat op de grond.</b> Kom je er niet bij? Zet ze op een kistje of een stapel boeken.</li><li><b>Rug recht tegen de leuning.</b> Niet onderuitzakken.</li><li><b>Ellebogen in een hoek van ongeveer 90 graden</b>, ontspannen langs je lichaam.</li><li><b>Polsen recht en los</b>, niet op de tafel laten rusten. Je vingers rusten licht op de thuisrij.</li><li><b>Het scherm recht voor je</b>, op een armlengte afstand. De bovenkant ongeveer op ooghoogte.</li><li><b>Kijk naar het scherm, niet naar je handen.</b> Je vingers weten de weg.</li><li><b>Neem pauze.</b> Na een half uur even opstaan, rekken en ver weg kijken.</li></ol></div></div>';
   knoppenTerug();
 }
 

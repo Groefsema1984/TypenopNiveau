@@ -16,6 +16,14 @@ MORFOLOGIK_RULE_NL_NL | apm | Beste apm
 MORFOLOGIK_RULE_NL_NL | apm | beste snelheid (apm)
 MORFOLOGIK_RULE_NL_NL | blindronde | Er komt nu een blindronde: typ zonder toetsenbord op het scherm. Je vingers weten de weg.
 MORFOLOGIK_RULE_NL_NL | coarse | (pointer: coarse)
+MORFOLOGIK_RULE_NL_NL | dyslexiemodus | Heeft mijn kind een dyslexieverklaring nodig? Nee. U of uw kind zet de dyslexiemodus gewoon aan. We vragen nergens om een verklaring.
+MORFOLOGIK_RULE_NL_NL | dyslexiemodus | Typen op Niveau heeft een dyslexiemodus: geen snelheidsdoel in de lessen, meer ruimte in de uitleg en een aangepaste norm voor typdiploma B en C. Zonder verklar
+MORFOLOGIK_RULE_NL_NL | dyslexiemodus | U hebt geen verklaring nodig. We bewaren alleen of de dyslexiemodus aan of uit staat, geen reden en geen gegevens over dyslexie. De hulpmiddelen komen uit de la
+MORFOLOGIK_RULE_NL_NL | dyslexiemodus | U zet de dyslexiemodus aan bij uw kind in het ouderportaal op op-niveau.nl. Uw kind kan hem ook zelf aanzetten in de app, bij Account.
+MORFOLOGIK_RULE_NL_NL | dyslexiemodus | Voor leerlingen met dyslexie is er een dyslexiemodus, zonder snelheidsdoel in de lessen en met een aangepaste norm voor diploma B en C. Bij "minder beweging" op
+MORFOLOGIK_RULE_NL_NL | dyslexiemodus | Voor veel kinderen met dyslexie kost schrijven met de hand veel moeite. Blind typen kan dan helpen: de vingers weten de weg, zodat de aandacht naar de tekst zel
+MORFOLOGIK_RULE_NL_NL | dyslexiemodus | Wat de dyslexiemodus doet
+MORFOLOGIK_RULE_NL_NL | dyslexiemodus | Wordt er iets over dyslexie bewaard? Nee. Alleen of de dyslexiemodus aan of uit staat.
 MORFOLOGIK_RULE_NL_NL | fff | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
 MORFOLOGIK_RULE_NL_NL | fjf | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
 MORFOLOGIK_RULE_NL_NL | is-gelijk | Plus en is-gelijk zitten rechtsboven, procent boven de 5 en het sterretje boven de 8.
@@ -33,6 +41,8 @@ MORFOLOGIK_RULE_NL_NL | rechter-Shift | Hoofdletter met je linkerhand? Houd met 
 MORFOLOGIK_RULE_NL_NL | reduce | (prefers-reduced-motion: reduce)
 MORFOLOGIK_RULE_NL_NL | sch | Letterparenij, ui, oe, sch en meer
 MORFOLOGIK_RULE_NL_NL | sch | Snelheid zit ook in vaste rijtjes, zoals ij, ui, oe en sch. De app meet die apart en laat de lastigste extra oefenen.
+MORFOLOGIK_RULE_NL_NL | startles | De startles (ongeveer 30 minuten)
+MORFOLOGIK_RULE_NL_NL | startles | Zo gebruikt u Typen op Niveau in de klas: een startles, een kwartier per dag, een planning per week en samen het typdiploma halen. Voor groep 5 tot en met 8 en 
 MORFOLOGIK_RULE_NL_NL | tremaéén | Accenten en tremaéén, café, België
 MORFOLOGIK_RULE_NL_NL | ♥♥♥Typ | Punten 0Levens ♥♥♥Typ het woord voordat het de grond raakt
 NL_SIMPLE_REPLACE_DONDERDAG_VRIJDAG_ZATERDAG_ZONDAG | donderdag vrijdag zaterdag zondag | maandag dinsdag woensdag donderdag vrijdag zaterdag zondag

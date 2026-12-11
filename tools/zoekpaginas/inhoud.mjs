@@ -273,7 +273,109 @@ export const PAGINAS = [
       ['Vanaf welke groep kan het?', 'Vanaf groep 5. Ook in de brugklas werkt het, met een rustigere vormgeving.'],
       ['Hebben leerlingen een account nodig?', 'Nee. Een leerling kiest een bijnaam. Er is geen e-mailadres en geen wachtwoord nodig.'],
       ['Werkt het op Chromebooks en tablets?', 'Op Chromebooks, laptops en computers wel. Typen leer je op een echt toetsenbord: op een tablet kan het alleen met een los toetsenbord.'],
-      ['Wat kost het schoolpakket?', 'Dat hangt af van uw school. Vraag een kennismaking aan, dan doen we een voorstel.']
+      ['Wat kost het schoolpakket?', 'Dat verschilt per school. Vraag een kennismaking aan, dan doen we een voorstel.']
+    ]
+  }
+  ,
+  {
+    // Verbeterronde 2 (akkoord Sander 11-12): pagina voor ouders van kinderen met dyslexie. Alleen wat de app echt doet.
+    slug: 'typen-met-dyslexie', kruimel: 'Typen met dyslexie', kort: 'Blind typen leren in een eigen tempo',
+    titel: 'Typen leren met dyslexie: blind typen in een eigen tempo',
+    omschrijving: 'Typen op Niveau heeft een dyslexiemodus: geen snelheidsdoel in de lessen, meer ruimte in de uitleg en een aangepaste norm voor typdiploma B en C. Zonder verklaring. De eerste les is gratis.',
+    eyebrow: 'Dyslexie · vanaf groep 5',
+    kop: 'Blind typen leren met dyslexie',
+    intro: 'Voor veel kinderen met dyslexie kost schrijven met de hand veel moeite. Blind typen kan dan helpen: de vingers weten de weg, zodat de aandacht naar de tekst zelf gaat. In de dyslexiemodus van Typen op Niveau leert uw kind dat in een eigen tempo.',
+    blokken: [
+      {
+        kop: 'Wat de dyslexiemodus doet',
+        lijst: [
+          '**Geen snelheidsdoel in de lessen.** Uw kind haalt een les met 90% goed, in een eigen tempo.',
+          '**Sterren voor nauwkeurig typen.** Niet voor snel typen.',
+          '**Meer ruimte in de uitleg.** Tussen letters, woorden en regels.',
+          '**Een aangepaste norm voor het typdiploma.** Diploma B vraagt dan 75 en diploma C 110 aanslagen per minuut, met hetzelfde percentage goed. Op het diploma staat "aangepaste norm", zonder reden.',
+          '**De stem leest voor.** Bij het aanzetten gaat de voorleesstem ook aan.'
+        ]
+      },
+      {
+        kop: 'Zo zet u hem aan',
+        tekst: [
+          'U zet de dyslexiemodus aan bij uw kind in het ouderportaal op op-niveau.nl. Uw kind kan hem ook zelf aanzetten in de app, bij Account.',
+          'U hebt geen verklaring nodig. We bewaren alleen of de dyslexiemodus aan of uit staat, geen reden en geen gegevens over dyslexie. De hulpmiddelen komen uit de landelijke richtlijnen voor scholen.'
+        ]
+      },
+      {
+        kop: 'Tips voor thuis',
+        lijst: [
+          '**Kort en vaak.** Een kwartier per dag werkt beter dan een lange les per week.',
+          '**Eerst precies, dan snel.** Snelheid komt vanzelf als de vingers de weg kennen.',
+          '**Luistertypen.** Vanaf niveau 4 hoort uw kind een zin en typt het die blind. Dat oefent typen en spellen tegelijk.',
+          '**Vier elke stap.** Elk niveau en elk diploma is een mijlpaal.'
+        ]
+      }
+    ],
+    voorbeeldNa: 1,
+    vragen: [
+      ['Heeft mijn kind een dyslexieverklaring nodig?', 'Nee. U of uw kind zet de dyslexiemodus gewoon aan. We vragen nergens om een verklaring.'],
+      ['Is het diploma dan minder waard?', 'Nee. Uw kind laat met het diploma zien dat het blind kan typen, met hetzelfde percentage goed. Alleen de snelheid is aangepast. Dat staat op het diploma.'],
+      ['Wordt er iets over dyslexie bewaard?', 'Nee. Alleen of de dyslexiemodus aan of uit staat.']
+    ]
+  },
+  {
+    // Verbeterronde 2 (akkoord Sander 11-12): handleiding voor de leerkracht. Geen prijzen en geen datums.
+    slug: 'handleiding-leerkracht', kruimel: 'Handleiding leerkracht', kort: 'Zo gebruikt u Typen op Niveau in de klas',
+    titel: 'Handleiding voor de leerkracht: typen in de klas',
+    omschrijving: 'Zo gebruikt u Typen op Niveau in de klas: een startles, een kwartier per dag, een planning per week en samen het typdiploma halen. Voor groep 5 tot en met 8 en de brugklas.',
+    eyebrow: 'Voor leerkrachten · groep 5 tot en met 8',
+    kop: 'Handleiding: Typen op Niveau in de klas',
+    intro: 'Met een kwartier per dag leert de hele groep blind typen. Deze handleiding helpt u op weg: van de eerste les tot het typdiploma.',
+    knoppen: (p, onder) => `<a class="knop oranje" href="../typen-op-school/">Typen op school</a><a class="knop ${onder ? 'demo' : 'rand'}" href="../">Probeer de eerste les</a>`,
+    blokken: [
+      {
+        kop: 'De startles (ongeveer 30 minuten)',
+        lijst: [
+          '**Goed zitten.** Bespreek samen de pagina Goed zitten: voeten plat, rug recht, polsen los.',
+          '**De thuisrij.** Laat de leerlingen de bultjes op de f en de j voelen. Daar rusten de wijsvingers.',
+          '**Een bijnaam.** Elke leerling kiest een bijnaam. Er zijn geen namen, e-mailadressen of wachtwoorden nodig.',
+          '**De instaptoets.** Leerlingen die al een beetje blind typen, doen de instaptoets en beginnen op hun eigen niveau. De anderen beginnen bij les 1.'
+        ]
+      },
+      {
+        kop: 'Een kwartier per dag',
+        tekst: [
+          'Plan een vast moment in het rooster, bijvoorbeeld na de pauze. Een kwartier per dag werkt beter dan een lange les per week. Op het overzicht ziet een leerling een ring die vol loopt tot een kwartier.',
+          'Een leerling doet in een kwartier meestal een les of een training. Na ongeveer twintig minuten typen geeft de app vanzelf een pauzetip.'
+        ]
+      },
+      {
+        kop: 'Een planning per week',
+        lijst: [
+          '**Week 1 en 2: de thuisrij (niveau 1).** Rustig beginnen, liever goed dan snel.',
+          '**Week 3 tot en met 6: de bovenste en onderste rij (niveau 2 en 3).**',
+          '**Week 7 en 8: hoofdletters en leestekens (niveau 4).** Daarna kan de groep typdiploma A doen.',
+          '**Week 9 en 10: cijfers (niveau 5).**',
+          '**Vanaf week 11: vlot typen en typen voor school (niveau 6 en 7).** Met Echt typen, Zelf schrijven en daarna diploma B en C.'
+        ],
+        na: 'Dit is een richtlijn. De app past zich per leerling aan: snelle typers gaan door, anderen krijgen meer oefening.'
+      },
+      {
+        kop: 'Het typdiploma',
+        tekst: [
+          'Een leerling kan eerst een proefexamen doen. Dat telt niet mee en niemand anders ziet de uitslag. Het echte examen heeft altijd een andere tekst dan de lessen.',
+          'Diploma A past bij groep 6 en 7, diploma B bij groep 8. Het diploma kan de leerling afdrukken. Vier het samen, zoals een zwemdiploma.'
+        ]
+      },
+      {
+        kop: 'Extra steun',
+        tekst: [
+          'Voor leerlingen met dyslexie is er een dyslexiemodus, zonder snelheidsdoel in de lessen en met een aangepaste norm voor diploma B en C. Bij "minder beweging" op het apparaat is de woordenregen rustiger, en die kan altijd op pauze.'
+        ]
+      }
+    ],
+    voorbeeldNa: 2,
+    vragen: [
+      ['Hoeveel tijd kost het?', 'Een kwartier per dag. Met vier of vijf keer per week zijn de meeste leerlingen na ongeveer twee maanden klaar voor diploma A.'],
+      ['Wat doen snelle typers?', 'Die gaan gewoon door naar het volgende niveau, of oefenen met de trainingen zoals de race tegen de haas en Echt typen.'],
+      ['Werkt het op Chromebooks?', 'Ja. Het werkt in de browser, u hoeft niets te installeren. Een tablet kan alleen met een los toetsenbord.']
     ]
   }
 ];

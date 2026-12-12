@@ -246,7 +246,7 @@ async function typAlles(p) {
       await p.evaluate(() => TYP.W.einde()); await wacht(50);
       assert.ok(await p.evaluate(() => S.schrijf === 1 && !JSON.stringify(localStorage).includes('Geheimzin') && /woorden/.test(document.body.innerText)), 'zelf schrijven: niets bewaard, wel woorden geteld');
       assert.ok(await p.$('#zc-schrijf .zcvink'), 'zelf schrijven: zelfcheck met checklist');
-      await p.evaluate(() => document.querySelector('#zc-schrijf-v0').checked = true); await p.click('#zc-schrijf button.knop'); await wacht(50);
+      await p.evaluate(() => document.querySelector('#zc-schrijf-v0').checked = true); assert.ok(await p.isVisible('#zc-schrijf button.knop'), 'zelfcheck: knop zichtbaar'); await p.evaluate(() => document.querySelector('#zc-schrijf button.knop').click()); await wacht(50);
       assert.ok(await p.evaluate(() => /punt van de lijst|Goed gedaan|Sterk/.test(document.querySelector('#zc-schrijf-a').textContent) && !JSON.stringify(localStorage).includes('Geheimzin')), 'zelfcheck: advies, tekst nergens bewaard');
       await p.evaluate(() => { S.leessteun = true; go('diploma', 'B'); }); await wacht(50);
       assert.ok(/minstens 75 aanslagen per minuut/.test(await p.evaluate(() => document.querySelector('.eisen').textContent)), 'dyslexiemodus: aangepaste norm B 75');

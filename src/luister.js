@@ -66,13 +66,12 @@ function schLuister() {
 // ---------- Zelf schrijven (vanaf niveau 6) ----------
 const schrijfOpen = () => lesKlaar('l28');
 // Zelf nakijken met de gedeelde zelfcheck (regel Sander 12-12): de tekst staat alleen op dit scherm, wordt niet bewaard
-// en telt niet mee. De beveiligingsregel (CSP) staat geen onclick in de HTML toe: daarom koppelen we de knoppen hier.
+// en telt niet mee. zcKoppel zet de getypte tekst in het vak van de zelfcheck (de knoppen koppelt zelfcheck.js zelf).
 const SCHRIJF_CHECK = ['Elke zin begint met een hoofdletter.', 'Elke zin eindigt met een punt, vraagteken of uitroepteken.', 'Ik heb mijn tikfouten verbeterd.', 'Mijn tekst gaat over het onderwerp.'];
 function zcKoppel(id, tekst) {
   const k = document.getElementById('zc-' + id); if (!k) return;
   const t = document.getElementById('zc-' + id + '-t');
-  if (t) { t.removeAttribute('oninput'); t.value = tekst || ''; t.oninput = () => zcTel(id); zcTel(id); }
-  k.querySelectorAll('[onclick]').forEach(b => { b.removeAttribute('onclick'); b.onclick = () => zcNakijken(id); });
+  if (t) { t.value = tekst || ''; zcTel(id); }
 }
 function schSchrijf() {
   band('Training', 'Zelf schrijven', 'Typ twee minuten over een onderwerp, zonder voorbeeld.');

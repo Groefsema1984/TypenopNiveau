@@ -24,7 +24,7 @@ ok(z.zcAdvies(goed, o, [])[0].startsWith('Sterk'), 'alles goed: compliment');
 ok(z.zcAdvies(z.zcBeoordeel('', o), o, [])[0].startsWith('Schrijf eerst'), 'leeg: eerst schrijven');
 ok(z.zcAdvies(z.zcBeoordeel('', { spreken: true }), { spreken: true }, [])[0].startsWith('Goed gedaan'), 'spreekopdracht: alleen checklist');
 const h = z.zcHtml('t1', { ...o, vraag: 'Leg <uit>' });
-ok(h.includes('&lt;uit&gt;') && !/name=/.test(h) && h.includes('We bewaren het niet'), 'html: geëscaped, geen formulierveld met naam, privacyzin');
+ok(h.includes('&lt;uit&gt;') && !/name=|onclick=|oninput=/.test(h) && h.includes('We bewaren het niet'), 'html: geëscaped, geen formulierveld met naam, privacyzin');
 const src = require('fs').readFileSync(__dirname + '/../src/zelfcheck.js', 'utf8').replace(/^\s*\/\/.*$/gm, '');
 ok(!/localStorage|sessionStorage|fetch\((?!url)|XMLHttpRequest|sendBeacon|\bS\.\w+\s*=/.test(src), 'code bewaart of verstuurt niets (alleen begrippen.json lezen)');
 console.log(f ? f + ' fout(en)' : 'Alle zelfchecktests geslaagd'); process.exit(f ? 1 : 0);

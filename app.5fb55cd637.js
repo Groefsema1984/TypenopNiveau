@@ -1,4 +1,4 @@
-const BOUW = '0345819878';
+const BOUW = '5fb55cd637';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1433,9 +1433,9 @@ function zcHtml(id, o) {
   return `<div class="zelfcheck kaart" id="zc-${zcEsc(id)}">
     ${o.vraag ? `<p><b>${zcEsc(o.vraag)}</b></p>` : ''}
     ${o.spreken ? '<p class="klein zacht">Zeg je antwoord hardop, tegen iemand thuis of tegen jezelf. Vink daarna af wat je gedaan hebt.</p>'
-      : `<textarea id="zc-${zcEsc(id)}-t" rows="6" autocomplete="off" aria-label="Jouw antwoord" oninput="zcTel('${zcEsc(id)}')"></textarea>${lengte}`}
+      : `<textarea id="zc-${zcEsc(id)}-t" rows="6" autocomplete="off" aria-label="Jouw antwoord" data-zc-tel="${zcEsc(id)}"></textarea>${lengte}`}
     ${lijst ? `<div class="zclijst"><p class="klein"><b>Controleer zelf:</b></p>${lijst}</div>` : ''}
-    <button class="knop" type="button" onclick="zcNakijken('${zcEsc(id)}')">Kijk mijn antwoord na</button>
+    <button class="knop" type="button" data-zc-na="${zcEsc(id)}">Kijk mijn antwoord na</button>
     <div class="zcadvies" id="zc-${zcEsc(id)}-a" aria-live="polite"></div>
     <p class="klein zacht">Je antwoord blijft op dit scherm. We bewaren het niet en sturen het nergens heen. Dit telt niet mee voor je niveau.</p>
   </div>`;
@@ -1457,6 +1457,13 @@ function zcNakijken(id) {
   if (a) a.innerHTML = `<div class="zcuitkomst">${zinnen.map(z => `<p>${zcEsc(z)}</p>`).join('')}</div>`
     + (o.voorbeeld && (o.spreken || r.woorden) ? `<details class="zcvoorbeeld"><summary>Bekijk een voorbeeldantwoord</summary><p>${zcEsc(o.voorbeeld)}</p></details>` : '');
   if (typeof o.klaar === 'function') o.klaar({ woorden: r.woorden, kern: r.kern, kernGoed: r.kernGoed, vinkjes: vinkjes.filter(Boolean).length, vinkjesTotaal: vinkjes.length });
+}
+
+// Geen onclick/oninput in de HTML (strenge CSP met alleen gehashte scripts): één luisteraar voor alle zelfchecks
+if (typeof document !== 'undefined' && !ZC.luistert) {
+  ZC.luistert = true;
+  document.addEventListener('input', e => { const id = e.target && e.target.dataset && e.target.dataset.zcTel; if (id) zcTel(id); });
+  document.addEventListener('click', e => { const k = e.target && e.target.closest && e.target.closest('[data-zc-na]'); if (k) zcNakijken(k.dataset.zcNa); });
 }
 
 if (typeof module !== 'undefined') module.exports = { zcNorm, zcWoorden, zcBevat, zcBeoordeel, zcAdvies, zcHtml, ZC };
@@ -1529,13 +1536,12 @@ function schLuister() {
 // ---------- Zelf schrijven (vanaf niveau 6) ----------
 const schrijfOpen = () => lesKlaar('l28');
 // Zelf nakijken met de gedeelde zelfcheck (regel Sander 12-12): de tekst staat alleen op dit scherm, wordt niet bewaard
-// en telt niet mee. De beveiligingsregel (CSP) staat geen onclick in de HTML toe: daarom koppelen we de knoppen hier.
+// en telt niet mee. zcKoppel zet de getypte tekst in het vak van de zelfcheck (de knoppen koppelt zelfcheck.js zelf).
 const SCHRIJF_CHECK = ['Elke zin begint met een hoofdletter.', 'Elke zin eindigt met een punt, vraagteken of uitroepteken.', 'Ik heb mijn tikfouten verbeterd.', 'Mijn tekst gaat over het onderwerp.'];
 function zcKoppel(id, tekst) {
   const k = document.getElementById('zc-' + id); if (!k) return;
   const t = document.getElementById('zc-' + id + '-t');
-  if (t) { t.removeAttribute('oninput'); t.value = tekst || ''; t.oninput = () => zcTel(id); zcTel(id); }
-  k.querySelectorAll('[onclick]').forEach(b => { b.removeAttribute('onclick'); b.onclick = () => zcNakijken(id); });
+  if (t) { t.value = tekst || ''; zcTel(id); }
 }
 function schSchrijf() {
   band('Training', 'Zelf schrijven', 'Typ twee minuten over een onderwerp, zonder voorbeeld.');

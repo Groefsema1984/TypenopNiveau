@@ -1,4 +1,4 @@
-const BOUW = '6f3f8fefe8';
+const BOUW = 'd6957ab1c5';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -2556,7 +2556,7 @@ async function gezinKoppel(code) {
 }
 // iPad/iPhone in de browser: de app op het beginscherm heeft een eigen geheugen, los van Safari.
 // Daarom eerst op het beginscherm zetten en dan in die app koppelen, anders moet het twee keer.
-function gezinEerstBeginscherm() { return GEZIN_IOS_SAFARI && !(typeof OPN_TERUG !== 'undefined' && OPN_TERUG); }
+function gezinEerstBeginscherm() { return GEZIN_IOS_SAFARI && !(typeof OPN_TERUG !== 'undefined' && OPN_TERUG) && !(typeof OPN_SCHIL !== 'undefined' && OPN_SCHIL); }
 function gezinBeginschermUitleg() {
   const deel = '<svg viewBox="0 0 24 24" width="22" height="22" aria-label="deel-icoon" style="vertical-align:-5px"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6v9h12v-9h-2" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linejoin="round"/></svg>';
   return '<div class="kaart" id="gzIos" style="border:2px solid var(--knop);text-align:left;margin:12px 0"><h3 style="margin-top:0">📲 Zet Typen op Niveau op je beginscherm</h3><ol>' +

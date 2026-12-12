@@ -77,7 +77,7 @@ function vpSlim() {
 }
 
 function vpNaar(id) { const d = $('#' + id); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-function vpBegin() { go('welkom'); }
+function vpBegin() { go(S.naam ? 'home' : 'welkom'); }
 
 function schVoorpagina() {
   const b = VP.basis;
@@ -107,5 +107,6 @@ function schVoorpagina() {
     '<div class="kaart vpstart"><div><h3>Al een account?</h3><p class="zacht">Log in op op-niveau.nl. Daar koppelt u ook de iPad of laptop van uw kind, met een QR-code of link.</p><p class="klein zacht">Heb je een koppelcode gekregen? <a href="#" id="vpKoppel">Typ hem hier in</a>.</p></div><a class="knop oranje" href="' + b + 'account.html">Inloggen</a></div>' + installLink() + '</div></section></main>';
   $('#vpKoppel').onclick = e => { e.preventDefault(); go('gezinKoppel'); };
   $('#vpBegin').onclick = vpBegin; $('#vpBegin2').onclick = vpBegin;
+  if (S.naam) { $('#vpBegin').textContent = 'Verder met typen'; $('#vpBegin2').textContent = 'Verder met typen'; }
   $('#vpFilmknop').onclick = () => { vpNaar('filmpje'); const v = $('#filmpje video'); if (v) v.play().catch(() => { }); };
 }

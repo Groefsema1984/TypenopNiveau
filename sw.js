@@ -1,6 +1,6 @@
 // Typen op Niveau: werkt ook offline. Bij een nieuwe versie verandert de cachenaam.
-const CACHE = 'typen-06624c8aea';
-const BESTANDEN = ['./', 'index.html', 'app.06624c8aea.js', 'huisstijl/op-niveau.css', 'huisstijl/fonts/montserrat-latin.woff2', 'huisstijl/fonts/lexend-latin.woff2', 'huisstijl/logo/icoon.svg', 'huisstijl/logo/woordmerk-typen-licht.svg', 'huisstijl/logo/woordmerk-typen-donker.svg', 'huisstijl/logo/woordmerk-algemeen-licht.svg', 'huisstijl/logo/woordmerk-algemeen-donker.svg', 'huisstijl/logo/golfpijl.svg', 'manifest.webmanifest'];
+const CACHE = 'typen-df76ea0603';
+const BESTANDEN = ['./', 'index.html', 'app.df76ea0603.js', 'huisstijl/op-niveau.css', 'huisstijl/fonts/montserrat-latin.woff2', 'huisstijl/fonts/lexend-latin.woff2', 'huisstijl/logo/icoon.svg', 'huisstijl/logo/woordmerk-typen-licht.svg', 'huisstijl/logo/woordmerk-typen-donker.svg', 'huisstijl/logo/woordmerk-algemeen-licht.svg', 'huisstijl/logo/woordmerk-algemeen-donker.svg', 'huisstijl/logo/golfpijl.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(BESTANDEN.map(b => c.add(b).catch(() => null)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('typen-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

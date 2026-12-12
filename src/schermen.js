@@ -413,5 +413,7 @@ function start() {
   laadToestand(); hulpstandToepassen();
   $('#logo').onclick = () => go(S.naam ? 'home' : 'voorpagina');
   const gz = gezinStart();
+  // "Meer over Typen" op op-niveau.nl linkt naar ?uitleg=1: dan altijd de uitlegpagina, ook als dit apparaat al een bijnaam heeft
+  if (/[?&]uitleg=1/.test(location.search) || location.hash === '#uitleg') { go('voorpagina'); return; }
   go(gz || (location.hash === '#installeren' ? 'installeren' : S.naam ? 'home' : 'voorpagina'));
 }

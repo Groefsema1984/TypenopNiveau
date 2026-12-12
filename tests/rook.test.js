@@ -169,6 +169,11 @@ async function typAlles(p) {
       await p.click('#inNeem'); await wacht(100);
       assert.ok(await p.evaluate(() => SCHERM === 'les' && lesKlaar('l12') && ntGehaald(2) && !lesKlaar('l13') && S.instap.nv === 2), 'instap: verder bij les 13');
       await p.evaluate(() => go('home')); assert.ok(!(await p.$('#naarInstap')), 'instap: kaart weg na de toets');
+      // "Meer over Typen" (?uitleg=1): altijd de uitlegpagina, ook met een bijnaam; de startknop gaat dan naar het overzicht
+      await p.evaluate(() => bewaar()); await p.goto('http://127.0.0.1:' + POORT + '/?uitleg=1'); await wacht(300);
+      assert.ok(await p.evaluate(() => SCHERM === 'voorpagina' && !!S.naam && document.querySelector('#vpBegin').textContent === 'Verder met typen'), 'uitleg: voorpagina ook met bijnaam');
+      await p.click('#vpBegin'); await wacht(80); assert.ok(await p.evaluate(() => SCHERM === 'home'), 'uitleg: verder met typen gaat naar het overzicht');
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300); assert.ok(await p.evaluate(() => SCHERM === 'home'), 'zonder uitleg=1: gewoon het overzicht');
       // ronde 9: lastige toetsen na de les + knop om ze meteen te oefenen
       await p.evaluate(() => lesEinde('l13', { apm: 40, nk: 80, ms: 60000, tekens: 50, misslagen: 10, lengte: 50, kijk: 0, kijkKans: 0, kijkToetsen: [], verbeterd: 0, open: 0, lastig: ['e', 'r'] })); await wacht(50);
       assert.ok(await p.evaluate(() => document.querySelectorAll('.lastig li').length === 2 && /linkermiddelvinger/.test(document.querySelector('.lastig').textContent)), 'lastige toetsen met vinger na de les');

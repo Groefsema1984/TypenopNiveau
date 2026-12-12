@@ -1,4 +1,4 @@
-const BOUW = 'e7e2410af6';
+const BOUW = 'b72c49f81f';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1800,10 +1800,30 @@ function typSessie(houder, tekst, opt) {
   vang.addEventListener('blur', () => { if (!T.klaar && TYP === T) knopFocus.hidden = false; });
   vang.addEventListener('focus', () => { knopFocus.hidden = true; });
   houder.querySelector('.typvak').addEventListener('click', focus);
-  T.focus = focus; T.stop = () => { T.klaar = true; clearInterval(T.klok); clearTimeout(T.stil); clearInterval(T.haasKlok); };
+  const losAf = losToetsenbord(vang, () => !T.klaar && TYP === T, c => verwerk(c), opt.echt ? () => terug() : null);
+  T.focus = focus; T.stop = () => { T.klaar = true; losAf(); clearInterval(T.klok); clearTimeout(T.stil); clearInterval(T.haasKlok); };
   T.verwerk = verwerk; T.stats = stats; T.terug = terug;
   zetHuidig(); toonHulp(false); setTimeout(focus, 30);
+  // lukte de focus niet (iPad), toon dan meteen de knop om in het typvak te tikken
+  setTimeout(() => { if (!T.klaar && TYP === T && document.activeElement !== vang) knopFocus.hidden = false; }, 400);
   return T;
+}
+// Los toetsenbord op de iPad (12-12): Safari op iPad zet de focus niet vanzelf in het verborgen typvak
+// (alleen na een tik). Dan komen de toetsen van een los toetsenbord (iPad Pro, Magic Keyboard) nergens aan.
+// Vangnet: een toets die niet in het typvak landt, verwerken we hier, en daarna zetten we de focus alsnog goed.
+function losToetsenbord(vang, actief, teken, terug) {
+  const f = e => {
+    if (!actief() || document.activeElement === vang || e.isComposing || e.ctrlKey || e.metaKey) return;
+    const el = document.activeElement, tag = el && el.tagName;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (el && el.isContentEditable)) return;
+    if (/^(BUTTON|A)$/.test(tag) && (e.key === 'Enter' || e.key === ' ')) return;
+    if (e.key.length === 1 || e.key === 'Enter') { e.preventDefault(); teken(e.key === 'Enter' ? '\n' : e.key); }
+    else if (e.key === 'Backspace' && terug) { e.preventDefault(); terug(); }
+    else return;
+    try { vang.focus({ preventScroll: true }); } catch (x) { vang.focus(); }
+  };
+  document.addEventListener('keydown', f);
+  return () => document.removeEventListener('keydown', f);
 }
 function stopTyp() { if (TUSSEN_AF) { TUSSEN_AF(); TUSSEN_AF = null; } if (TYP) { TYP.stop(); TYP = null; } }
 function klokTekst(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -1879,7 +1899,8 @@ function regenSpel(houder, klaar) {
   vang.addEventListener('blur', () => { if (!G.klaar && !G.pauze) knop.hidden = false; });
   vang.addEventListener('focus', () => { knop.hidden = true; });
   houder.querySelector('.regen').addEventListener('click', () => { if (!G.pauze) vang.focus(); });
-  TYP = { stop: () => { G.klaar = true; cancelAnimationFrame(G.raf); }, verwerk: c => { if (!G.pauze) teken(c); }, G, pauze, verder, rustig };
+  const losAf = losToetsenbord(vang, () => !G.klaar && !G.pauze, teken, () => { G.buf = G.buf.slice(0, -1); buf.textContent = G.buf; });
+  TYP = { stop: () => { G.klaar = true; losAf(); cancelAnimationFrame(G.raf); }, verwerk: c => { if (!G.pauze) teken(c); }, G, pauze, verder, rustig };
   vang.focus(); G.raf = requestAnimationFrame(stap);
 }
 

@@ -9,7 +9,8 @@ const LUISTER_RONDE = 5, SCHRIJF_SEC = 120;
 function luisterZinnen() {
   const l = laatsteKlaar(); if (!l) return [];
   const set = bekend(l.id), alle = ZINNEN.concat(typeof LUISTER_EXTRA !== 'undefined' ? LUISTER_EXTRA : []);
-  return alle.filter(z => [...z].every(c => set.has(c)));
+  const gezien = new Set();   // geen tweelingen (regel 12-12): dezelfde zin uit twee lijsten telt één keer
+  return alle.filter(z => { const k = zinSleutel(z); if (gezien.has(k) || ![...z].every(c => set.has(c))) return false; gezien.add(k); return true; });
 }
 const luisterOpen = () => luisterZinnen().length >= 8;
 // vergelijken per woord; hoofdletters en leestekens tellen mee, dubbele spaties niet

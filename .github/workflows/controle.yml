@@ -21,6 +21,8 @@ jobs:
           node tools/taalcheck/taalcheck.mjs
       - name: Lessen en tekstmaker
         run: node tests/motor.test.js
+      - name: Zelfcheck (gedeeld, zelf nakijken)
+        run: node tools/zelfchecktest.js
       - name: index.html is opnieuw gebouwd uit src/
         run: |
           python3 src/build.py

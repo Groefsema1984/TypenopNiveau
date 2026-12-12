@@ -31,3 +31,4 @@ jobs:
           npm install --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
           node tests/rook.test.js
+          node tests/noodrem.test.js

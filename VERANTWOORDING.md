@@ -123,3 +123,12 @@ Na elke les ziet het kind de hoogstens drie toetsen die het vaakst fout gingen, 
 ## Groei boven doelen (11-12-2026)
 
 Op Niveau kiest voor groei, niet voor doelen om te halen (keuze Sander, getoetst door de onderwijskwaliteitsronde). Daarom zijn de dagmissie (drie oefeningen per dag) en het dagdoel van 15 minuten weg. Het overzicht toont alleen hoeveel minuten je vandaag typte en op hoeveel dagen je al minstens 5 minuten hebt geoefend (dezelfde telling als in het leerlingdossier); die teller gaat nooit terug naar nul. De medailles "Drie oefendagen" en "Zeven oefendagen" tellen dagen, niet dagen op rij.
+
+## Kwaliteitsadvies 12-12-2026 (uitgevoerd)
+
+- **Tablet zonder toetsenbord:** blind typen leer je alleen op een echt toetsenbord. Op een apparaat met alleen een aanraakscherm, of als het schermtoetsenbord opent, toont de app een melding. Het kind kan gewoon verder; met "Ik heb een los toetsenbord" verdwijnt de melding.
+- **Lastige toetsen na een niet-gehaalde niveautoets**, net als na een les (ronde 9).
+- **Op weg naar diploma B:** na diploma A toont het overzicht het record en de norm van B, met de tip om elke week één keer Echt typen of luistertypen te doen. Dat is een richting, geen doel om te halen.
+- **Pauze-oefening voor handen en polsen** bij de pauzemelding, en op Goed zitten een tip over de laptop en de polsen.
+- **Schoolpagina:** typen is een aanvulling op het schrijven met de hand, geen vervanging (Van der Weel en Van der Meer 2024, Frontiers in Psychology).
+- **Leerlingdossier:** Typen stuurt drie platte getallen mee: record in aanslagen per minuut (apm), hoogste diploma (dip: 0 tot 3) en procent zonder twijfelen volgens de kijkmeter (bt). Geen namen en geen tekst.

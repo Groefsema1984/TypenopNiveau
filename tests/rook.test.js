@@ -174,6 +174,18 @@ async function typAlles(p) {
       assert.ok(await p.evaluate(() => SCHERM === 'voorpagina' && !!S.naam && document.querySelector('#vpBegin').textContent === 'Verder met typen'), 'uitleg: voorpagina ook met bijnaam');
       await p.click('#vpBegin'); await wacht(80); assert.ok(await p.evaluate(() => SCHERM === 'home'), 'uitleg: verder met typen gaat naar het overzicht');
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300); assert.ok(await p.evaluate(() => SCHERM === 'home'), 'zonder uitleg=1: gewoon het overzicht');
+      // kwaliteitsadvies 12-12: route naar B, pauze-oefening, dossiergetallen en melding bij een tablet zonder toetsenbord
+      await p.evaluate(() => { S.diplomas = Object.assign({}, S.diplomas, { A: { t: Date.now(), apm: 80, nk: 92 } }); delete S.diplomas.B; delete S.diplomas.C; go('home'); }); await wacht(50);
+      assert.ok(await p.evaluate(() => /Op weg naar (diploma|certificaat) B/.test(document.querySelector('#app').textContent)), 'route: kaart op weg naar B na diploma A');
+      assert.ok(await p.evaluate(() => { const x = (opnDossierVak() || {}).x || {}; return x.dip === 1 && typeof x.apm === 'number' && typeof x.bt === 'number'; }), 'dossier: vakgetallen van Typen');
+      await p.evaluate(() => { PAUZE.laatst = Date.now(); PAUZE.start = Date.now() - 21 * 60000; PAUZE.gemeld = false; pauzeCheck(0); }); await wacht(1100);
+      assert.ok(await p.evaluate(() => /vuist/.test((document.querySelector('.pauze') || {}).textContent || '')), 'pauze: oefening voor handen en polsen');
+      await p.evaluate(() => { document.querySelectorAll('.pauze').forEach(f => f.remove()); delete S.diplomas.A; });
+      await p.evaluate(() => { window._mm = window.matchMedia; window.matchMedia = q => ({ matches: /coarse/.test(q) }); S.tbOk = false; go('les', 'l2'); }); await wacht(80);
+      if (await p.$('#lesStart')) { await p.click('#lesStart'); await wacht(50); }
+      assert.ok(await p.$('.tbmelding'), 'tablet zonder toetsenbord: melding');
+      await p.click('.tbmelding button'); assert.ok(await p.evaluate(() => S.tbOk === true && !document.querySelector('.tbmelding')), 'melding weg na "Ik heb een los toetsenbord"');
+      await p.evaluate(() => { window.matchMedia = window._mm; go('home'); });
       // ronde 9: lastige toetsen na de les + knop om ze meteen te oefenen
       await p.evaluate(() => lesEinde('l13', { apm: 40, nk: 80, ms: 60000, tekens: 50, misslagen: 10, lengte: 50, kijk: 0, kijkKans: 0, kijkToetsen: [], verbeterd: 0, open: 0, lastig: ['e', 'r'] })); await wacht(50);
       assert.ok(await p.evaluate(() => document.querySelectorAll('.lastig li').length === 2 && /linkermiddelvinger/.test(document.querySelector('.lastig').textContent)), 'lastige toetsen met vinger na de les');

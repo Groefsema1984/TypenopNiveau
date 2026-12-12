@@ -154,16 +154,17 @@ function lesEinde(id, r) {
   // sneltoetsen: nauwkeurigheid telt, snelheid niet
   const uit = l.sneltoets ? (() => { const o = S.les[id] || (S.les[id] = { ok: false, st: 0, apm: 0, nk: 0, n: 0 }); o.n++; o.nk = Math.max(o.nk, r.nk); const g = r.nk >= 90; const st = !g ? 0 : r.nk >= 100 ? 3 : r.nk >= 95 ? 2 : 1; const nieuw = g && !o.ok; if (g) o.ok = true; o.st = Math.max(o.st, st); gezinEvent({ t: 'les', les: id, apm: 0, nk: r.nk, ok: g }); bewaar(); return { gehaald: g, st, nieuw }; })() : lesResultaat(id, r);
   punten(uit.gehaald ? 20 + uit.st * 10 : 5); rondeKlaar();
-  const vl = LESSEN[l.i + 1];
+  const vl = LESSEN[l.i + 1], rem = noodremLes(id, uit.gehaald);
   const reden = uit.gehaald ? '' : r.nk < 90 ? 'Je had ' + r.nk + '% goed. Probeer rustiger te typen, dan maak je minder fouten.' : 'Je typte ' + r.apm + ' aanslagen per minuut. Het doel is ' + l.doel + '. Oefen nog een keer, je komt er bijna!';
   app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (uit.gehaald ? 'gehaald' : '') + '"><span class="eyebrow">Les ' + (l.i + 1) + ' · ' + esc(l.naam) + '</span><h1>' + (uit.gehaald ? 'Les gehaald!' : 'Bijna!') + '</h1>' + (uit.gehaald ? drieSterren(uit.st) : '') +
     '<div class="cijfers">' + (l.sneltoets ? '' : '<div><b>' + r.apm + '</b><span>aanslagen per minuut</span></div>') + '<div><b>' + r.nk + '%</b><span>goed</span></div></div>' +
-    (reden ? '<p>' + esc(reden) + '</p>' : '<p class="zacht">' + (uit.st < 3 ? (l.sneltoets ? 'Alles in één keer goed geeft drie sterren.' : leesSteun() ? 'Drie sterren? Typ 98% goed.' : 'Drie sterren? Typ 98% goed en ' + Math.round(l.doel * 1.3) + ' aanslagen per minuut.') : 'Perfect, drie sterren!') + '</p>') +
-    (l.sneltoets ? '' : lastigHtml(r)) + (l.sneltoets ? '' : kijkHtml(r)) + '<div class="rij" style="justify-content:center">' + (uit.gehaald && vl ? '<button class="knop oranje groot" id="volg">Naar les ' + (vl.i + 1) + '</button>' : '') + '<button class="knop ' + (uit.gehaald ? 'zacht' : 'oranje groot') + '" id="nog">Les opnieuw</button><button class="knop zacht" id="thuis">Naar het overzicht</button></div></div></div>';
+    (rem ? rem.html : reden ? '<p>' + esc(reden) + '</p>' : '<p class="zacht">' + (uit.st < 3 ? (l.sneltoets ? 'Alles in één keer goed geeft drie sterren.' : leesSteun() ? 'Drie sterren? Typ 98% goed.' : 'Drie sterren? Typ 98% goed en ' + Math.round(l.doel * 1.3) + ' aanslagen per minuut.') : 'Perfect, drie sterren!') + '</p>') +
+    (l.sneltoets ? '' : lastigHtml(r)) + (l.sneltoets ? '' : kijkHtml(r)) + '<div class="rij" style="justify-content:center">' + (uit.gehaald && vl ? '<button class="knop oranje groot" id="volg">Naar les ' + (vl.i + 1) + '</button>' : '') + (rem ? rem.knop : '') + '<button class="knop ' + (uit.gehaald || rem ? 'zacht' : 'oranje groot') + '" id="nog">Les opnieuw</button><button class="knop zacht" id="thuis">Naar het overzicht</button></div></div></div>';
   if (uit.gehaald) { piep('goed'); zeg(uit.nieuw ? 'Les gehaald. Goed gedaan!' : 'Goed gedaan!'); }
   const v = $('#volg'); if (v) v.onclick = () => go('les', vl.id);
   $('#nog').onclick = () => go('les', id); $('#thuis').onclick = () => go('home');
   const ol = $('#oefLastig'); if (ol) ol.onclick = () => go('oefen', r.lastig, id);
+  const nr = $('#noodrem'); if (nr && rem) nr.onclick = rem.klik;
   if (uit.gehaald && vl && !lesOpen(vl.id) && v) { v.textContent = 'Naar niveautoets ' + l.nv; v.onclick = () => go('niveautoets', l.nv); }
   meldKnop($('.einde'), LAATSTE_TEKST, id);
   sterFeest(); checkMedailles();
@@ -176,6 +177,19 @@ function sterFeest() {
 
 // ---------- slim oefenen, snelheidstest, woordenregen ----------
 // ronde 9: na een les de lastige toetsen tonen, met de vinger erbij en een knop om ze meteen te oefenen
+// Frustratie-noodrem (platformadvies 12-12, V5; zoals de leermotor van de andere vakken): twee keer achter elkaar een les
+// niet gehaald? Dan niet nóg een keer dezelfde les als eerste knop, maar eerst iets wat het kind al kan: de vorige gehaalde
+// les, of anders een minuut de lastige toetsen. De les blijft gewoon open; er wordt niets geblokkeerd of afgepakt.
+function noodremLes(id, gehaald) {
+  const o = S.les[id]; if (!o) return null;
+  if (gehaald) { if (o.mr) { delete o.mr; bewaar(); } return null; }
+  o.mr = (o.mr || 0) + 1; bewaar(); if (o.mr < 2 || (typeof gratisModus === 'function' && gratisModus())) return null;   // proefles: geen knop naar een betaald scherm
+  o.mr = 0; bewaar();
+  const l = LES[id], terug = [...LESSEN].slice(0, l.i).reverse().find(x => lesKlaar(x.id));
+  gezinEvent({ t: 'signaal', soort: 'noodrem', les: id });
+  const html = '<p><b>Even iets anders.</b> Deze les lukt nu twee keer niet. Dat hoort bij leren: je vingers hebben tijd nodig. ' + (terug ? 'Typ eerst les ' + (terug.i + 1) + ', die kun je al. Daarna gaat deze les vaak beter.' : 'Oefen eerst een minuut je lastige toetsen. Daarna gaat deze les vaak beter.') + '</p>';
+  return { html, knop: '<button class="knop oranje groot" id="noodrem">' + (terug ? 'Eerst les ' + (terug.i + 1) : 'Oefen je lastige toetsen') + '</button>', klik: () => terug ? go('les', terug.id) : go('oefen') };
+}
 function lastigHtml(r) {
   if (!r.lastig || !r.lastig.length) return r.nk === 100 ? '<p class="lastig zacht">Geen lastige toetsen. Knap!</p>' : '';
   return '<div class="lastig"><p><b>Lastige toetsen in deze les</b></p><ul>' + r.lastig.map(k => '<li><span class="kbd v' + vingerVan(k) + '">' + esc(k) + '</span> ' + VINGERS[vingerVan(k)] + '</li>').join('') +

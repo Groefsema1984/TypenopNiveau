@@ -180,6 +180,13 @@ async function typAlles(p) {
       await p.click('#oefLastig'); await wacht(80);
       assert.ok(await p.evaluate(() => SCHERM === 'oefen' && /e/.test(document.querySelector('h2').textContent) && TYP.tekst.length > 20), 'oefen deze toetsen start');
       await p.evaluate(() => go('home'));
+      // los toetsenbord op de iPad: zonder focus in het typvak komen de toetsen toch aan (12-12)
+      await p.evaluate(() => { go('les', 'l2'); }); await p.click('#lesStart'); await wacht(50);
+      { await p.evaluate(() => { document.querySelector('#vang').blur(); document.body.focus(); }); const t = await p.evaluate(() => TYP.tekst);
+        assert.ok(await p.evaluate(() => document.activeElement !== document.querySelector('#vang')), 'ipad: typvak zonder focus');
+        await p.keyboard.type(t.slice(0, 3)); await wacht(30);
+        assert.ok(await p.evaluate(() => TYP.i === 3 && TYP.mis.size === 0 && document.activeElement === document.querySelector('#vang')), 'ipad: toetsen zonder focus tellen mee en de focus staat daarna goed'); }
+      await p.evaluate(() => go('home'));
       // kijkmeter: lange aarzelingen bij bekende toetsen geven na de eerste stap een blindronde
       await p.evaluate(() => { for (const c of 'abcdefghijklmnopqrstuvwxyz;,./') S.k[c] = { g: 30, f: 0, ms: 7500, n: 30, s: 250 }; go('les', 'l13'); }); await p.click('#lesStart'); await wacht(50);
       { const t = await p.evaluate(() => TYP.tekst); for (const c of t) { await p.evaluate(() => { TYP.laatste -= 5000; if (!TYP.start) TYP.start = Date.now() - 1; }); await p.keyboard.type(c); } } await wacht(100);

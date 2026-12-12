@@ -211,7 +211,7 @@ async function typAlles(p) {
       await p.click('#pzOk'); assert.ok(!(await p.$('.feest.pauze')), 'pauzemelding weg');
       // ronde 4: dagdoel-ring, "Echt typen" (fout blijft staan, verbeteren met Backspace) en de aangepaste norm in de dyslexiemodus
       await p.evaluate(() => { S.les.l28 = { ok: true, st: 1, apm: 0, nk: 0, n: 1 }; go('home'); }); await wacht(50);
-      assert.ok(await p.$('.dagdoel svg'), 'dagdoel: ring op het overzicht');
+      assert.ok(await p.evaluate(() => /getypt/.test(document.querySelector('.dagdoel').textContent) && !document.querySelector('.dagdoel svg') && !/op rij|Dagmissie/.test(document.querySelector('#app').textContent)), 'groei: oefentijd van vandaag zonder doel of reeks');
       assert.ok(await p.$('#naarEcht'), 'echt typen: knop na les 28');
       await p.click('#naarEcht'); await wacht(50);
       { const t = await p.evaluate(() => TYP.tekst); const fout = t[1] === 'q' ? 'z' : 'q';

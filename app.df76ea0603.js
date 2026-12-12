@@ -1,4 +1,4 @@
-const BOUW = 'bdb5620aff';
+const BOUW = 'df76ea0603';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -744,11 +744,12 @@ function lesResultaat(id, r) {
   bewaar(); return { gehaald, st, nieuw };
 }
 
-// ---------- punten, sterren, dagmissie ----------
+// ---------- punten, sterren, oefendagen ----------
 const PER_STER = 100;
 let STERWACHT = 0;
 function punten(n) { if (n <= 0) return; S.pt += n; S.meter += n; while (S.meter >= PER_STER) { S.meter -= PER_STER; S.sterren++; STERWACHT++; } bewaar(); }
-function rondeKlaar() { const d = vandaag(); S.dag[d] = (S.dag[d] || 0) + 1; if (S.dag[d] >= 3 && !S.missie[d]) { S.missie[d] = true; punten(30); setTimeout(() => toast('Dagmissie volbracht: +30 punten!'), 300); } bewaar(); sync(); }
+// geen dagmissie meer (groei boven doelen, 11-12); S.dag telt alleen de oefendagen
+function rondeKlaar() { const d = vandaag(); S.dag[d] = (S.dag[d] || 0) + 1; bewaar(); sync(); }
 
 // ---------- teksten maken ----------
 function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -993,8 +994,8 @@ const MEDAILLES = [
   { id: 'foutloos', po: 'Foutloos!', vo: 'Foutloos', uitleg: FOUTLOOS_DOEL + ' regels achter elkaar zonder één fout', ok: () => (S.foutloos || 0) >= FOUTLOOS_DOEL },
   { id: 'haas', po: 'Haas verslagen', vo: 'Tempo gehaald', uitleg: 'De snelheidstrainer gewonnen', ok: () => (S.haas || 0) >= 1 },
   { id: 'haas5', po: 'Supersnelle haas', vo: 'Vijf keer tempo gehaald', uitleg: 'Vijf keer de snelheidstrainer gewonnen', ok: () => (S.haas || 0) >= 5 },
-  { id: 'reeks3', po: 'Drie dagen op rij', vo: 'Drie dagen op rij', uitleg: 'Drie dagen achter elkaar geoefend', ok: () => (S.reeksMax || 0) >= 3 },
-  { id: 'reeks7', po: 'Een hele week', vo: 'Zeven dagen op rij', uitleg: 'Zeven dagen achter elkaar geoefend', ok: () => (S.reeksMax || 0) >= 7 },
+  { id: 'reeks3', po: 'Drie oefendagen', vo: 'Drie oefendagen', uitleg: 'Op drie verschillende dagen geoefend', ok: () => (S.reeksMax || 0) >= 3 || dagenGeoefend() >= 3 },
+  { id: 'reeks7', po: 'Zeven oefendagen', vo: 'Zeven oefendagen', uitleg: 'Op zeven verschillende dagen geoefend', ok: () => (S.reeksMax || 0) >= 7 || dagenGeoefend() >= 7 },
   { id: 'herhaal', po: 'Niets vergeten', vo: 'Herhaling', uitleg: 'Vijf herhalingsrondes gedaan', ok: () => (S.herhaald || 0) >= 5 },
   { id: 'letters', po: 'Lettermeester', vo: 'Alle letters vlot', uitleg: 'Alle 26 letters minstens 80% vaardig', ok: () => [...'abcdefghijklmnopqrstuvwxyz'].every(t => beheersing(t) >= 80) },
   { id: 'apm100', po: '100 per minuut', vo: '100 aanslagen per minuut', uitleg: '100 aanslagen per minuut in de snelheidstest', ok: () => S.tests.some(x => x.apm >= 100 && x.nk >= 90) },
@@ -1313,12 +1314,14 @@ function pauzeCheck(ms) {
 // ---------- verbeterronde 4 (11-12): dagdoel en "Echt typen" ----------
 // Dagdoel: een kwartier typen per dag, als ring. Geen straf als het niet lukt; kort en vaak oefenen werkt het best
 // (Typetuin adviseert 2x per dag een kwartier; Donovan & Radosevich 1999: gespreid oefenen werkt beter dan alles in één keer).
-const DAGDOEL_MIN = 15;
+// Op Niveau kiest groei boven doelen (Sander, 11-12): geen dagdoel om te halen en geen reeks die terug naar nul gaat.
+// Dit blok toont alleen hoeveel je vandaag typte; de teller van oefendagen gaat nooit omlaag.
 function dagdoelHtml() {
-  const min = Math.floor(((S.tijd || {})[vandaag()] || 0) / 60), p = Math.min(1, min / DAGDOEL_MIN), o = 2 * Math.PI * 16;
-  return '<div class="dagdoel"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="ddachter"/><circle cx="20" cy="20" r="16" class="ddvoor" stroke-dasharray="' + (o * p).toFixed(1) + ' ' + o.toFixed(1) + '" transform="rotate(-90 20 20)"/></svg>' +
-    '<span>' + (p >= 1 ? '<b>Kwartier gehaald!</b> Goed bezig vandaag.' : '<b>' + min + ' van de ' + DAGDOEL_MIN + ' minuten</b> getypt vandaag.') + '</span></div>';
+  const min = Math.floor(((S.tijd || {})[vandaag()] || 0) / 60);
+  return '<div class="dagdoel"><span>' + (min ? 'Vandaag <b>' + min + (min === 1 ? ' minuut' : ' minuten') + '</b> getypt.' : 'Vandaag nog niet getypt.') + '</span></div>';
 }
+// zelfde telling als het leerlingdossier (opnDossierVak: od): een dag telt vanaf 5 minuten typen
+function dagenGeoefend() { return Object.values(S.tijd || {}).filter(s => s >= 300).length; }
 // Echt typen (vanaf niveau 6): zoals in Word of een mail. Een fout blijft rood staan en je typt door;
 // je verbetert hem zelf met Backspace. Zo leer je fouten zien én herstellen, zonder dat het programma stopt.
 const echtOpen = () => lesKlaar('l28');
@@ -1776,7 +1779,7 @@ function schHome() {
     '<div class="kaart"><span class="eyebrow">Jouw snelheid</span><div class="pctrij" style="margin:6px 0"><b>' + best + '</b><span class="zacht">aanslagen per minuut (record)</span></div>' + grafiek(snelheden()) + '</div>' +
     '<div class="kaart"><span class="eyebrow">Jouw toetsen</span><p class="klein zacht" style="margin:6px 0 8px">Hoe voller de toets, hoe beter je hem kent. Een stip: tijd om te herhalen.</p><div id="vaardigKaart"></div></div>' + parenHtml() +
     '<div class="kaart"><span class="eyebrow">' + tg('Medailles', 'Prestaties') + '</span><p style="margin:6px 0 8px"><b>' + med.length + '</b> van de ' + MEDAILLES.length + tg(' medailles', ' behaald') + '</p><div class="medrij">' + med.slice(-6).map(m => '<span class="med" title="' + esc(medailleNaam(m)) + '">' + medIcoon(m) + '</span>').join('') + '</div><button class="terug" id="naarMed">Bekijk alles →</button></div>' +
-    '<div class="kaart"><span class="eyebrow">Dagmissie</span><p style="margin:6px 0 10px">Doe vandaag drie oefeningen. ' + (rk > 1 ? 'Je oefent al <b>' + rk + ' dagen op rij</b>.' : 'Kort en vaak oefenen werkt het best.') + '</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div>' + dagdoelHtml() + '</div>' +
+    '<div class="kaart"><span class="eyebrow">Jouw oefendagen</span><p style="margin:6px 0 4px">' + (dagenGeoefend() > 1 ? 'Je hebt al op <b>' + dagenGeoefend() + ' dagen</b> getypt.' : 'Kort en vaak oefenen werkt het best.') + '</p>' + dagdoelHtml() + '</div>' +
     '<div class="kaart"><span class="eyebrow">Typ-sterren</span><div class="sterren" style="margin:8px 0">' + Array.from({ length: 10 }, (_, i) => ster(i < S.sterren % 10 || (S.sterren && S.sterren % 10 === 0))).join('') + '</div><p class="klein zacht" style="margin:0">' + S.meter + ' van de ' + PER_STER + ' punten tot je volgende ster.</p></div>' +
     '<div class="kaart"><span class="eyebrow">Toetsenbord op het scherm</span><p class="klein zacht" style="margin:6px 0 8px">Hoe minder je kijkt, hoe beter je blind leert typen.</p><div class="kiezer" id="hulpkies">' + [['altijd', 'Altijd'], ['pauze', 'Als ik twijfel'], ['nooit', 'Nooit']].map(([k, n]) => '<button class="chip knopje' + (S.hulp === k ? ' aan' : '') + '" data-hulp="' + k + '">' + n + '</button>').join('') + '</div></div>' +
     '</aside></div></div>';
@@ -2700,7 +2703,7 @@ const VP = {
     ['haas', 'Race tegen de haas', 'Een snelheidstrainer die meegroeit: de haas loopt net iets voor op het tempo van uw kind.'],
     ['foutloos', 'Foutloos typen', 'Vijf regels zonder fout. Een vergissing betekent opnieuw beginnen, dus uw kind leert precies typen.'],
     ['diploma', 'Het typdiploma', 'Diploma A, B of C met het aantal aanslagen per minuut en het percentage goed. Om af te drukken of te bewaren als pdf.'],
-    ['medailles', 'Medailles en een reeks', 'Negentien medailles en een reeks voor elke dag dat uw kind oefent. Een kwartier per dag is genoeg.']
+    ['medailles', 'Medailles en oefendagen', 'Medailles en een teller van de dagen waarop uw kind oefende. Die teller gaat nooit terug naar nul. Een kwartier per dag is genoeg.']
   ],
   niveaus: 'Uw kind begint bij de thuisrij en gaat pas verder als het vorige niveau goed gaat. Voor de basisschool is de cursus speels, met sterren en medailles. Op de middelbare school en voor volwassenen zijn de teksten en de vormgeving rustiger en zakelijker. Typdiploma A past bij groep 6 en 7, diploma B bij groep 8. Diploma C is het hoogste diploma van de cursus.',
   ladder: ['Thuisrij', 'Bovenste rij', 'Onderste rij', 'Shift en leestekens', 'Cijfers', 'Vlot typen', 'Typen voor school']

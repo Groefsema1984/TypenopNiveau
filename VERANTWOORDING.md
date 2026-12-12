@@ -119,3 +119,7 @@ Ongeveer 1 op de 12 jongens en 1 op de 200 meisjes ziet rood en groen minder goe
 ## Verbeterronde 9 (11-12-2026): lastige toetsen na de les
 
 Na elke les ziet het kind de hoogstens drie toetsen die het vaakst fout gingen, met de vinger die erbij hoort, en een knop om juist die toetsen meteen ongeveer een minuut te oefenen. Feedback op taakniveau met een duidelijke volgende stap werkt het best (Hattie en Timperley 2007; Wisniewski, Zierer en Hattie 2020). De app berekent dit uit de les zelf; er wordt niets extra bewaard of verstuurd.
+
+## Groei boven doelen (11-12-2026)
+
+Op Niveau kiest voor groei, niet voor doelen om te halen (keuze Sander, getoetst door de onderwijskwaliteitsronde). Daarom zijn de dagmissie (drie oefeningen per dag) en het dagdoel van 15 minuten weg. Het overzicht toont alleen hoeveel minuten je vandaag typte en op hoeveel dagen je al minstens 5 minuten hebt geoefend (dezelfde telling als in het leerlingdossier); die teller gaat nooit terug naar nul. De medailles "Drie oefendagen" en "Zeven oefendagen" tellen dagen, niet dagen op rij.

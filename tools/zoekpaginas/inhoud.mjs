@@ -77,7 +77,7 @@ export const PAGINAS = [
           ['37 lessen in 7 niveaus', 'Van de thuisrij tot hoofdletters, leestekens en cijfers. Elk niveau eindigt met een korte niveautoets.'],
           ['Race tegen de haas', 'Een snelheidstrainer die meegroeit: de haas loopt net iets voor op het tempo van uw kind.'],
           ['Foutloos typen', 'Vijf regels zonder één fout. Wie zich vergist, begint opnieuw. Zo leert uw kind rustig en precies typen.'],
-          ['Medailles en een reeks', 'Negentien medailles en een reeks voor elke dag dat uw kind oefent. Dat houdt het leuk.']
+          ['Medailles en oefendagen', 'Medailles en een teller van de dagen waarop uw kind oefende. Die teller gaat nooit terug naar nul.']
         ]
       },
       {

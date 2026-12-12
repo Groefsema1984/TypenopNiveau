@@ -1,4 +1,4 @@
-const BOUW = 'af4917d1a5';
+const BOUW = 'c81911d6b2';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -191,6 +191,13 @@ function opnSlimBalk() {
     b.href = klaarUrl(); b.style.pointerEvents = 'auto'; b.style.opacity = '1';
   }
 }
+
+// Groep uit de app: op-niveau.nl/app geeft ?groep= mee, alleen een getal 3-14 (3-8 = groep 3-8, 9-14 = klas 1-6).
+// Het vak kiest daarmee zelf de groep voor als die nog niet bekend is. Er wordt niets anders bewaard dan dit getal, alleen in deze sessie.
+globalThis.OPN_GROEP = (() => { try {
+  const q = new URLSearchParams(location.search).get('groep'), n = +(q || sessionStorage.getItem('opn-groep') || 0);
+  if (n >= 3 && n <= 14) { if (q) sessionStorage.setItem('opn-groep', String(n)); return n; }
+} catch (e) { } return 0; })();
 
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
@@ -1881,11 +1888,12 @@ const geenToetsenbord = () => matchMedia('(pointer: coarse)').matches && !matchM
 
 function schWelkom() {
   band('Groep 5 tot volwassen', 'Blind typen met tien vingers', 'Stap voor stap alle toetsen leren, sneller worden en je typdiploma halen.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Typen op Niveau</h1><p class="zacht">Leer typen met tien vingers zonder naar je handen te kijken. Elke les leer je een paar nieuwe toetsen.</p><div class="kiezer doelkies" id="doelkies"><button class="chip knopje aan" data-doel="po">Ik zit op de basisschool</button><button class="chip knopje" data-doel="vo">Middelbare school of volwassen</button></div><p class="zacht klein" style="margin:14px 0 6px">Kies een bijnaam (geen echte naam nodig). Die blijft op dit apparaat.</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button>' +
+  // Groep al gekozen in de app (OPN_GROEP 3-14, zie opnapp.js): klas 1 of hoger = middelbare school
+  let doel = globalThis.OPN_GROEP >= 9 ? 'vo' : 'po';
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Typen op Niveau</h1><p class="zacht">Leer typen met tien vingers zonder naar je handen te kijken. Elke les leer je een paar nieuwe toetsen.</p><div class="kiezer doelkies" id="doelkies"><button class="chip knopje' + (doel === 'po' ? ' aan' : '') + '" data-doel="po">Ik zit op de basisschool</button><button class="chip knopje' + (doel === 'vo' ? ' aan' : '') + '" data-doel="vo">Middelbare school of volwassen</button></div><p class="zacht klein" style="margin:14px 0 6px">Kies een bijnaam (geen echte naam nodig). Die blijft op dit apparaat.</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button>' +
     (gezinAan() && !S.school ? '<button class="terug" id="gzWelkom" style="margin-top:8px">Ik heb een koppelcode van mijn ouder</button>' : '') +
     (schoolAan() && !S.school ? '<button class="terug" id="scWelkom" style="margin-top:4px">Ik heb een inlogcode van school</button>' : '') +
     (geenToetsenbord() ? '<div class="melding">Typen leer je op een computer, laptop of Chromebook met een echt toetsenbord. Op een tablet kan het alleen met een los toetsenbord.</div>' : '') + '</div></div>';
-  let doel = 'po';
   document.querySelectorAll('[data-doel]').forEach(b => b.onclick = () => { doel = b.dataset.doel; document.querySelectorAll('[data-doel]').forEach(x => x.classList.toggle('aan', x === b)); $('#nm').focus(); });
   const ok = () => { const v = $('#nm').value.trim(); if (!v) { $('#nm').focus(); return; } S.naam = v.slice(0, 20); S.doelgroep = doel; if (doel === 'vo' && S.hulp === 'altijd') S.hulp = 'pauze'; bewaar(); zeg('Welkom, ' + S.naam + '!', true); go('home'); };
   $('#ok').onclick = ok; const gzw = $('#gzWelkom'); if (gzw) gzw.onclick = () => go('gezinKoppel'); const scw = $('#scWelkom'); if (scw) scw.onclick = () => go('school'); $('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); $('#nm').focus();

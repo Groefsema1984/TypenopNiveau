@@ -1,4 +1,43 @@
-const BOUW = '204ba6e1e1';
+const BOUW = '0c83624af2';
+// ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
+// Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
+// - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
+// - Intypen kan in elk docent-inlogveld. Daarna blijft dit apparaat ontgrendeld (localStorage 'gs-master').
+//   Alle apps op groefsema1984.github.io delen die opslag: één keer inloggen opent ze allemaal.
+// - Leerlinggegevens blijven op de server beveiligd: daar staat dezelfde code als scripteigenschap MASTER_CODE.
+// - Nieuwe code? node tools/masterhash.js "nieuwe code" en vervang GS_MASTER hieronder in elke app.
+const GS_MASTER = { zout:'53f9cf2edac16f4de9305d71fdc2f092', rondes:310000, hash:'41f70387e1bb11cb9e56b02b26b86c39e4dff6f9023a4f742132232142dabbea' };
+const GS_MASTER_KEY = 'gs-master';
+const gsMasterNorm = c => String(c||'').trim().toLowerCase();
+async function gsMasterCheck(code){
+  try{
+    const c=gsMasterNorm(code); if(!c||!(window.crypto&&crypto.subtle)) return false;
+    const zout=new Uint8Array(GS_MASTER.zout.match(/../g).map(h=>parseInt(h,16)));
+    const sleutel=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:zout,iterations:GS_MASTER.rondes},sleutel,256);
+    return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')===GS_MASTER.hash;
+  }catch(e){ return false }
+}
+// code op dit apparaat (alleen gezet na een geslaagde controle)
+const gsMasterCode = () => { try{ return localStorage.getItem(GS_MASTER_KEY)||'' }catch(e){ return '' } };
+const gsMaster = () => !!gsMasterCode();
+// controleert de code; klopt hij, dan wordt dit apparaat ontgrendeld en geeft hij true
+async function gsMasterIn(code){
+  if(!await gsMasterCheck(code)) return false;
+  try{ localStorage.setItem(GS_MASTER_KEY,gsMasterNorm(code)) }catch(e){}
+  return true;
+}
+// vergrendelt dit apparaat weer (in alle apps tegelijk)
+function gsMasterUit(){ try{ localStorage.removeItem(GS_MASTER_KEY) }catch(e){} }
+// Makerstoegang vanaf het startscherm van de Op Niveau-app: het startscherm opent het vak met #gsm=<code>.
+// De code gaat meteen uit het adres. Is hij nieuw op dit apparaat, dan stopt de app even (de rest van dit script
+// draait niet, zodat het vak niet doorstuurt), wordt de code gecontroleerd tegen GS_MASTER en laadt de pagina opnieuw.
+if(/^#gsm=/.test(location.hash)){
+  const c=gsMasterNorm(decodeURIComponent(location.hash.slice(5)));
+  history.replaceState(null,'',location.pathname+location.search);
+  if(c!==gsMasterCode()){ gsMasterIn(c).then(()=>location.reload()); throw new Error('De code wordt gecontroleerd'); }
+}
+
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -152,6 +191,13 @@ function opnSlimBalk() {
     b.href = klaarUrl(); b.style.pointerEvents = 'auto'; b.style.opacity = '1';
   }
 }
+
+// Groep uit de app: op-niveau.nl/app geeft ?groep= mee, alleen een getal 3-14 (3-8 = groep 3-8, 9-14 = klas 1-6).
+// Het vak kiest daarmee zelf de groep voor als die nog niet bekend is. Er wordt niets anders bewaard dan dit getal, alleen in deze sessie.
+globalThis.OPN_GROEP = (() => { try {
+  const q = new URLSearchParams(location.search).get('groep'), n = +(q || sessionStorage.getItem('opn-groep') || 0);
+  if (n >= 3 && n <= 14) { if (q) sessionStorage.setItem('opn-groep', String(n)); return n; }
+} catch (e) { } return 0; })();
 
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
@@ -1386,6 +1432,115 @@ function ouderTipsKaart() {
     '<li><b>Kort en vaak.</b> Een kwartier op een vast moment van de dag werkt beter dan een lange keer per week.</li></ul></div>';
 }
 
+// ===== Zelfcheck: open opdracht zelf nakijken (gedeeld bestand, in elk vak gelijk) =====
+// Regel (Sander 12-12): open schrijf-, spreek- en uitlegopdrachten blijven. De app geeft een gratis check
+// (kernwoorden, lengte, checklist) en een kort advies. Het telt NOOIT mee voor het niveau.
+// De tekst van het kind wordt NOOIT opgeslagen of verstuurd: geen S-veld, geen localStorage, geen server, geen AI.
+//
+// Gebruik:
+//   html = zcHtml('uniek-id', {
+//     vraag: 'Leg uit hoe een plant voedsel maakt.',
+//     kern: ['fotosynthese', 'zonlicht|licht', 'bladgroen|chlorofyl'],   // | = één van deze woorden is goed
+//     begrippen: ['fotosynthese'],          // optioneel: uitleg uit begrippen.json bij een gemist woord
+//     min: 30, max: 120,                    // aantal woorden (optioneel)
+//     checklist: ['Ik begin met een duidelijke zin.', 'Ik noem een voorbeeld.'],
+//     voorbeeld: 'Een plant maakt voedsel met ...',  // optioneel, pas zichtbaar na de check
+//     spreken: false,                       // true: kind spreekt het uit en vinkt alleen de checklist af (geen tekstvak)
+//     klaar: r => {}                        // optioneel: krijgt alleen getallen {woorden, kern, kernGoed, vinkjes, vinkjesTotaal}
+//   });
+//   Zet html in de pagina; de knop roept zcNakijken('uniek-id') aan.
+//   Begrippen laden (eenmalig, optioneel): zcLaadBegrippen('begrippen/begrippen.json').
+
+const ZC = { opdr: {}, begrip: {} };
+
+function zcLaadBegrippen(url) {
+  return fetch(url).then(r => r.ok ? r.json() : null).then(j => { if (j && j.begrippen) Object.assign(ZC.begrip, j.begrippen); }).catch(() => {});
+}
+
+// kleine letters, zonder accenten en leestekens
+function zcNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9\s-]/g, ' '); }
+function zcWoorden(t) { return zcNorm(t).split(/\s+/).filter(Boolean); }
+
+// Komt een kernwoord voor? Ook verbogen vormen tellen (planten, plantje, verdampt): de stam moet aan het begin van een woord staan.
+function zcBevat(woorden, kern) {
+  return String(kern).split('|').some(k => {
+    const delen = zcWoorden(k); if (!delen.length) return false;
+    const stam = w => w.length >= 6 ? w.slice(0, w.length - 2) : w;
+    if (delen.length === 1) { const s = stam(delen[0]); return woorden.some(w => w === delen[0] || (s.length >= 4 && w.startsWith(s))); }
+    const zin = ' ' + woorden.join(' ') + ' ';
+    return zin.includes(' ' + delen.join(' ') + ' ');   // woordgroep: precies zo
+  });
+}
+
+// De check zelf: alleen getallen en lijsten met kernwoorden, nooit de tekst
+function zcBeoordeel(tekst, o) {
+  const w = zcWoorden(tekst), n = w.length;
+  const kern = o.kern || [], mist = kern.filter(k => !zcBevat(w, k));
+  const r = { woorden: n, kern: kern.length, kernGoed: kern.length - mist.length, mist: mist.map(k => String(k).split('|')[0]) };
+  r.teKort = !o.spreken && o.min ? n < o.min : false;
+  r.teLang = !o.spreken && o.max ? n > o.max : false;
+  return r;
+}
+
+// Kort advies, hoogstens drie zinnen, het belangrijkste eerst
+function zcAdvies(r, o, open) {
+  const zinnen = [];
+  if (!o.spreken && r.woorden === 0) return ['Schrijf eerst je antwoord in het vak.'];
+  if (r.teKort) zinnen.push(`Schrijf nog wat meer: minstens ${o.min} woorden. Nu zijn het er ${r.woorden}.`);
+  if (r.mist.length) {
+    const m = r.mist.slice(0, 2), b = m.map(k => ZC.begrip[k] && ZC.begrip[k].uitleg).find(Boolean);
+    zinnen.push(`Je noemde ${m.map(k => '"' + k + '"').join(' en ')} nog niet.` + (b && (o.begrippen || []).includes(m[0]) ? ` Weet je nog? ${m[0]}: ${b}` : ''));
+  }
+  if (open.length) zinnen.push('Kijk nog eens naar dit punt van de lijst: "' + open[0].replace(/\.$/, '') + '".');
+  if (r.teLang && zinnen.length < 3) zinnen.push(`Maak het wat korter: hoogstens ${o.max} woorden.`);
+  if (!zinnen.length) zinnen.push(o.spreken ? 'Goed gedaan! Je hebt alles van de lijst gedaan.' : 'Sterk! Je gebruikte de belangrijke woorden en je antwoord is goed van lengte.');
+  return zinnen.slice(0, 3);
+}
+
+const zcEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function zcHtml(id, o) {
+  ZC.opdr[id] = o;
+  const lijst = (o.checklist || []).map((c, i) => `<label class="zcvink"><input type="checkbox" id="zc-${zcEsc(id)}-v${i}"> ${zcEsc(c)}</label>`).join('');
+  const lengte = !o.spreken && (o.min || o.max) ? `<p class="klein zacht">${o.min && o.max ? `${o.min} tot ${o.max} woorden` : o.min ? `minstens ${o.min} woorden` : `hoogstens ${o.max} woorden`} · <span id="zc-${zcEsc(id)}-n">0 woorden</span></p>` : '';
+  return `<div class="zelfcheck kaart" id="zc-${zcEsc(id)}">
+    ${o.vraag ? `<p><b>${zcEsc(o.vraag)}</b></p>` : ''}
+    ${o.spreken ? '<p class="klein zacht">Zeg je antwoord hardop, tegen iemand thuis of tegen jezelf. Vink daarna af wat je gedaan hebt.</p>'
+      : `<textarea id="zc-${zcEsc(id)}-t" rows="6" autocomplete="off" aria-label="Jouw antwoord" data-zc-tel="${zcEsc(id)}"></textarea>${lengte}`}
+    ${lijst ? `<div class="zclijst"><p class="klein"><b>Controleer zelf:</b></p>${lijst}</div>` : ''}
+    <button class="knop" type="button" data-zc-na="${zcEsc(id)}">Kijk mijn antwoord na</button>
+    <div class="zcadvies" id="zc-${zcEsc(id)}-a" aria-live="polite"></div>
+    <p class="klein zacht">Je antwoord blijft op dit scherm. We bewaren het niet en sturen het nergens heen. Dit telt niet mee voor je niveau.</p>
+  </div>`;
+}
+
+function zcTel(id) {
+  const t = document.getElementById('zc-' + id + '-t'), n = document.getElementById('zc-' + id + '-n');
+  if (t && n) { const k = zcWoorden(t.value).length; n.textContent = k + (k === 1 ? ' woord' : ' woorden'); }
+}
+
+function zcNakijken(id) {
+  const o = ZC.opdr[id]; if (!o) return;
+  const t = document.getElementById('zc-' + id + '-t'), tekst = t ? t.value : '';
+  const r = zcBeoordeel(tekst, o);
+  const vinkjes = (o.checklist || []).map((c, i) => { const v = document.getElementById('zc-' + id + '-v' + i); return v && v.checked; });
+  const open = (o.checklist || []).filter((c, i) => !vinkjes[i]);
+  const zinnen = zcAdvies(r, o, open);
+  const a = document.getElementById('zc-' + id + '-a');
+  if (a) a.innerHTML = `<div class="zcuitkomst">${zinnen.map(z => `<p>${zcEsc(z)}</p>`).join('')}</div>`
+    + (o.voorbeeld && (o.spreken || r.woorden) ? `<details class="zcvoorbeeld"><summary>Bekijk een voorbeeldantwoord</summary><p>${zcEsc(o.voorbeeld)}</p></details>` : '');
+  if (typeof o.klaar === 'function') o.klaar({ woorden: r.woorden, kern: r.kern, kernGoed: r.kernGoed, vinkjes: vinkjes.filter(Boolean).length, vinkjesTotaal: vinkjes.length });
+}
+
+// Geen onclick/oninput in de HTML (strenge CSP met alleen gehashte scripts): één luisteraar voor alle zelfchecks
+if (typeof document !== 'undefined' && !ZC.luistert) {
+  ZC.luistert = true;
+  document.addEventListener('input', e => { const id = e.target && e.target.dataset && e.target.dataset.zcTel; if (id) zcTel(id); });
+  document.addEventListener('click', e => { const k = e.target && e.target.closest && e.target.closest('[data-zc-na]'); if (k) zcNakijken(k.dataset.zcNa); });
+}
+
+if (typeof module !== 'undefined') module.exports = { zcNorm, zcWoorden, zcBevat, zcBeoordeel, zcAdvies, zcHtml, ZC };
+
 /* ===== Luistertypen en Zelf schrijven (verbeterronde 2, gebouwd 11-12) =====
    Luistertypen: de stem (Aoede) zegt een zin, het kind typt hem blind zonder hem te zien.
    Voorleesregel (VOORLEZEN-STANDAARD): de stem zegt precies de zin die het kind moet typen, één keer per tik op
@@ -1453,6 +1608,14 @@ function schLuister() {
 }
 // ---------- Zelf schrijven (vanaf niveau 6) ----------
 const schrijfOpen = () => lesKlaar('l28');
+// Zelf nakijken met de gedeelde zelfcheck (regel Sander 12-12): de tekst staat alleen op dit scherm, wordt niet bewaard
+// en telt niet mee. zcKoppel zet de getypte tekst in het vak van de zelfcheck (de knoppen koppelt zelfcheck.js zelf).
+const SCHRIJF_CHECK = ['Elke zin begint met een hoofdletter.', 'Elke zin eindigt met een punt, vraagteken of uitroepteken.', 'Ik heb mijn tikfouten verbeterd.', 'Mijn tekst gaat over het onderwerp.'];
+function zcKoppel(id, tekst) {
+  const k = document.getElementById('zc-' + id); if (!k) return;
+  const t = document.getElementById('zc-' + id + '-t');
+  if (t) { t.value = tekst || ''; zcTel(id); }
+}
 function schSchrijf() {
   band('Training', 'Zelf schrijven', 'Typ twee minuten over een onderwerp, zonder voorbeeld.');
   document.body.dataset.scherm = 'typen';
@@ -1473,14 +1636,16 @@ function schrijven(o) {
   $('#swStop').onclick = () => { clearInterval(W.klok); go('schrijf'); };
   const einde = () => {
     if (W.klaar) return; W.klaar = true; clearInterval(W.klok); vak.readOnly = true;
-    const tekens = vak.value.trim().length, woorden = telW(), apm = apmVan(tekens, SCHRIJF_SEC * 1000);
-    vak.value = '';   // niets bewaren
+    const tekens = vak.value.trim().length, woorden = telW(), apm = apmVan(tekens, SCHRIJF_SEC * 1000), tekst = vak.value;
+    vak.value = '';   // niets bewaren: de tekst staat alleen nog even op het scherm om zelf na te kijken
     const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + SCHRIJF_SEC; S.schrijf = (S.schrijf || 0) + 1; S.schrijfMax = Math.max(S.schrijfMax || 0, woorden);
     punten(Math.round(tekens / 8)); rondeKlaar(); bewaar();
     gezinEvent({ t: 'item', soort: 'schrijf', goed: true, sec: SCHRIJF_SEC, apm, nk: 100 });
     app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Zelf schrijven · ' + esc(o.t) + '</span><h1>Tijd is om!</h1><div class="cijfers"><div><b>' + woorden + '</b><span>woorden</span></div><div><b>' + apm + '</b><span>aanslagen per minuut</span></div></div>' +
       '<p class="klein zacht">Zelf bedenken én typen gaat langzamer dan overtypen. Dat is normaal. Je tekst is niet bewaard.</p>' +
-      '<div class="rij" style="justify-content:center"><button class="knop oranje groot" id="swNog">Nog een onderwerp</button><button class="knop zacht" id="swThuis">Naar het overzicht</button></div></div></div>';
+      '<div class="rij" style="justify-content:center"><button class="knop oranje groot" id="swNog">Nog een onderwerp</button><button class="knop zacht" id="swThuis">Naar het overzicht</button></div></div>' +
+      (tekst.trim() ? zcHtml('schrijf', { vraag: 'Kijk je tekst zelf na', checklist: SCHRIJF_CHECK }) : '') + '</div>';
+    zcKoppel('schrijf', tekst);
     $('#swNog').onclick = () => go('schrijf'); $('#swThuis').onclick = () => go('home'); $('#swNog').focus(); sterFeest(); checkMedailles();
   };
   vak.addEventListener('input', () => {
@@ -1751,11 +1916,12 @@ const geenToetsenbord = () => matchMedia('(pointer: coarse)').matches && !matchM
 
 function schWelkom() {
   band('Groep 5 tot volwassen', 'Blind typen met tien vingers', 'Stap voor stap alle toetsen leren, sneller worden en je typdiploma halen.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Typen op Niveau</h1><p class="zacht">Leer typen met tien vingers zonder naar je handen te kijken. Elke les leer je een paar nieuwe toetsen.</p><div class="kiezer doelkies" id="doelkies"><button class="chip knopje aan" data-doel="po">Ik zit op de basisschool</button><button class="chip knopje" data-doel="vo">Middelbare school of volwassen</button></div><p class="zacht klein" style="margin:14px 0 6px">Kies een bijnaam (geen echte naam nodig). Die blijft op dit apparaat.</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button>' +
+  // Groep al gekozen in de app (OPN_GROEP 3-14, zie opnapp.js): klas 1 of hoger = middelbare school
+  let doel = globalThis.OPN_GROEP >= 9 ? 'vo' : 'po';
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Typen op Niveau</h1><p class="zacht">Leer typen met tien vingers zonder naar je handen te kijken. Elke les leer je een paar nieuwe toetsen.</p><div class="kiezer doelkies" id="doelkies"><button class="chip knopje' + (doel === 'po' ? ' aan' : '') + '" data-doel="po">Ik zit op de basisschool</button><button class="chip knopje' + (doel === 'vo' ? ' aan' : '') + '" data-doel="vo">Middelbare school of volwassen</button></div><p class="zacht klein" style="margin:14px 0 6px">Kies een bijnaam (geen echte naam nodig). Die blijft op dit apparaat.</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button>' +
     (gezinAan() && !S.school ? '<button class="terug" id="gzWelkom" style="margin-top:8px">Ik heb een koppelcode van mijn ouder</button>' : '') +
     (schoolAan() && !S.school ? '<button class="terug" id="scWelkom" style="margin-top:4px">Ik heb een inlogcode van school</button>' : '') +
     (geenToetsenbord() ? '<div class="melding">Typen leer je op een computer, laptop of Chromebook met een echt toetsenbord. Op een tablet kan het alleen met een los toetsenbord.</div>' : '') + '</div></div>';
-  let doel = 'po';
   document.querySelectorAll('[data-doel]').forEach(b => b.onclick = () => { doel = b.dataset.doel; document.querySelectorAll('[data-doel]').forEach(x => x.classList.toggle('aan', x === b)); $('#nm').focus(); });
   const ok = () => { const v = $('#nm').value.trim(); if (!v) { $('#nm').focus(); return; } S.naam = v.slice(0, 20); S.doelgroep = doel; if (doel === 'vo' && S.hulp === 'altijd') S.hulp = 'pauze'; bewaar(); zeg('Welkom, ' + S.naam + '!', true); go('home'); };
   $('#ok').onclick = ok; const gzw = $('#gzWelkom'); if (gzw) gzw.onclick = () => go('gezinKoppel'); const scw = $('#scWelkom'); if (scw) scw.onclick = () => go('school'); $('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); $('#nm').focus();
@@ -2848,4 +3014,21 @@ function opnDossierVak() {
     const x = { apm: Math.min(999, Math.round(rec)), dip: dip < 0 ? 0 : 3 - dip, bt: kr.length ? Math.max(0, Math.min(100, Math.round(kr.reduce((a, b) => a + b, 0) / kr.length))) : 0 };
     return { n: v.n, p: Math.round(v.p || 0), d: (v.d || []).map(x => Math.round(x || 0)), h: v.h || 0, od: Object.values(dag).filter(s => s >= 300).length, x };
   } catch (e) { return null; }
+}
+
+// ===== Makerstoegang (master.js) in Typen op Niveau =====
+// Het startscherm van de Op Niveau-app opent een vak met #gsm=<code>; master.js controleert die en onthoudt hem.
+// Is dit apparaat ontgrendeld (gsMaster), dan: alle lessen open, geen proefles-slot of instaptoets-slot,
+// en in de app geen terugsturen naar het startscherm vanaf de voorpagina (dan meteen naar het beginscherm van het vak).
+// Er wordt niets in de voortgang (S) gezet: zet je de makerstoegang uit, dan is alles weer zoals het was.
+if (typeof gsMaster === 'function' && gsMaster()) {
+  lesOpen = () => true;
+  opnTestStap = () => false;
+  const _gezinBlok = gezinBlok;
+  gezinBlok = (naam, arg) => (S.gezin ? _gezinBlok(naam, arg) : naam);
+  const _go = go;
+  go = (s, a, b) => {
+    if (OPN_APP && (s === 'voorpagina' || s === 'kopen')) s = S.naam ? 'home' : 'welkom';
+    return _go(s, a, b);
+  };
 }

@@ -1,4 +1,4 @@
-const BOUW = 'd6957ab1c5';
+const BOUW = 'f21c634020';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -2544,8 +2544,17 @@ const gezinOntkoppeld = () => !!(S.gezin && S.toegang && S.toegang.status === 'o
 function gezinStand(t) { if (!t) return; const was = gezinToegang(); S.toegang = { ok: !!t.ok, tot: t.tot ? +new Date(t.tot) || t.tot : 0, status: t.status || '' }; try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { } return was; }
 
 // ---------- koppelen ----------
+// Koppelen in één keer: het startscherm op op-niveau.nl geeft de apparaatsleutel van dit vak mee in het #-deel (#opnk=id.sleutel).
+// Is dit apparaat nog niet gekoppeld, dan haalt het vak daarmee naam, groep en voortgang op. De sleutel verloopt niet.
+let GEZIN_SLEUTEL = (() => { try {
+  const m = /[#&]opnk=([0-9a-fA-F-]{8,40})\.([A-Za-z0-9_-]{16,100})/.exec(decodeURIComponent(location.hash || ''));
+  if (!m) return null;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+  return { i: m[1], t: m[2] };
+} catch (e) { return null; } })();
 async function gezinKoppel(code) {
-  const j = await gezinPost({ actie: 'koppel', code });
+  const sl = !String(code || '').trim() && GEZIN_SLEUTEL;
+  let j; try { j = await gezinPost(sl ? { actie: 'koppel', id: sl.i, token: sl.t } : { actie: 'koppel', code }); } catch (e) { GEZIN_SLEUTEL = null; throw e; }
   S.gezin = { id: j.id, code: j.code, naam: j.naam, klas: j.klas };
   S.naam = j.naam || S.naam;
   if (j.staat) gezinNeemOver(j.staat);
@@ -2567,7 +2576,7 @@ function gezinBeginschermUitleg() {
 function schGezinKoppel() {
   const ios = gezinEerstBeginscherm();
   band('Ouderaccount', 'Koppel dit apparaat', 'Met de koppelcode van je ouder bewaar je je voortgang veilig, ook op andere apparaten.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2>' + (ios ? gezinBeginschermUitleg() + '<p class="zacht">Liever gewoon hier in de browser oefenen? Dat kan ook: koppel dan hieronder.</p>' : (GEZIN_KOPPEL ? '<p class="zacht">Even geduld, we koppelen dit apparaat…</p>' : '<p class="zacht">Je ouder maakt de code op op-niveau.nl. Hij is 7 dagen geldig.</p>')) +
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2>' + (ios ? gezinBeginschermUitleg() + '<p class="zacht">Liever gewoon hier in de browser oefenen? Dat kan ook: koppel dan hieronder.</p>' : ((GEZIN_KOPPEL || GEZIN_SLEUTEL) ? '<p class="zacht">Even geduld, we koppelen dit apparaat…</p>' : '<p class="zacht">Je ouder maakt de code op op-niveau.nl. Hij is 7 dagen geldig.</p>')) +
     '<input class="invoer" id="gzCode" data-code="2" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="30" style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase" value="' + esc(GEZIN_KOPPEL) + '">' +
     '<div class="rij" style="margin-top:12px"><button class="knop' + (ios ? ' zacht' : '') + '" id="gzStart">' + (ios ? 'Toch hier in de browser koppelen' : 'Koppelen') + '</button><button class="terug" id="gzTerug">← Terug</button></div><div id="gzMelding"></div>' +
     (OPN_APP ? '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? Een koppelcode maakt u in uw account op op-niveau.nl.</p></div></div>'
@@ -2580,7 +2589,7 @@ function schGezinKoppel() {
   $('#gzStart').onclick = doe; $('#gzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); });
   const t = $('#gzTerug'); if (t) t.onclick = () => go(S.naam ? 'home' : 'voorpagina');
   // koppellink op een laptop, Android of in de app op het beginscherm: meteen koppelen, niets typen
-  if (GEZIN_KOPPEL && !ios && (!S.gezin || gezinOntkoppeld()) && $('#gzCode').value) setTimeout(doe, 60);
+  if (((GEZIN_KOPPEL && $('#gzCode').value) || GEZIN_SLEUTEL) && !ios && (!S.gezin || gezinOntkoppeld())) setTimeout(doe, 60);
 }
 
 // ---------- abonnement gestopt ----------
@@ -2642,6 +2651,7 @@ function gezinStart() {
   // al gekoppeld (de app op het beginscherm opent altijd met hetzelfde adres): de code stil negeren
   if (GEZIN_KOPPEL && S.gezin && !gezinOntkoppeld()) { gezinKoekjeWeg(); if (opnNaKoppelen()) return null; try { if (location.search) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
   else if (GEZIN_KOPPEL) return 'gezinKoppel';
+  else if (GEZIN_SLEUTEL && (!S.gezin || gezinOntkoppeld())) return 'gezinKoppel';
   if (S.school) { if (S.school.uit) return 'school'; sync(); }
   if (S.gezin) sync().then(() => { if (!gezinToegang() && SCHERM !== 'gezinGesloten') go('gezinGesloten'); });
   return null;

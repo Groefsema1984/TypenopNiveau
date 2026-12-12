@@ -1,4 +1,4 @@
-const BOUW = 'c81911d6b2';
+const BOUW = '0c83624af2';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1351,10 +1351,37 @@ function pauzeCheck(ms) {
   PAUZE.gemeld = true;
   setTimeout(() => {
     const f = document.createElement('div'); f.className = 'feest pauze';
-    f.innerHTML = '<div class="kaart"><span class="eyebrow">Even pauze</span><h2>' + tg('Je typt al 20 minuten. Knap!', 'Al 20 minuten getypt') + '</h2><p>Sta even op, rek je uit en kijk een halve minuut ver weg. Daarna gaat het weer beter.</p><button class="knop" id="pzOk">Ik heb pauze gehad</button></div>';
+    f.innerHTML = '<div class="kaart"><span class="eyebrow">Even pauze</span><h2>' + tg('Je typt al 20 minuten. Knap!', 'Al 20 minuten getypt') + '</h2><p>Sta even op, rek je uit en kijk een halve minuut ver weg. Daarna gaat het weer beter.</p><p><b>Voor je handen (20 tellen):</b> maak 5 keer een vuist en spreid je vingers wijd. Draai daarna je polsen rustig 5 keer rond.</p><button class="knop" id="pzOk">Ik heb pauze gehad</button></div>';
     document.body.appendChild(f); const b = f.querySelector('#pzOk'); b.onclick = () => { f.remove(); PAUZE.start = Date.now(); }; b.focus();
   }, 900);
   return true;
+}
+
+// Kwaliteitsadvies 12-12: blind typen leer je alleen op een echt toetsenbord. Op een tablet of telefoon zonder los
+// toetsenbord typt een kind met het schermtoetsenbord; dan tonen we een melding. Het kind kan gewoon verder.
+function alleenTouch() { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch (e) { return false; } }
+function toetsenbordMelding(houder, vang) {
+  if (S.tbOk) return;
+  const toon = (sterk) => {
+    if (houder.querySelector('.tbmelding')) return;
+    const d = document.createElement('div'); d.className = 'tbmelding kaart'; d.setAttribute('role', 'status');
+    d.innerHTML = '<p><b>' + (sterk ? 'Je typt met het toetsenbord op het scherm.' : 'Typ je op een tablet?') + '</b> Sluit een los toetsenbord aan. Met het toetsenbord op het scherm leer je geen blind typen.</p><button class="knop zacht" type="button">Ik heb een los toetsenbord</button>';
+    d.querySelector('button').onclick = () => { S.tbOk = true; bewaar(); d.remove(); if (vang) vang.focus(); };
+    houder.insertBefore(d, houder.firstChild);
+  };
+  if (alleenTouch()) toon(false);
+  // schermtoetsenbord open: het zichtbare deel van het scherm wordt veel kleiner zodra het typvak de focus krijgt
+  if (vang && window.visualViewport) vang.addEventListener('focus', () => setTimeout(() => { if (window.visualViewport.height < window.innerHeight * 0.7) toon(true); }, 600));
+}
+
+// Kwaliteitsadvies 12-12: na diploma A een duidelijke route naar B (groep 7): elke week één les Echt typen of luistertypen.
+// Geen doel om te halen: de kaart toont alleen je record en de norm van diploma B.
+function opWegNaarB() {
+  if (!S.diplomas || !S.diplomas.A || S.diplomas.B) return '';
+  const b = DIPLOMAS.find(d => d.id === 'B'), rec = S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : 0;
+  const kn = (typeof echtOpen === 'function' && echtOpen() ? '<button class="knop zacht" id="wegEcht">Echt typen</button>' : '') + (typeof luisterOpen === 'function' && luisterOpen() ? '<button class="knop zacht" id="wegLuister">Luistertypen</button>' : '');
+  setTimeout(() => { const e = document.getElementById('wegEcht'), l = document.getElementById('wegLuister'); if (e) e.onclick = () => go('echt'); if (l) l.onclick = () => go('luister'); }, 0);
+  return '<div class="kaart"><span class="eyebrow">' + tg('Op weg naar diploma B', 'Op weg naar certificaat B') + '</span><p style="margin:6px 0 8px">' + (rec ? 'Je record is <b>' + rec + '</b> aanslagen per minuut. ' : '') + 'Voor ' + tg('diploma', 'certificaat') + ' B typ je ' + dpApm(b) + ' aanslagen per minuut met ' + b.nk + '% goed. Doe naast je lessen elke week één keer Echt typen of luistertypen: zo oefen je typen zoals in het echt.</p>' + (kn ? '<div class="rij">' + kn + '</div>' : '') + '</div>';
 }
 
 // ---------- verbeterronde 4 (11-12): dagdoel en "Echt typen" ----------
@@ -1687,6 +1714,7 @@ function typSessie(houder, tekst, opt) {
     '<button class="weg" id="tsFocus" hidden>Klik hier en typ verder</button></div>';
   const spans = [...houder.querySelectorAll('#tt .c')], vang = houder.querySelector('#vang'), tt = houder.querySelector('#tt');
   const hulpvak = houder.querySelector('#tsHulp'), hint = houder.querySelector('#tsHint'), knopFocus = houder.querySelector('#tsFocus');
+  if (typeof toetsenbordMelding === 'function') toetsenbordMelding(houder, vang);
   const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null, mis: new Set(), verbeterd: 0 };
   const toonHulp = (direct) => {
     clearTimeout(T.stil);
@@ -1945,7 +1973,7 @@ function schHome() {
     '<div class="kaart"><span class="eyebrow">Jouw snelheid</span><div class="pctrij" style="margin:6px 0"><b>' + best + '</b><span class="zacht">aanslagen per minuut (record)</span></div>' + grafiek(snelheden()) + '</div>' +
     '<div class="kaart"><span class="eyebrow">Jouw toetsen</span><p class="klein zacht" style="margin:6px 0 8px">Hoe voller de toets, hoe beter je hem kent. Een stip: tijd om te herhalen.</p><div id="vaardigKaart"></div></div>' + parenHtml() +
     '<div class="kaart"><span class="eyebrow">' + tg('Medailles', 'Prestaties') + '</span><p style="margin:6px 0 8px"><b>' + med.length + '</b> van de ' + MEDAILLES.length + tg(' medailles', ' behaald') + '</p><div class="medrij">' + med.slice(-6).map(m => '<span class="med" title="' + esc(medailleNaam(m)) + '">' + medIcoon(m) + '</span>').join('') + '</div><button class="terug" id="naarMed">Bekijk alles →</button></div>' +
-    '<div class="kaart"><span class="eyebrow">Jouw oefendagen</span><p style="margin:6px 0 4px">' + (dagenGeoefend() > 1 ? 'Je hebt al op <b>' + dagenGeoefend() + ' dagen</b> getypt.' : 'Kort en vaak oefenen werkt het best.') + '</p>' + dagdoelHtml() + '</div>' +
+    opWegNaarB() + '<div class="kaart"><span class="eyebrow">Jouw oefendagen</span><p style="margin:6px 0 4px">' + (dagenGeoefend() > 1 ? 'Je hebt al op <b>' + dagenGeoefend() + ' dagen</b> getypt.' : 'Kort en vaak oefenen werkt het best.') + '</p>' + dagdoelHtml() + '</div>' +
     '<div class="kaart"><span class="eyebrow">Typ-sterren</span><div class="sterren" style="margin:8px 0">' + Array.from({ length: 10 }, (_, i) => ster(i < S.sterren % 10 || (S.sterren && S.sterren % 10 === 0))).join('') + '</div><p class="klein zacht" style="margin:0">' + S.meter + ' van de ' + PER_STER + ' punten tot je volgende ster.</p></div>' +
     '<div class="kaart"><span class="eyebrow">Toetsenbord op het scherm</span><p class="klein zacht" style="margin:6px 0 8px">Hoe minder je kijkt, hoe beter je blind leert typen.</p><div class="kiezer" id="hulpkies">' + [['altijd', 'Altijd'], ['pauze', 'Als ik twijfel'], ['nooit', 'Nooit']].map(([k, n]) => '<button class="chip knopje' + (S.hulp === k ? ' aan' : '') + '" data-hulp="' + k + '">' + n + '</button>').join('') + '</div></div>' +
     '</aside></div></div>';
@@ -2178,10 +2206,10 @@ function schNiveautoets(nv) {
       const u = ntResultaat(nv, r); punten(u.ok ? 50 : 5); rondeKlaar();
       const volg = eersteVanNiveau(nv + 1);
       app().innerHTML = '<div class="wrap smal"><div class="kaart einde' + (u.ok ? ' gehaald' : '') + '"><span class="eyebrow">Niveautoets ' + nv + '</span><h1>' + (u.ok ? (u.nieuw ? tg('Niveau ' + (nv + 1) + ' vrijgespeeld!', 'Deel ' + (nv + 1) + ' is open') : 'Weer gehaald!') : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + t.apm + ')</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + t.nk + '%)</span></div></div>' +
-        (u.ok ? '' : '<p>' + (r.nk < t.nk ? 'Je maakte nog te veel fouten. Typ rustiger: eerst goed, dan snel.' : 'Je bent er bijna. Oefen met Slim oefenen of de snelheidstrainer en probeer het opnieuw.') + '</p>') +
+        (u.ok ? '' : '<p>' + (r.nk < t.nk ? 'Je maakte nog te veel fouten. Typ rustiger: eerst goed, dan snel.' : 'Je bent er bijna. Oefen met Slim oefenen of de snelheidstrainer en probeer het opnieuw.') + '</p>' + lastigHtml(r)) +
         '<div class="rij" style="justify-content:center">' + (u.ok ? '<button class="knop oranje groot" id="ntVolg">Naar les ' + (volg.i + 1) + '</button>' : '<button class="knop oranje groot" id="ntNog">Opnieuw</button><button class="knop zacht" id="ntSlim">Slim oefenen</button>') + '<button class="knop zacht" id="ntThuis">Naar het overzicht</button></div></div></div>';
       if (u.ok) { piep('ster'); zeg(u.nieuw ? tg('Gefeliciteerd! Je hebt niveau ' + (nv + 1) + ' vrijgespeeld.', 'Gehaald.') : 'Goed gedaan!'); $('#ntVolg').onclick = () => go('les', volg.id); }
-      else { $('#ntNog').onclick = () => go('niveautoets', nv); $('#ntSlim').onclick = () => go('oefen'); }
+      else { $('#ntNog').onclick = () => go('niveautoets', nv); $('#ntSlim').onclick = () => go('oefen'); const ol = $('#oefLastig'); if (ol) ol.onclick = () => go('oefen', r.lastig); }
       $('#ntThuis').onclick = () => go('home'); meldKnop($('.einde'), tekst, 'nt' + nv); sterFeest(); checkMedailles();
     } });
   };
@@ -2235,7 +2263,7 @@ function schHaas() {
 function schHouding() {
   band('Gezond typen', 'Zo zit je goed', 'Wie goed zit, typt beter en houdt het langer vol.');
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '</div><div class="kaart houding"><svg viewBox="0 0 220 200" class="zit" aria-hidden="true"><rect x="10" y="182" width="200" height="6" rx="3" fill="#C9D2EA"/><rect x="120" y="96" width="90" height="8" rx="3" fill="#8D97B5"/><rect x="196" y="104" width="6" height="78" fill="#8D97B5"/><rect x="150" y="40" width="50" height="34" rx="4" fill="#0C1D48"/><rect x="172" y="74" width="6" height="22" fill="#0C1D48"/><path d="M40 120 h50 v8 h-50z M46 128 v54 M84 128 v54" stroke="#8D97B5" stroke-width="6" fill="#8D97B5"/><path d="M40 70 v52" stroke="#8D97B5" stroke-width="6"/><circle cx="70" cy="40" r="15" fill="#F7C948"/><path d="M68 56 v58" stroke="#22B8A7" stroke-width="16" stroke-linecap="round"/><path d="M70 70 l22 26 l34 -2" stroke="#22B8A7" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 114 h46 v66" stroke="#7B55D6" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M114 180 h14" stroke="#17213C" stroke-width="8" stroke-linecap="round"/><path d="M76 40 L150 56" stroke="#F28C28" stroke-width="1.5" stroke-dasharray="4 3"/></svg>' +
-    '<ol class="tips"><li><b>Voeten plat op de grond.</b> Kom je er niet bij? Zet ze op een kistje of een stapel boeken.</li><li><b>Rug recht tegen de leuning.</b> Niet onderuitzakken.</li><li><b>Ellebogen in een hoek van ongeveer 90 graden</b>, ontspannen langs je lichaam.</li><li><b>Polsen recht en los</b>, niet op de tafel laten rusten. Je vingers rusten licht op de thuisrij.</li><li><b>Het scherm recht voor je</b>, op een armlengte afstand. De bovenkant ongeveer op ooghoogte.</li><li><b>Kijk naar het scherm, niet naar je handen.</b> Je vingers weten de weg.</li><li><b>Neem pauze.</b> Na een half uur even opstaan, rekken en ver weg kijken.</li></ol></div></div>';
+    '<ol class="tips"><li><b>Voeten plat op de grond.</b> Kom je er niet bij? Zet ze op een kistje of een stapel boeken.</li><li><b>Rug recht tegen de leuning.</b> Niet onderuitzakken.</li><li><b>Ellebogen in een hoek van ongeveer 90 graden</b>, ontspannen langs je lichaam.</li><li><b>Polsen recht en los</b>, niet op de tafel laten rusten. Je vingers rusten licht op de thuisrij. Typ je op een laptop? Zet hem dan iets verder van je af, zodat je polsen niet knikken.</li><li><b>Het scherm recht voor je</b>, op een armlengte afstand. De bovenkant ongeveer op ooghoogte.</li><li><b>Kijk naar het scherm, niet naar je handen.</b> Je vingers weten de weg.</li><li><b>Neem pauze.</b> Na een half uur even opstaan, rekken en ver weg kijken.</li></ol></div></div>';
   knoppenTerug();
 }
 
@@ -2979,7 +3007,12 @@ function opnDossierVak() {
   try {
     const v = OPN_VAK.voortgang(); if (!v || !v.n) return null;
     const dag = (typeof S !== 'undefined' && S && S.tijd) || {};   // seconden getypt per dag
-    return { n: v.n, p: Math.round(v.p || 0), d: (v.d || []).map(x => Math.round(x || 0)), h: v.h || 0, od: Object.values(dag).filter(s => s >= 300).length };
+    // x (kwaliteitsadvies 12-12): apm = record aanslagen per minuut, dip = hoogste diploma (0 geen, 1 A, 2 B, 3 C),
+    // bt = procent zonder twijfelen over de laatste lessen (kijkmeter). Alleen platte getallen 0-999, geen namen of tekst.
+    const st = (typeof S !== 'undefined' && S) || {}, rec = (st.tests || []).reduce((m, t) => Math.max(m, t.apm || 0), 0);
+    const dip = ['C', 'B', 'A'].findIndex(k => st.diplomas && st.diplomas[k]), kr = st.kijkRecent || [];
+    const x = { apm: Math.min(999, Math.round(rec)), dip: dip < 0 ? 0 : 3 - dip, bt: kr.length ? Math.max(0, Math.min(100, Math.round(kr.reduce((a, b) => a + b, 0) / kr.length))) : 0 };
+    return { n: v.n, p: Math.round(v.p || 0), d: (v.d || []).map(x => Math.round(x || 0)), h: v.h || 0, od: Object.values(dag).filter(s => s >= 300).length, x };
   } catch (e) { return null; }
 }
 

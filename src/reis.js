@@ -132,7 +132,22 @@ function checkMedailles() {
 // Een melding gaat als event mee met de gewone opslag in de ouderomgeving (alleen als de app gekoppeld is).
 // Geen vrije tekst, geen persoonsgegevens: alleen de tekst, de les en de reden.
 const MELD_REDENEN = [['taal', 'Er staat een spelfout in de tekst'], ['teken', 'Er staat een teken in dat ik nog niet geleerd heb'], ['uitleg', 'De uitleg over de vingers klopt niet'], ['anders', 'Iets anders klopt niet']];
-const meldKan = () => !!(S && S.gezin);
+const meldKan = () => true;   // sinds 14-12 voor iedereen, ook zonder koppeling
+// vraagcode van een tekst: 'ty:' + korte hash, zodat meldingen over dezelfde tekst in het maandrapport samenkomen
+function meldCode(t) { t = String(t || ''); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return 'ty:' + (h >>> 0).toString(36); }
+// Meldknop zonder koppeling (Sander 14-12-2026, thread 20): voor elk kind en elke ouder, ook in de demo. Gekoppeld gaat
+// de melding zoals altijd mee met de opslag; zonder koppeling anoniem naar de server. Geen tekstveld, geen account,
+// niets wat het kind intypt: alleen app, vraagcode, vaste reden en de vraag zoals de app hem toonde.
+function meldAnoniem(m) {
+  const basis = (typeof GEZIN !== 'undefined' && GEZIN && GEZIN.url) ? GEZIN.url.replace(/\/$/, '') : 'https://pgdnappzbdlukhtjpkhk.supabase.co';
+  const d = { actie: 'melding', app: typeof GEZIN_APP !== 'undefined' ? GEZIN_APP : (typeof GEZIN !== 'undefined' && GEZIN && GEZIN.app) || 'onbekend' };
+  ['vc', 'sj', 'ld', 'niv', 'reden', 'vraag', 'opties'].forEach(k => { if (m[k] != null && m[k] !== '') d[k] = String(m[k]); });
+  try { fetch(basis + '/functions/v1/teller', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d), keepalive: true }).catch(() => {}); } catch (e) {}
+}
+function meldVerstuur(e) {
+  if (typeof S !== 'undefined' && S && S.gezin && typeof gezinEvent === 'function') { gezinEvent(e); if (typeof bewaar === 'function') bewaar(); }
+  else meldAnoniem(e);
+}
 function meldKnop(houder, tekst, waar) {
   if (!meldKan() || !houder) return;
   const v = document.createElement('div'); v.className = 'meldvak';
@@ -143,7 +158,7 @@ function meldKnop(houder, tekst, waar) {
     v.querySelector('.meldterug').onclick = dicht;
     v.querySelector('.meldstuur').onclick = () => {
       const r = v.querySelector('input[name="meldReden"]:checked');
-      gezinEvent({ t: 'melding', ld: waar || '', reden: r ? r.value : 'taal', vraag: String(tekst || '').slice(0, 400) }); bewaar();
+      meldVerstuur({ t: 'melding', vc: meldCode(tekst), ld: waar || '', reden: r ? r.value : 'taal', vraag: String(tekst || '').slice(0, 400) });
       v.innerHTML = '<p class="klein zacht" style="margin:0">Dank je! We kijken deze tekst na.</p>';
     };
   };

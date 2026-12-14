@@ -147,3 +147,6 @@ De check `node tools/uniekcheck.js` draait in de automatische controle. Hij maak
 ## Proefles korter (ronde 11, 14-12)
 
 De proefles (les 1, f en j) duurde voor een beginner ongeveer 12 minuten: de langste les van de cursus, en het eerste wat een kind en een ouder zien. Een kind van 8 houdt een nieuwe motorische taak ongeveer 5 tot 10 minuten vol. De proefles heeft nu drie korte stappen (30, 40 en 40 tekens, ongeveer 6 minuten) en voor de lestoets staat "Goed bezig, nog één stukje!". De motortest bewaakt dat de proefles niet langer wordt dan ongeveer 8 minuten. De tip van les 21 staat nu in korte zinnen zonder haakjes.
+## Uitlegfilmpjes (14-12)
+
+Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les van een blok (les 1 thuisrij, les 7 bovenste rij) staat "Bekijk eerst de uitleg", bij de andere lessen van dat blok een kleine link, en op het overzicht een lijst. Nooit verplicht. Welke film het kind bekeek, staat alleen op dit apparaat. Zonder films (nog niet live, offline) toont de app niets.

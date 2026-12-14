@@ -22,6 +22,7 @@ async function typAlles(p) {
       const p = await b.newPage({ viewport: { width: breed, height: 900 } });
       await p.addInitScript(() => { window.GEZIN_URL = ''; });   // zonder ouderomgeving: alles open
       await p.route(/\/functions\/v1\/stem/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: false, fout: 'test' }) }));   // voorleesstem: in de test de stem van het apparaat
+      await p.route(/op-niveau\.nl\/uitleg\//, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '[]' }));   // uitlegfilmpjes: in deze test geen films
       p.on('pageerror', e => fouten.push(breed + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') fouten.push(breed + ': ' + m.text()); });
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
       // voorpagina (format A): filmpje en zes schermafbeeldingen, daarna via "Begin gratis" naar het welkomscherm
@@ -324,6 +325,33 @@ async function typAlles(p) {
       await p.evaluate(() => go('kopen')); await p.screenshot({ path: path.join(MAP, 'typen-kopen.png') });
       if (!(await p.$('a[href="https://op-niveau.nl/account.html?kopen=typen"]'))) throw new Error('proefles: kopen-link ontbreekt');
       if ((await p.textContent('#app')).includes('€')) throw new Error('proefles: kopen-scherm noemt een bedrag (prijzen alleen op op-niveau.nl)');
+      await p.close();
+    }
+    // uitlegfilmpjes (14-12): eerste les van een blok een grote knop, andere lessen een kleine link, lijst op het overzicht
+    {
+      const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+      p.on('pageerror', e => fouten.push('films: ' + e.message));
+      await p.addInitScript(() => { window.GEZIN_URL = ''; });
+      const cors = { 'access-control-allow-origin': '*' };
+      await p.route('https://op-niveau.nl/uitleg/films/films.json', r => r.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify([{ id: 'ty5-thuisrij', vak: 'typen', groep: 5, titel: 'De thuisrij' }, { id: 'ty6-bovenrij', vak: 'typen', groep: 5, titel: 'De bovenste rij' }, { id: 'r3-x', vak: 'rekenen', groep: 3, titel: 'Rekenen' }]) }));
+      await p.route('https://op-niveau.nl/uitleg/films/koppeling.json', r => r.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify({ typen: { 'ty5-thuisrij': ['l1', 'l2', 'l3', 'l4', 'l5', 'l6'], 'ty6-bovenrij': ['l7', 'l8', 'l9', 'l10', 'l11', 'l12'] } }) }));
+      await p.route(/op-niveau\.nl\/uitleg\/films\/typen\//, r => r.fulfill({ headers: cors, status: 200, body: '' }));
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      await p.click('#vpBegin'); await wacht(100); await p.fill('#nm', 'Film'); await p.click('#ok'); await wacht(150);
+      await p.evaluate(() => { S.open = true; go('les', 'l1'); }); await wacht(400);
+      const groot = await p.$('.filmkaart [data-film="ty5-thuisrij"]');
+      if (!groot) throw new Error('films: les 1 mist "Bekijk eerst de uitleg"');
+      await groot.click(); await wacht(80);
+      if (!(await p.$('#filmLaag video source[src="https://op-niveau.nl/uitleg/films/typen/ty5-thuisrij.mp4"]'))) throw new Error('films: filmlaag opent niet');
+      await p.keyboard.press('Escape'); await wacht(80);
+      if (await p.$('#filmLaag')) throw new Error('films: Escape sluit de film niet');
+      await p.evaluate(() => go('les', 'l3')); await wacht(80);
+      if (await p.$('.filmkaart') || !(await p.$('button[data-film="ty5-thuisrij"]'))) throw new Error('films: les 3 hoort alleen een kleine link te hebben');
+      await p.evaluate(() => go('les', 'l13')); await wacht(80);
+      if (await p.$('[data-film]')) throw new Error('films: les 13 hoort geen film te hebben');
+      await p.evaluate(() => go('home')); await wacht(80);
+      if ((await p.$$('.filmlijst [data-film]')).length !== 2) throw new Error('films: overzicht toont niet de 2 Typen-films');
+      if (await p.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('opn-films') && /Film/.test(localStorage.getItem(k))))) throw new Error('films: bijnaam in filmgeheugen');
       await p.close();
     }
     // koppelen via op-niveau.nl: iPad in Safari eerst naar het beginscherm, elders (en in de beginscherm-app) meteen automatisch

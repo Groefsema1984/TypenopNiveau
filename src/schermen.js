@@ -109,7 +109,7 @@ function schLes(id) {
     return;
   }
   let h = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Niveau ' + nv.nr + ' · ' + esc(nv.naam) + ' · les ' + (l.i + 1) + '</span><h1>' + esc(l.naam) + '</h1></div></div>' +
-    '<div class="kaart lesintro"><p class="groot">' + esc(l.tip) + '</p>' +
+    '<div class="kaart lesintro"><p class="groot">' + esc(l.tip) + ' <button class="chip knopje leesvoor" id="tipVoor" aria-label="Lees de tip voor">🔊 Lees voor</button></p>' +
     (nieuw.length ? '<div class="nieuwe' + (nieuw.length > 4 ? ' veel' : '') + '">' + nieuw.map(c => '<div class="nt"><span class="toets groot ' + VKLEUR[vingerVan(c)] + '">' + (c === '\n' ? 'Enter' : esc(c)) + '</span>' + (nieuw.length > 4 ? '' : '<span class="klein">' + esc(VINGERS[vingerVan(c)]) + (shiftVoor(c) ? ' + Shift' : '') + '</span>') + '</div>').join('') + '</div>' : '') +
     (l.sneltoets ? '' : '<div class="typhulp">' + toetsenbordHTML(l.id === 'l1' ? ['f', 'j', ' '] : nieuw.map(c => TEKEN[c] ? TEKEN[c].k : c)) + handenSVG() + '</div>') +
     (l.id === 'l1' ? '<div class="melding" style="margin-top:12px">Leg je vingers op de thuisrij: links op <b>a s d f</b>, rechts op <b>j k l ;</b>. Je duimen rusten op de spatiebalk. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>' : '') +
@@ -118,6 +118,8 @@ function schLes(id) {
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
   const plek = lesPlek(id);
   if (plek) { const k = $('#lesStart'); k.textContent = 'Verder bij stap ' + (plek.n + 1); k.insertAdjacentHTML('afterend', '<button class="knop zacht" id="lesOpnieuw">Opnieuw beginnen</button>'); $('#lesOpnieuw').onclick = () => { lesPlekWeg(); lesStap(id, lesStappen(id), 0); }; }
+  // kwaliteitsronde 14-12: de tip van de les wordt voorgelezen met Aoede
+  const tv = $('#tipVoor'); if (tv) tv.onclick = () => { try { aoedeOntgrendel(); aoedeStop(); aoedeLees([{ taal: 'nl', t: l.tip }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); } catch (e) { } };
   $('#lesStart').onclick = () => plek ? lesStap(id, plek.stappen, plek.n) : lesStap(id, lesStappen(id), 0);
   if (l.id === 'l1') markeer(app(), 'f', true);
 }
@@ -443,7 +445,7 @@ function schOuder() {
   let h = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<h1>' + (S.naam ? 'Voortgang van ' + esc(S.naam) : 'Voortgang van uw kind') + '</h1></div>' + ouderStapHtml() +
     '<div class="kaart"><div class="cijfers links"><div><b>' + LESSEN.filter(l => lesKlaar(l.id)).length + '/' + LESSEN.length + '</b><span>lessen gehaald</span></div><div><b>' + (S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : '-') + '</b><span>beste snelheid (apm)</span></div><div><b>' + Math.round(totaal / 60) + '</b><span>minuten getypt</span></div><div><b>' + DIPLOMAS.filter(d => S.diplomas[d.id]).map(d => d.id).join(', ') + (DIPLOMAS.some(d => S.diplomas[d.id]) ? '' : '-') + '</b><span>diploma\'s</span></div></div></div>' +
     ogKaart(S.naam || 'uw kind') +
-    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Snelheid per test</span>' + grafiek(S.tests.slice(-20)) + '<p class="klein zacht" style="margin:8px 0 0">Aanslagen per minuut tellen alleen goed getypte tekens. Ter vergelijking: voor typdiploma A is 75 aanslagen per minuut nodig, voor B 120 en voor C 170 (de norm van Op Niveau).</p></div>' +
+    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Snelheid per test</span>' + grafiek(S.tests.slice(-20)) + '<p class="klein zacht" style="margin:8px 0 0">Aanslagen per minuut tellen alleen goed getypte tekens. Ter vergelijking: voor typdiploma A heb je 75 aanslagen per minuut nodig. Voor B is dat 120 en voor C 170 (de norm van Op Niveau).</p></div>' +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Lessen</span><table><thead><tr><th>Les</th><th>Gehaald</th><th>Beste apm</th><th>Beste % goed</th></tr></thead><tbody>' + LESSEN.filter(l => S.les[l.id]).map(l => '<tr><td>' + (l.i + 1) + '. ' + esc(l.naam) + '</td><td>' + (lesKlaar(l.id) ? drieSterren(lesSterren(l.id)) : 'nog niet') + '</td><td>' + (l.sneltoets ? '-' : S.les[l.id].apm) + '</td><td>' + S.les[l.id].nk + '%</td></tr>').join('') + '</tbody></table>' + (Object.keys(S.les).length ? '' : '<p class="zacht klein">Nog geen lessen gedaan.</p>') + '</div>' +
     (zwak.length ? '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Toetsen die nog lastig zijn</span><p class="klein" style="margin:8px 0 0">' + zwak.map(t => '<span class="kbd">' + esc(t) + '</span> ' + Math.round(100 * S.k[t].f / (S.k[t].g + S.k[t].f)) + '% fout').join(' · ') + '</p><p class="klein zacht" style="margin:6px 0 0">Met Slim oefenen komen deze toetsen vaker terug.</p></div>' : '') +
     ouderOefenKaart() + ouderTipsKaart() +

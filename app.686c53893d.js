@@ -1,4 +1,4 @@
-const BOUW = '2324453873';
+const BOUW = '686c53893d';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -471,7 +471,7 @@ const SPECIAAL_A = ['mail naar juf@school.nl', 'mijn adres is sem@voorbeeld.nl',
 const SPECIAAL_B = ['3 + 4 = 7', '10 * 2 = 20', '50% korting', '9 + 1 = 10', 'mijn_werkstuk_v2', '100% zeker', '7 * 8 = 56', '25% van 80 = 20', '12 + 13 = 25', 'naam_klas_datum'];
 
 const MAILS = [
-  'Beste juf Ellen,\nIk ben morgen ziek en kan niet naar school komen. Wilt u mijn huiswerk naar mij mailen?\nMet vriendelijke groet,\nSem',
+  'Beste juf Ellen,\nIk ben ziek en kan vandaag niet naar school komen. Wilt u mijn huiswerk naar mij mailen?\nMet vriendelijke groet,\nSem',
   'Beste meneer De Vries,\nIn de bijlage stuur ik mijn werkstuk over de Tweede Wereldoorlog. Ik hoor graag wat u ervan vindt.\nMet vriendelijke groet,\nNoor Jansen',
   'Hallo Fleur,\nZullen we zaterdag samen naar de bibliotheek gaan? Ik kan om 2 uur bij jou zijn.\nGroetjes,\nLisa',
   'Beste mevrouw Bakker,\nIk wil graag meedoen met de schoolkrant. Ik schrijf graag verhalen en ik kan goed typen.\nMet vriendelijke groet,\nDaan',
@@ -510,7 +510,7 @@ const TEKSTEN = [
 TEKSTEN.push(
   // ---- niveau 6, basisschool ----
   { nv: 6, titel: 'De nieuwe hond', tekst: 'Sinds zaterdag hebben we een hond. Hij heet Bram en hij is nog maar tien weken oud. Bram slaapt in een mand naast de verwarming. Elke ochtend laten we hem uit in het park. Hij rent achter alles aan wat beweegt, zelfs achter blaadjes.' },
-  { nv: 6, titel: 'Pannenkoekendag', tekst: 'Op vrijdag bakken we pannenkoeken met de klas. Iedereen neemt iets mee: meel, eieren, melk of stroop. De meester bakt en wij dekken de tafels. Sommige kinderen eten er drie, anderen maar een. Na afloop ruimen we samen alles op.' },
+  { nv: 6, titel: 'Pannenkoekendag', tekst: 'Op vrijdag bakken we pannenkoeken met de klas. Iedereen neemt iets mee: meel, eieren, melk of stroop. De meester bakt en wij dekken de tafels. Sommige kinderen eten er drie, anderen maar eentje. Na afloop ruimen we samen alles op.' },
   { nv: 6, titel: 'Sneeuw', tekst: 'Toen we vanochtend wakker werden, lag alles wit. Op straat lag een dikke laag sneeuw. Mijn broertje en ik trokken snel onze laarzen aan. We maakten een sneeuwpop met een wortel als neus. Na een uur hadden we koude handen, maar we wilden niet naar binnen.' },
   { nv: 6, titel: 'Een spreekbeurt over de egel', tekst: 'Voor mijn spreekbeurt koos ik de egel. Een egel heeft wel duizenden stekels op zijn rug. Als hij bang is, rolt hij zich op tot een bal. In de winter slaapt hij in een hoop bladeren. Je kunt egels helpen door een hoekje van je tuin wild te laten.' },
   { nv: 6, titel: 'Naar de tandarts', tekst: 'Vandaag moest ik naar de tandarts. Ik was een beetje zenuwachtig. De tandarts keek in mijn mond met een klein spiegeltje. Ze telde mijn tanden en kiezen. Alles zag er goed uit, zei ze. Wel moet ik langer poetsen, twee keer per dag twee minuten.' },
@@ -539,7 +539,7 @@ TEKSTEN.push(
   { nv: 7, titel: 'Een goede vriend', tekst: 'Wat maakt iemand een goede vriend? Volgens onze klas: iemand die luistert, eerlijk is en je helpt als het tegenzit. Een goede vriend lacht niet om je, maar met je. En als je ruzie hebt, praat je het samen uit. Dat is niet altijd makkelijk, maar wel belangrijk.' },
   { nv: 7, titel: 'De zonnepanelen', tekst: 'Op het dak van onze school liggen sinds kort zonnepanelen. Ze maken stroom van zonlicht. Op een zonnige dag maken ze meer stroom dan de school gebruikt. Op een scherm in de hal kunnen we zien hoeveel stroom er die dag is opgewekt.' },
   { nv: 7, titel: 'Een boekbespreking', tekst: 'Mijn boek gaat over een meisje dat in een vuurtoren woont. Op een dag vindt ze een fles met een brief erin. Samen met haar vriend probeert ze uit te zoeken wie de brief heeft geschreven. Het boek is spannend en grappig tegelijk. Ik geef het vier sterren.' },
-  { nv: 7, titel: 'Het tosti-apparaat', tekst: 'Een tosti maken is niet moeilijk. Leg een plak kaas en een plak ham tussen twee boterhammen. Zet het apparaat aan en wacht tot het lampje uit gaat. Leg de tosti erin en sluit de klep. Na een paar minuten is de kaas gesmolten. Pas op: het apparaat is heet!' },
+  { nv: 7, titel: 'Het tosti-apparaat', tekst: 'Een tosti maken is niet moeilijk. Leg een plak kaas en een plak ham tussen twee boterhammen. Zet het apparaat aan en wacht tot het lampje uitgaat. Leg de tosti erin en sluit de klep. Na een paar minuten is de kaas gesmolten. Pas op: het apparaat is heet!' },
   { nv: 7, titel: 'Een dagje dierentuin', tekst: 'In de dierentuin begonnen we bij de olifanten. Een jong olifantje speelde met een bal in het water. Daarna keken we bij de zeeleeuwen, die net vis kregen. Het leukst vond ik de apen. Eentje deed precies na wat mijn vader deed. Iedereen moest lachen.' },
   { nv: 7, titel: 'Vragen voor de quiz', tekst: 'Voor de klassenquiz bedachten we tien vragen. Hoeveel poten heeft een spin? Wat is de hoofdstad van Frankrijk? Welke kleur krijg je als je blauw en geel mengt? Elke groep kreeg een bel. Wie het eerst belde, mocht antwoord geven. Groep rood won met 8 punten.' },
   { nv: 7, titel: 'Mijn opa vertelt', tekst: 'Mijn opa vertelt vaak over vroeger. Toen hij klein was, hadden ze thuis nog geen televisie. Na school speelde hij buiten tot het donker werd. Brieven schreef hij met een pen, en een telefoongesprek naar het buitenland was heel duur. Nu belt hij me gewoon met video.' },
@@ -562,7 +562,7 @@ TEKSTEN.push(
   { nv: 7, vo: true, titel: 'Een verslag van een proef', tekst: 'Een verslag van een proef heeft een vaste opbouw: onderzoeksvraag, hypothese, werkwijze, resultaten en conclusie. Schrijf de werkwijze zo op dat een ander de proef precies kan herhalen. Zet de resultaten in een tabel of grafiek. In de conclusie beantwoord je de onderzoeksvraag.' },
   { nv: 7, vo: true, titel: 'Samenwerken in een groep', tekst: 'Bij een groepsopdracht werkt het goed om meteen taken te verdelen. Spreek af wie wat doet en wanneer het af moet. Gebruik een gedeeld document, zodat iedereen kan zien hoe ver de anderen zijn. Gaat iets mis? Bespreek het op tijd met elkaar of met de docent.' },
   { nv: 7, vo: true, titel: 'Een klacht indienen', tekst: 'Heb je iets gekocht dat al snel kapot ging? Dan mag je klagen bij de winkel. Neem de bon mee en leg rustig uit wat er mis is. Helpt de winkel je niet, stuur dan een e-mail met een duidelijke beschrijving en een foto. Bewaar een kopie van alles wat je verstuurt.' },
-  { nv: 7, vo: true, titel: 'Duurzaam reizen', tekst: 'Wie op vakantie gaat, kan kiezen hoe hij reist. De trein stoot per persoon veel minder broeikasgas uit dan het vliegtuig. Voor korte afstanden is de fiets nog beter. Lukt vliegen niet te vermijden? Kies dan voor een rechtstreekse vlucht en blijf liever wat langer op je bestemming.' },
+  { nv: 7, vo: true, titel: 'Duurzaam reizen', tekst: 'Wie op vakantie gaat, kan kiezen hoe hij reist. De trein stoot per persoon veel minder broeikasgas uit dan het vliegtuig. Voor korte afstanden is de fiets nog beter. Lukt het niet om vliegen te vermijden? Kies dan voor een rechtstreekse vlucht en blijf liever wat langer op je bestemming.' },
   { nv: 7, vo: true, titel: 'Een sollicitatiegesprek', tekst: 'Bereid een sollicitatiegesprek goed voor. Zoek op wat het bedrijf doet en bedenk waarom je daar wilt werken. Oefen antwoorden op vragen als: wat zijn je sterke punten? Kom op tijd, geef een stevige hand en kijk de ander aan. Stel aan het eind zelf ook een vraag.' },
 );
 // Luistertypen: korte zinnen, alleen woorden die een kind van groep 6 kan spellen; geen namen met lastige spelling
@@ -570,7 +570,7 @@ const LUISTER_EXTRA = [
   'Mijn broer speelt op het plein.', 'Wij eten vanavond soep.', 'De bus komt om acht uur.', 'Ik lees graag een strip.', 'De bakker bakt vers brood.',
   'Het gras is nat van de regen.', 'Waar ligt mijn gum?', 'Morgen gaan we naar het bos.', 'De kat slaapt op de bank.', 'Mag ik een stukje kaas?',
   'Wat is jouw lievelingskleur?', 'We spelen voetbal in de pauze.', 'De juf leest een verhaal voor.', 'Op zaterdag ga ik naar de markt.', 'Mijn fiets heeft een lekke band.',
-  'Het is tijd om naar bed te gaan.', 'Ik heb mijn huiswerk af.', 'De vogels vliegen naar het zuiden.', 'Zet je naam boven het blad.', 'Wie heeft mijn pen gezien?',
+  'Het is tijd om naar bed te gaan.', 'Ik heb mijn huiswerk af.', 'De vogels vliegen naar het zuiden.', 'Zet je naam bovenaan je blad.', 'Wie heeft mijn pen gezien?',
   'De winkel gaat om negen uur open.', 'We maken een tekening van een huis.', 'Hoeveel kost dit boek?', 'Mijn oma woont in een dorp.', 'De trein heeft vertraging.',
   'Doe je jas maar aan, het is koud.', 'Ik drink een glas melk.', 'De boer melkt de koeien.', 'Na school ga ik naar zwemles.', 'Het water in de zee is zout.',
 ];
@@ -613,7 +613,7 @@ const EXAMENTEKSTEN = {
   B: [
     { titel: 'Het voetbaltoernooi', tekst: 'Zaterdag deden 12 teams mee aan het voetbaltoernooi van de club. Elke wedstrijd duurde 15 minuten. Ons team won 3 keer en speelde 1 keer gelijk. In de finale stonden we na 10 minuten met 2-1 achter, maar vlak voor het einde scoorden we nog 2 keer. We wonnen met 3-2!' },
     { titel: 'De klassenreis', tekst: 'Op dinsdag vertrekt de bus om 8.15 uur van het schoolplein. Neem een lunchpakket, een regenjas en goede schoenen mee. We fietsen 25 kilometer door het bos en logeren 2 nachten in een kampeerboerderij. Donderdag zijn we rond 16.00 uur weer terug op school.' },
-    { titel: 'Sparen voor een fiets', tekst: 'Daan wil een nieuwe fiets. Die kost 240 euro. Hij heeft al 95 euro op zijn spaarrekening. Elke week krijgt hij 5 euro zakgeld, en met de krantenwijk verdient hij 15 euro per week. Als hij alles spaart, heeft hij in ongeveer 7 weken genoeg geld bij elkaar.' },
+    { titel: 'Sparen voor een fiets', tekst: 'Daan wil een nieuwe fiets. Die kost 240 euro. Hij heeft al 95 euro op zijn spaarrekening. Elke week krijgt hij 5 euro zakgeld, en met de krantenwijk verdient hij 15 euro per week. Als hij alles spaart, heeft hij na 8 weken genoeg geld bij elkaar.' },
     { titel: 'De kerstmarkt', tekst: 'Groep 7 en 8 organiseren een kerstmarkt in de aula. Er staan 14 kraampjes met zelfgemaakte kaarten, koekjes en kerststukjes. Een beker warme chocolademelk kost 1 euro. Aan het eind van de avond telden we de opbrengst: 356 euro voor het goede doel van de school.' },
     { titel: 'Een week weerbericht', tekst: 'Maandag wordt het 6 graden met veel wind. Dinsdag en woensdag blijft het droog en schijnt soms de zon, met 8 tot 9 graden. Donderdag komt er regen: op sommige plaatsen valt 20 millimeter. Vanaf vrijdag wordt het kouder. In de nacht kan het vriezen, tot 3 graden onder nul.' },
     { titel: 'De sponsorloop', tekst: 'Bij de sponsorloop liepen 186 kinderen mee. Elk rondje om het park is 800 meter. Lotte liep 9 rondjes en haalde 45 euro op. De hele school liep samen bijna 1400 rondjes. Met het geld kopen we nieuwe spullen voor het schoolplein, zoals een tafeltennistafel en 6 hockeysticks.' },
@@ -631,7 +631,7 @@ const EXAMENTEKSTEN = {
     { titel: 'De klassenkas', tekst: 'Iedere leerling doet 2 euro in de klassenkas voor het eindfeest. Met 28 leerlingen is dat 28 x 2 = 56 euro. De versiering kost 18 euro en het drinken 24 euro. Er blijft dus 56 - 18 - 24 = 14 euro over. Daarvan kopen we een cadeau voor de juf (dat is een geheim!).' },
     { titel: 'Een korte handleiding', tekst: 'Zo maak je een nieuw document: open het programma, klik op Bestand en kies Nieuw. Geef het een duidelijke naam, bijvoorbeeld werkstuk_walvissen_v1. Sla je werk vaak op met Ctrl + S. Wil je een woord dikgedrukt maken? Selecteer het en druk op Ctrl + B. Handig, toch?' },
     { titel: 'Het sportverslag', tekst: 'Uitslag schoolhockey (zaterdag): Groep 7A - Groep 7B werd 4-2. Topscorer was Noor met 3 doelpunten (& 1 assist). In de tweede helft regende het hard, maar beide teams bleven sportief. De volgende wedstrijd is op 18 maart om 10.30 uur. Kom je ook kijken? Neem een paraplu mee!' },
-    { titel: 'Een uitnodiging', tekst: 'Uitnodiging! Op vrijdag 21 juni geven we een afscheidsfeest voor groep 8. Tijd: 19.00 - 22.00 uur. Plaats: de aula van school. Neem iets lekkers mee voor het buffet (geen noten, want 2 kinderen zijn allergisch). Laat voor 14 juni weten of je komt via feest@voorbeeldschool.nl.' },
+    { titel: 'Een uitnodiging', tekst: 'Uitnodiging! Op vrijdag 21 juni geven we een afscheidsfeest voor groep 8. Tijd: 19.00 - 22.00 uur. Plaats: de aula van school. Neem iets lekkers mee voor het buffet (geen noten, want 2 kinderen zijn allergisch). Laat uiterlijk 14 juni weten of je komt via feest@voorbeeldschool.nl.' },
     { titel: 'Een proef met water', tekst: 'Proef: hoe snel smelt ijs? Leg 3 ijsblokjes van 20 gram op 3 plekken: in de zon, in de schaduw en in de koelkast. Kijk elke 10 minuten. Noteer de tijd in een tabel, bijvoorbeeld zon = 25 min. Voorspelling: in de zon smelt het ijs het snelst (want daar is het het warmst).' },
     { titel: 'Een bericht aan de klas', tekst: 'Hoi allemaal! Morgen hebben we de 1e les van het project #duurzaam. Neem een lege pot of fles mee (schoon graag). We gaan er een plantenbak van maken. Vergeet ook je gymspullen niet: gym is om 13.15 uur. Vragen? Stuur een berichtje naar de juf of naar mij. Groetjes, Sem :-)' },
     { titel: 'De schoolbieb', tekst: 'Nieuw in de schoolbieb: 45 boeken voor groep 6 tot en met 8 (strips, informatieboeken & spannende verhalen). Lenen kan op maandag en donderdag in de grote pauze. Je mag 2 boeken tegelijk meenemen, voor 14 dagen. Lever je te laat in? Dan krijg je een herinnering, geen boete.' },
@@ -704,7 +704,7 @@ const LESSEN = [
   { id: 'l2', nv: 1, naam: 'd en k', nieuw: 'dk', doel: 24, tip: 'Je middelvingers liggen naast je wijsvingers, op de d en de k.' },
   { id: 'l3', nv: 1, naam: 's en l', nieuw: 'sl', doel: 26, tip: 'Je ringvingers liggen op de s en de l.' },
   { id: 'l4', nv: 1, naam: 'a en ;', nieuw: 'a;', doel: 28, tip: 'Je pinken liggen op de a en de puntkomma. Nu liggen al je vingers op de thuisrij.' },
-  { id: 'l5', nv: 1, naam: 'g en h', nieuw: 'gh', doel: 30, tip: 'Je wijsvingers schuiven een stapje naar het midden. Daar liggen de g en de h. Daarna gaan ze terug naar f en j.' },
+  { id: 'l5', nv: 1, naam: 'g en h', nieuw: 'gh', doel: 30, tip: 'Je wijsvingers schuiven een stapje naar het midden. Daar liggen de g en de h. Daarna gaan ze terug naar de f en de j.' },
   { id: 'l6', nv: 1, naam: 'Herhaling thuisrij', nieuw: '', doel: 34, tip: 'Alle letters van de thuisrij door elkaar, en de eerste woorden.' },
   { id: 'l7', nv: 2, naam: 'e en i', nieuw: 'ei', doel: 34, tip: 'De e typ je met je linkermiddelvinger, de i met je rechtermiddelvinger. Een klein stapje omhoog.' },
   { id: 'l8', nv: 2, naam: 'r en u', nieuw: 'ru', doel: 36, tip: 'De r en de u zijn voor je wijsvingers. Ze liggen schuin boven de f en de j.' },
@@ -712,7 +712,7 @@ const LESSEN = [
   { id: 'l10', nv: 2, naam: 'w en p', nieuw: 'wp', doel: 40, tip: 'De w typ je met je linkerringvinger, de p met je rechterpink.' },
   { id: 'l11', nv: 2, naam: 'q en y', nieuw: 'qy', doel: 40, tip: 'De q is voor je linkerpink, de y voor je rechterwijsvinger. Ze komen niet zo vaak voor.' },
   { id: 'l12', nv: 2, naam: 'Herhaling bovenste rij', nieuw: '', doel: 45, tip: 'Thuisrij en bovenste rij samen. Zo kun je al heel veel woorden typen.' },
-  { id: 'l13', nv: 3, naam: 'n en m', nieuw: 'nm', doel: 45, tip: 'De n en de m zijn voor je rechterwijsvinger, onder de j.' },
+  { id: 'l13', nv: 3, naam: 'n en m', nieuw: 'nm', doel: 45, tip: 'De n en de m zijn voor je rechterwijsvinger. Ze liggen onder de h en de j.' },
   { id: 'l14', nv: 3, naam: 'v en b', nieuw: 'vb', doel: 48, tip: 'De v en de b zijn voor je linkerwijsvinger. Ze liggen onder de f en de g.' },
   { id: 'l15', nv: 3, naam: 'c en de komma', nieuw: 'c,', doel: 50, tip: 'De c typ je met je linkermiddelvinger, de komma met je rechtermiddelvinger. Na een komma komt een spatie.' },
   { id: 'l16', nv: 3, naam: 'x en de punt', nieuw: 'x.', doel: 50, tip: 'De x is voor je linkerringvinger, de punt voor je rechterringvinger.' },

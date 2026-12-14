@@ -1,4 +1,4 @@
-const BOUW = '6370ef314b';
+const BOUW = '97a7839338';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -2713,6 +2713,8 @@ async function gezinKoppel(code) {
   let j; try { j = await gezinPost(sl ? { actie: 'koppel', id: sl.i, token: sl.t } : { actie: 'koppel', code }); } catch (e) { GEZIN_SLEUTEL = null; throw e; }
   S.gezin = { id: j.id, code: j.code, naam: j.naam, klas: j.klas };
   S.demoAcc = !!j.demo;
+  // schooldemo: de schoolleider kiest op het startscherm groep 3-8 (OPN_GROEP); de proefleerling krijgt die groep, anders groep 6
+  if (j.demo) { const g = +globalThis.OPN_GROEP; S.gezin.klas = 'groep ' + (g >= 3 && g <= 8 ? g : 6); }
   S.naam = j.naam || S.naam;
   if (j.staat) gezinNeemOver(j.staat);
   if (j.steun) steunVanServer(j.steun);

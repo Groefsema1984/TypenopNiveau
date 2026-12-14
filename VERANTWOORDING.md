@@ -143,3 +143,7 @@ Vaste regel: dezelfde vraag of typeregel komt hooguit één keer per oefenronde,
 - Bij lange woorden, korte woorden en de voorbeelden met speciale tekens krijgen de oefening en de lestoets elk een eigen deel van de lijst.
 
 De check `node tools/uniekcheck.js` draait in de automatische controle. Hij maakt 25 keer alle rondes en faalt bij één tweeling. Vóór de aanpassing vond hij 2128 tweelingen in 25 keer alle rondes (gemiddeld 85 per keer): 4 dubbele sneltoetsvragen per keer, ongeveer 19 dubbele zinnen in lessen, ongeveer 59 dubbele woorden in woordenrijen, dubbele voorbeelden in les 33 en 34, af en toe een dubbele tekst in de snelheidstest en één zin die in de luistertypen twee keer in de lijst stond. Na de aanpassing: 0.
+
+## Proefles korter (ronde 11, 14-12)
+
+De proefles (les 1, f en j) duurde voor een beginner ongeveer 12 minuten: de langste les van de cursus, en het eerste wat een kind en een ouder zien. Een kind van 8 houdt een nieuwe motorische taak ongeveer 5 tot 10 minuten vol. De proefles heeft nu drie korte stappen (30, 40 en 40 tekens, ongeveer 6 minuten) en voor de lestoets staat "Goed bezig, nog één stukje!". De motortest bewaakt dat de proefles niet langer wordt dan ongeveer 8 minuten. De tip van les 21 staat nu in korte zinnen zonder haakjes.

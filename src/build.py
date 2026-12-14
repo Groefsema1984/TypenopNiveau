@@ -2,9 +2,9 @@
 import os, glob, hashlib, re, base64
 d = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(d, '..')
 r = lambda f: open(os.path.join(d, f), encoding='utf-8').read()
-delen = ['opnapp.js', 'sociaal.js', 'aoede.js', 'woorden.js', 'teksten.js', 'examen.js', 'motor.js', 'reis.js', 'extra.js', 'luister.js', 'typ.js', 'schermen.js', 'kopbalk.js', 'installeren.js', 'gezin.js', 'school.js', 'hulpstand.js', 'oudergrafiek.js', 'voorpagina.js', 'opnvak.js']
+delen = ['master.js', 'opnapp.js', 'sociaal.js', 'aoede.js', 'woorden.js', 'teksten.js', 'examen.js', 'motor.js', 'reis.js', 'extra.js', 'zelfcheck.js', 'luister.js', 'typ.js', 'schermen.js', 'kopbalk.js', 'installeren.js', 'gezin.js', 'school.js', 'hulpstand.js', 'oudergrafiek.js', 'voorpagina.js', 'opnvak.js', 'maker.js']
 js = "const BOUW = '/*BOUW*/';\n" + '\n'.join(r(f) for f in delen)
-shell = r('shell.html').replace('/*CSS*/', r('app.css'))
+shell = r('shell.html').replace('/*CSS*/', r('app.css') + '\n' + r('zelfcheck.css'))
 data = ''.join(open(f, encoding='utf-8').read()[:200] + str(os.path.getsize(f)) for f in sorted([]))
 bouw = hashlib.sha1((shell + js + data).encode('utf-8')).hexdigest()[:10]
 js = js.replace("const BOUW = '/*BOUW*/';", "const BOUW = '%s';" % bouw)

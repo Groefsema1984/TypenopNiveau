@@ -1,0 +1,10 @@
+/* zelfcheck.js: open opdracht zelf nakijken (gedeeld, in elk vak gelijk; kleuren via de variabelen van het vak) */
+.zelfcheck textarea{width:100%;box-sizing:border-box;font:inherit;font-size:17px;line-height:1.5;padding:12px;border:2px solid var(--lijn);border-radius:var(--r,10px);background:var(--kaart);color:var(--ink)}
+.zelfcheck textarea:focus{outline:none;border-color:var(--knop)}
+.zclijst{margin:12px 0}
+.zcvink{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.zcvink input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--knop)}
+.zcuitkomst{margin-top:14px;padding:12px 14px;border-left:4px solid var(--knop);background:var(--bg);border-radius:6px}
+.zcuitkomst p{margin:4px 0}
+.zcvoorbeeld{margin-top:10px}
+.zcvoorbeeld summary{cursor:pointer;font-weight:700;color:var(--knop)}

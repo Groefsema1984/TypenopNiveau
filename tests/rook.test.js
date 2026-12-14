@@ -169,6 +169,41 @@ async function typAlles(p) {
       await p.click('#inNeem'); await wacht(100);
       assert.ok(await p.evaluate(() => SCHERM === 'les' && lesKlaar('l12') && ntGehaald(2) && !lesKlaar('l13') && S.instap.nv === 2), 'instap: verder bij les 13');
       await p.evaluate(() => go('home')); assert.ok(!(await p.$('#naarInstap')), 'instap: kaart weg na de toets');
+      // "Meer over Typen" (?uitleg=1): altijd de uitlegpagina, ook met een bijnaam; de startknop gaat dan naar het overzicht
+      await p.evaluate(() => bewaar()); await p.goto('http://127.0.0.1:' + POORT + '/?uitleg=1'); await wacht(300);
+      assert.ok(await p.evaluate(() => SCHERM === 'voorpagina' && !!S.naam && document.querySelector('#vpBegin').textContent === 'Verder met typen'), 'uitleg: voorpagina ook met bijnaam');
+      await p.click('#vpBegin'); await wacht(80); assert.ok(await p.evaluate(() => SCHERM === 'home'), 'uitleg: verder met typen gaat naar het overzicht');
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300); assert.ok(await p.evaluate(() => SCHERM === 'home'), 'zonder uitleg=1: gewoon het overzicht');
+      // kwaliteitsadvies 12-12: route naar B, pauze-oefening, dossiergetallen en melding bij een tablet zonder toetsenbord
+      await p.evaluate(() => { S.diplomas = Object.assign({}, S.diplomas, { A: { t: Date.now(), apm: 80, nk: 92 } }); delete S.diplomas.B; delete S.diplomas.C; go('home'); }); await wacht(50);
+      assert.ok(await p.evaluate(() => /Op weg naar (diploma|certificaat) B/.test(document.querySelector('#app').textContent)), 'route: kaart op weg naar B na diploma A');
+      assert.ok(await p.evaluate(() => { const x = (opnDossierVak() || {}).x || {}; return x.dip === 1 && typeof x.apm === 'number' && typeof x.bt === 'number'; }), 'dossier: vakgetallen van Typen');
+      await p.evaluate(() => { PAUZE.laatst = Date.now(); PAUZE.start = Date.now() - 21 * 60000; PAUZE.gemeld = false; pauzeCheck(0); }); await wacht(1100);
+      assert.ok(await p.evaluate(() => /vuist/.test((document.querySelector('.pauze') || {}).textContent || '')), 'pauze: oefening voor handen en polsen');
+      await p.evaluate(() => { document.querySelectorAll('.pauze').forEach(f => f.remove()); delete S.diplomas.A; });
+      await p.evaluate(() => { window._mm = window.matchMedia; window.matchMedia = q => ({ matches: /coarse/.test(q) }); S.tbOk = false; go('les', 'l2'); }); await wacht(80);
+      if (await p.$('#lesStart')) { await p.click('#lesStart'); await wacht(50); }
+      assert.ok(await p.$('.tbmelding'), 'tablet zonder toetsenbord: melding');
+      await p.click('.tbmelding button'); assert.ok(await p.evaluate(() => S.tbOk === true && !document.querySelector('.tbmelding')), 'melding weg na "Ik heb een los toetsenbord"');
+      // iPad Pro met los toetsenbord: de melding verdwijnt bij de eerste echte toets (dubbelcheck 14-12)
+      await p.evaluate(() => { S.tbOk = false; go('home'); go('les', 'l2'); }); await wacht(80); await p.click('#lesStart').catch(() => {}); await wacht(80);
+      assert.ok(await p.$('.tbmelding'), 'tablet: melding opnieuw zichtbaar');
+      await p.keyboard.press('f'); await wacht(50);
+      assert.ok(await p.evaluate(() => S.tbOk === true && !document.querySelector('.tbmelding')), 'los toetsenbord: melding weg na een echte toets');
+      await p.evaluate(() => { window.matchMedia = window._mm; go('home'); });
+      // ronde 9: lastige toetsen na de les + knop om ze meteen te oefenen
+      await p.evaluate(() => lesEinde('l13', { apm: 40, nk: 80, ms: 60000, tekens: 50, misslagen: 10, lengte: 50, kijk: 0, kijkKans: 0, kijkToetsen: [], verbeterd: 0, open: 0, lastig: ['e', 'r'] })); await wacht(50);
+      assert.ok(await p.evaluate(() => document.querySelectorAll('.lastig li').length === 2 && /linkermiddelvinger/.test(document.querySelector('.lastig').textContent)), 'lastige toetsen met vinger na de les');
+      await p.click('#oefLastig'); await wacht(80);
+      assert.ok(await p.evaluate(() => SCHERM === 'oefen' && /e/.test(document.querySelector('h2').textContent) && TYP.tekst.length > 20), 'oefen deze toetsen start');
+      await p.evaluate(() => go('home'));
+      // los toetsenbord op de iPad: zonder focus in het typvak komen de toetsen toch aan (12-12)
+      await p.evaluate(() => { go('les', 'l2'); }); await p.click('#lesStart'); await wacht(50);
+      { await p.evaluate(() => { document.querySelector('#vang').blur(); document.body.focus(); }); const t = await p.evaluate(() => TYP.tekst);
+        assert.ok(await p.evaluate(() => document.activeElement !== document.querySelector('#vang')), 'ipad: typvak zonder focus');
+        await p.keyboard.type(t.slice(0, 3)); await wacht(30);
+        assert.ok(await p.evaluate(() => TYP.i === 3 && TYP.mis.size === 0 && document.activeElement === document.querySelector('#vang')), 'ipad: toetsen zonder focus tellen mee en de focus staat daarna goed'); }
+      await p.evaluate(() => go('home'));
       // kijkmeter: lange aarzelingen bij bekende toetsen geven na de eerste stap een blindronde
       await p.evaluate(() => { for (const c of 'abcdefghijklmnopqrstuvwxyz;,./') S.k[c] = { g: 30, f: 0, ms: 7500, n: 30, s: 250 }; go('les', 'l13'); }); await p.click('#lesStart'); await wacht(50);
       { const t = await p.evaluate(() => TYP.tekst); for (const c of t) { await p.evaluate(() => { TYP.laatste -= 5000; if (!TYP.start) TYP.start = Date.now() - 1; }); await p.keyboard.type(c); } } await wacht(100);
@@ -200,7 +235,7 @@ async function typAlles(p) {
       await p.click('#pzOk'); assert.ok(!(await p.$('.feest.pauze')), 'pauzemelding weg');
       // ronde 4: dagdoel-ring, "Echt typen" (fout blijft staan, verbeteren met Backspace) en de aangepaste norm in de dyslexiemodus
       await p.evaluate(() => { S.les.l28 = { ok: true, st: 1, apm: 0, nk: 0, n: 1 }; go('home'); }); await wacht(50);
-      assert.ok(await p.$('.dagdoel svg'), 'dagdoel: ring op het overzicht');
+      assert.ok(await p.evaluate(() => /getypt/.test(document.querySelector('.dagdoel').textContent) && !document.querySelector('.dagdoel svg') && !/op rij|Dagmissie/.test(document.querySelector('#app').textContent)), 'groei: oefentijd van vandaag zonder doel of reeks');
       assert.ok(await p.$('#naarEcht'), 'echt typen: knop na les 28');
       await p.click('#naarEcht'); await wacht(50);
       { const t = await p.evaluate(() => TYP.tekst); const fout = t[1] === 'q' ? 'z' : 'q';
@@ -234,12 +269,19 @@ async function typAlles(p) {
       assert.ok(/[1-9]/.test(await p.evaluate(() => document.querySelector('#swKlok').textContent)), 'zelf schrijven: klok loopt');
       await p.evaluate(() => TYP.W.einde()); await wacht(50);
       assert.ok(await p.evaluate(() => S.schrijf === 1 && !JSON.stringify(localStorage).includes('Geheimzin') && /woorden/.test(document.body.innerText)), 'zelf schrijven: niets bewaard, wel woorden geteld');
+      assert.ok(await p.$('#zc-schrijf .zcvink'), 'zelf schrijven: zelfcheck met checklist');
+      await p.evaluate(() => document.querySelector('#zc-schrijf-v0').checked = true); assert.ok(await p.isVisible('#zc-schrijf button.knop'), 'zelfcheck: knop zichtbaar'); await p.evaluate(() => document.querySelector('#zc-schrijf button.knop').click()); await wacht(50);
+      assert.ok(await p.evaluate(() => /punt van de lijst|Goed gedaan|Sterk/.test(document.querySelector('#zc-schrijf-a').textContent) && !JSON.stringify(localStorage).includes('Geheimzin')), 'zelfcheck: advies, tekst nergens bewaard');
       await p.evaluate(() => { S.leessteun = true; go('diploma', 'B'); }); await wacht(50);
       assert.ok(/minstens 75 aanslagen per minuut/.test(await p.evaluate(() => document.querySelector('.eisen').textContent)), 'dyslexiemodus: aangepaste norm B 75');
       await p.evaluate(() => { S.diplomas.C = { t: Date.now(), apm: 112, nk: 96, naam: 'Accent', norm: 110 }; go('certificaat', 'C'); }); await wacht(50);
       assert.ok(/Aangepaste norm van Op Niveau: 110/.test(await p.evaluate(() => document.querySelector('.certificaat').textContent)), 'diploma: aangepaste norm vermeld');
       await p.evaluate(() => { S.leessteun = false; go('diploma', 'B'); }); await wacht(50);
       assert.ok(/minstens 120 aanslagen per minuut/.test(await p.evaluate(() => document.querySelector('.eisen').textContent)), 'zonder dyslexiemodus: norm B 120');
+      // ronde 7: ouderhoek met volgende stap, blind typen, trainingen en tips
+      await p.evaluate(() => { S.kijkRecent = [100, 95, 80]; OUDER_OK = true; go('ouder'); }); await wacht(50);
+      { const o = await p.evaluate(() => document.querySelector('.wrap').innerText);
+        assert.ok(/Volgende stap: les|Klaar voor/.test(o) && /In 2 van de 3 laatste rondes/.test(o) && /Echt typen: 1 ronde/.test(o) && /Zo helpt u thuis/i.test(o), 'ouderhoek: volgende stap, blind typen, trainingen en tips'); }
       await p.close();
     }
     // op school (staat uit tot de lancering): inloggen met de inlogcode, bijnaam blijft op het apparaat, uitgelogd bij 401

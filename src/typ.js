@@ -56,6 +56,7 @@ function typSessie(houder, tekst, opt) {
     '<button class="weg" id="tsFocus" hidden>Klik hier en typ verder</button></div>';
   const spans = [...houder.querySelectorAll('#tt .c')], vang = houder.querySelector('#vang'), tt = houder.querySelector('#tt');
   const hulpvak = houder.querySelector('#tsHulp'), hint = houder.querySelector('#tsHint'), knopFocus = houder.querySelector('#tsFocus');
+  if (typeof toetsenbordMelding === 'function') toetsenbordMelding(houder, vang);
   const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null, mis: new Set(), verbeterd: 0 };
   const toonHulp = (direct) => {
     clearTimeout(T.stil);
@@ -71,7 +72,7 @@ function typSessie(houder, tekst, opt) {
     const nu = T.klaar ? T.laatste : Date.now(), ms = T.start ? nu - T.start : 0;
     const apm = T.start && T.i > 2 ? apmVan(T.i, ms) : 0;
     const gedaan = T.i + (T.fout.has(T.i) ? 1 : 0), nk = gedaan ? Math.round(100 * (gedaan - T.fout.size) / gedaan) : 100;
-    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice(), verbeterd: T.verbeterd, open: T.mis.size };
+    return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice(), verbeterd: T.verbeterd, open: T.mis.size, lastig: lastigeToetsen(tekst, T.fout) };
   };
   const toonStats = () => { const s = stats(); houder.querySelector('#tsApm').textContent = s.apm; houder.querySelector('#tsNk').textContent = s.nk; const v = houder.querySelector('#tsVoort'); if (v) v.textContent = Math.round(100 * T.i / tekst.length) + '%'; };
   const einde = () => {
@@ -149,10 +150,30 @@ function typSessie(houder, tekst, opt) {
   vang.addEventListener('blur', () => { if (!T.klaar && TYP === T) knopFocus.hidden = false; });
   vang.addEventListener('focus', () => { knopFocus.hidden = true; });
   houder.querySelector('.typvak').addEventListener('click', focus);
-  T.focus = focus; T.stop = () => { T.klaar = true; clearInterval(T.klok); clearTimeout(T.stil); clearInterval(T.haasKlok); };
+  const losAf = losToetsenbord(vang, () => !T.klaar && TYP === T, c => verwerk(c), opt.echt ? () => terug() : null);
+  T.focus = focus; T.stop = () => { T.klaar = true; losAf(); clearInterval(T.klok); clearTimeout(T.stil); clearInterval(T.haasKlok); };
   T.verwerk = verwerk; T.stats = stats; T.terug = terug;
   zetHuidig(); toonHulp(false); setTimeout(focus, 30);
+  // lukte de focus niet (iPad), toon dan meteen de knop om in het typvak te tikken
+  setTimeout(() => { if (!T.klaar && TYP === T && document.activeElement !== vang) knopFocus.hidden = false; }, 400);
   return T;
+}
+// Los toetsenbord op de iPad (12-12): Safari op iPad zet de focus niet vanzelf in het verborgen typvak
+// (alleen na een tik). Dan komen de toetsen van een los toetsenbord (iPad Pro, Magic Keyboard) nergens aan.
+// Vangnet: een toets die niet in het typvak landt, verwerken we hier, en daarna zetten we de focus alsnog goed.
+function losToetsenbord(vang, actief, teken, terug) {
+  const f = e => {
+    if (!actief() || document.activeElement === vang || e.isComposing || e.ctrlKey || e.metaKey) return;
+    const el = document.activeElement, tag = el && el.tagName;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (el && el.isContentEditable)) return;
+    if (/^(BUTTON|A)$/.test(tag) && (e.key === 'Enter' || e.key === ' ')) return;
+    if (e.key.length === 1 || e.key === 'Enter') { e.preventDefault(); teken(e.key === 'Enter' ? '\n' : e.key); }
+    else if (e.key === 'Backspace' && terug) { e.preventDefault(); terug(); }
+    else return;
+    try { vang.focus({ preventScroll: true }); } catch (x) { vang.focus(); }
+  };
+  document.addEventListener('keydown', f);
+  return () => document.removeEventListener('keydown', f);
 }
 function stopTyp() { if (TUSSEN_AF) { TUSSEN_AF(); TUSSEN_AF = null; } if (TYP) { TYP.stop(); TYP = null; } }
 function klokTekst(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -228,6 +249,7 @@ function regenSpel(houder, klaar) {
   vang.addEventListener('blur', () => { if (!G.klaar && !G.pauze) knop.hidden = false; });
   vang.addEventListener('focus', () => { knop.hidden = true; });
   houder.querySelector('.regen').addEventListener('click', () => { if (!G.pauze) vang.focus(); });
-  TYP = { stop: () => { G.klaar = true; cancelAnimationFrame(G.raf); }, verwerk: c => { if (!G.pauze) teken(c); }, G, pauze, verder, rustig };
+  const losAf = losToetsenbord(vang, () => !G.klaar && !G.pauze, teken, () => { G.buf = G.buf.slice(0, -1); buf.textContent = G.buf; });
+  TYP = { stop: () => { G.klaar = true; losAf(); cancelAnimationFrame(G.raf); }, verwerk: c => { if (!G.pauze) teken(c); }, G, pauze, verder, rustig };
   vang.focus(); G.raf = requestAnimationFrame(stap);
 }

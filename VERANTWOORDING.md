@@ -104,3 +104,42 @@ Overige examenteksten zijn verhalen of voorbeelden zonder feiten (namen, bedrage
 - Voorpagina: blok "Meer weten" met links naar alle acht informatiepagina's (Google vindt pagina's vooral via links).
 - Drie medailles voor de nieuwe trainingen: vijf rondes Echt typen, vijf rondes Luistertypen, 100 woorden in één keer Zelf schrijven. Spelelementen werken het best als ze bij het oefenen zelf horen (Hamari, Koivisto & Sarsa, 2014).
 - Luistertypen in de dyslexiemodus: alleen de spelling telt; een andere hoofdletter of een vergeten leesteken wordt een aparte tip.
+
+## Verbeterronde 7 (11-12-2026): ouderhoek
+
+- Bovenaan de volgende stap (les of diploma-examen).
+- Kaart "Blind typen en trainingen": in hoeveel van de laatste rondes het kind (bijna) niet naar het toetsenbord keek (kijkmeter, uit S.kijkRecent) en het aantal rondes per training.
+- Kaart "Zo helpt u thuis" met drie tips. Steun die zelfstandigheid helpt, werkt beter dan meekijken en verbeteren (Patall, Cooper & Robinson, 2008).
+- Alles uit getallen die al op het apparaat staan; niets nieuws bewaard of verstuurd.
+
+## Verbeterronde 8 (11-12-2026): vingerkleuren voor kleurenblinde kinderen
+
+Ongeveer 1 op de 12 jongens en 1 op de 200 meisjes ziet rood en groen minder goed (Birch 2012). In het oude palet waren bij deuteranopie de ringvinger en middelvinger van de rechterhand bijna gelijk (kleurverschil ΔE 1,8). Het nieuwe zachte palet houdt dezelfde kleurfamilies, maar buurvingers verschillen nu minstens ΔE 10 bij normaal zien, deuteranopie, protanopie en tritanopie (simulatie volgens Machado, Oliveira en Fernandes 2009). De motortest controleert dit bij elke wijziging, en ook dat de letters op de toetsen een contrast van minstens 4,5 hebben.
+
+## Verbeterronde 9 (11-12-2026): lastige toetsen na de les
+
+Na elke les ziet het kind de hoogstens drie toetsen die het vaakst fout gingen, met de vinger die erbij hoort, en een knop om juist die toetsen meteen ongeveer een minuut te oefenen. Feedback op taakniveau met een duidelijke volgende stap werkt het best (Hattie en Timperley 2007; Wisniewski, Zierer en Hattie 2020). De app berekent dit uit de les zelf; er wordt niets extra bewaard of verstuurd.
+
+## Groei boven doelen (11-12-2026)
+
+Op Niveau kiest voor groei, niet voor doelen om te halen (keuze Sander, getoetst door de onderwijskwaliteitsronde). Daarom zijn de dagmissie (drie oefeningen per dag) en het dagdoel van 15 minuten weg. Het overzicht toont alleen hoeveel minuten je vandaag typte en op hoeveel dagen je al minstens 5 minuten hebt geoefend (dezelfde telling als in het leerlingdossier); die teller gaat nooit terug naar nul. De medailles "Drie oefendagen" en "Zeven oefendagen" tellen dagen, niet dagen op rij.
+
+## Kwaliteitsadvies 12-12-2026 (uitgevoerd)
+
+- **Tablet zonder toetsenbord:** blind typen leer je alleen op een echt toetsenbord. Op een apparaat met alleen een aanraakscherm, of als het schermtoetsenbord opent, toont de app een melding. Het kind kan gewoon verder; met "Ik heb een los toetsenbord" verdwijnt de melding.
+- **Lastige toetsen na een niet-gehaalde niveautoets**, net als na een les (ronde 9).
+- **Op weg naar diploma B:** na diploma A toont het overzicht het record en de norm van B, met de tip om elke week één keer Echt typen of luistertypen te doen. Dat is een richting, geen doel om te halen.
+- **Pauze-oefening voor handen en polsen** bij de pauzemelding, en op Goed zitten een tip over de laptop en de polsen.
+- **Schoolpagina:** typen is een aanvulling op het schrijven met de hand, geen vervanging (Van der Weel en Van der Meer 2024, Frontiers in Psychology).
+- **Leerlingdossier:** Typen stuurt drie platte getallen mee: record in aanslagen per minuut (apm), hoogste diploma (dip: 0 tot 3) en procent zonder twijfelen volgens de kijkmeter (bt). Geen namen en geen tekst.
+
+## Geen tweelingen per ronde of toets (12-12)
+
+Vaste regel: dezelfde vraag of typeregel komt hooguit één keer per oefenronde, toets of instaptoets, ook niet in een andere vorm (met of zonder hoofdletters en leestekens). Voor Typen betekent dat:
+
+- Een les (ook de proefles), een niveautoets, de instaptoets, de snelheidstest en de weekronde zijn elk één ronde. Een zin of tekst komt in zo'n ronde maar één keer, ook niet in de les en daarna in de lestoets.
+- De sneltoetsvragen komen elk één keer (12 vragen, eerst kwamen er 4 dubbel).
+- In een woordenrij komt elk woord één keer. Zijn de woorden voor de toetsen die je kent op, dan volgen losse lettercombinaties zoals "fjf". Die zijn een oefenrij, geen vraag.
+- Bij lange woorden, korte woorden en de voorbeelden met speciale tekens krijgen de oefening en de lestoets elk een eigen deel van de lijst.
+
+De check `node tools/uniekcheck.js` draait in de automatische controle. Hij maakt 25 keer alle rondes en faalt bij één tweeling. Vóór de aanpassing vond hij 2128 tweelingen in 25 keer alle rondes (gemiddeld 85 per keer): 4 dubbele sneltoetsvragen per keer, ongeveer 19 dubbele zinnen in lessen, ongeveer 59 dubbele woorden in woordenrijen, dubbele voorbeelden in les 33 en 34, af en toe een dubbele tekst in de snelheidstest en één zin die in de luistertypen twee keer in de lijst stond. Na de aanpassing: 0.

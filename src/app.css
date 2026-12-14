@@ -518,4 +518,5 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .filmvak{background:#fff;border-radius:16px;padding:18px;max-width:760px;width:100%}
 .filmvak h2{margin:0 0 10px}
 .filmvak video{width:100%;border-radius:10px;background:#000}
+.opfris{margin-bottom:16px}.opfris h2{margin:4px 0 6px}
 .leesvoor{font-size:14px;vertical-align:middle;margin-left:6px}

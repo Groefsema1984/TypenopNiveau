@@ -5,7 +5,7 @@ function drieSterren(n) { return '<span class="drie">' + [0, 1, 2].map(i => ster
 function go(s, a, b) {
   s = gezinBlok(s, a); stopTyp(); SCHERM = s; document.querySelectorAll('.feest').forEach(f => f.remove()); try { aoedeStop(); } catch (e) { }
   window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.doelgroep = S.doelgroep || 'po'; profiel(); band('');
-  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, echt: schEcht, luister: schLuister, schrijf: schSchrijf, school: schSchool })[s](a, b); opnKnop(s);
+  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, opfris: schOpfris, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, echt: schEcht, luister: schLuister, schrijf: schSchrijf, school: schSchool })[s](a, b); opnKnop(s);
 }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
@@ -86,6 +86,7 @@ function schHome() {
     '<div class="kaart"><span class="eyebrow">Toetsenbord op het scherm</span><p class="klein zacht" style="margin:6px 0 8px">Hoe minder je kijkt, hoe beter je blind leert typen.</p><div class="kiezer" id="hulpkies">' + [['altijd', 'Altijd'], ['pauze', 'Als ik twijfel'], ['nooit', 'Nooit']].map(([k, n]) => '<button class="chip knopje' + (S.hulp === k ? ' aan' : '') + '" data-hulp="' + k + '">' + n + '</button>').join('') + '</div></div>' +
     '</aside></div></div>';
   app().innerHTML = h; filmKnoppen(); filmsLaden();
+  opfrisKaart();
   document.querySelectorAll('[data-les]').forEach(b => b.onclick = () => { piep('tik'); go('les', b.dataset.les); });
   document.querySelectorAll('[data-dipl]').forEach(b => b.onclick = () => go('diploma', b.dataset.dipl));
   document.querySelectorAll('[data-hulp]').forEach(b => b.onclick = () => { S.hulp = b.dataset.hulp; bewaar(); go('home'); });
@@ -216,6 +217,30 @@ function schOefen(lastig, terugLes) {
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Slim oefenen</span><h2>Lastige toetsen: ' + zwak.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
   knoppenTerug();
   typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('oefen'), () => go('oefen')); $('#tsVerder').textContent = 'Nog een rondje (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; $('#tsOpnieuw').onclick = () => go('home'); sterFeest(); checkMedailles(); }, stop: () => go('home') });
+}
+// ronde 13: opfrissen na een pauze. Na 7 dagen of meer zonder oefenen eerst een rondje van 2 minuten met je eigen lastige toetsen.
+// Overslaan wordt alleen voor deze sessie onthouden; er wordt niets extra's bewaard.
+function dagenNietGeoefend() {
+  const d = Object.keys(S.tijd || {}).filter(k => S.tijd[k] > 0 && k < vandaag()).sort().pop();
+  if (!d || (S.tijd || {})[vandaag()]) return 0;
+  const [j, m, dg] = d.split('-').map(Number), nu = new Date();
+  return Math.round((new Date(nu.getFullYear(), nu.getMonth(), nu.getDate()) - new Date(j, m - 1, dg)) / 864e5);
+}
+function opfrisKaart() {
+  let weg = false; try { weg = sessionStorage.getItem('typen-opfris-weg') === vandaag(); } catch (e) { }
+  if (weg || dagenNietGeoefend() < 7) return;
+  const w = document.querySelector('#app .wrap'); if (!w) return;
+  w.insertAdjacentHTML('afterbegin', '<div class="kaart opfris"><span class="eyebrow">Welkom terug</span><h2>Even opfrissen?</h2><p>Je hebt een tijdje niet getypt. Met 2 minuten oefenen op jouw lastige toetsen zitten je vingers weer goed.</p><div class="rij"><button class="knop oranje" id="opfrisStart">Opfrissen (2 minuten)</button><button class="knop zacht" id="opfrisWeg">Overslaan</button></div></div>');
+  $('#opfrisStart').onclick = () => go('opfris');
+  $('#opfrisWeg').onclick = () => { try { sessionStorage.setItem('typen-opfris-weg', vandaag()); } catch (e) { } const k = document.querySelector('.opfris'); if (k) k.remove(); };
+}
+function schOpfris() {
+  const { zwak, tekst } = slimTekst(400), vl = volgendeLes();
+  band('Welkom terug', 'Even opfrissen', 'Twee minuten met jouw lastige toetsen: ' + zwak.map(c => c === ' ' ? 'spatie' : c).join(' ') + '.');
+  document.body.dataset.scherm = 'typen';
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Opfrissen</span><h2>Twee minuten opwarmen</h2></div></div><p class="zacht">De klok start bij je eerste letter. Rustig aan: liever goed dan snel.</p><div id="typ"></div></div>';
+  knoppenTerug();
+  typSessie($('#typ'), tekst, { soort: 'slim', seconden: 120, klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => vl ? go('les', vl.id) : go('home'), () => go('opfris')); $('#tsVerder').textContent = vl ? 'Naar les ' + (vl.i + 1) + ' (Enter)' : 'Naar het overzicht (Enter)'; $('#tsOpnieuw').textContent = 'Nog een keer'; checkMedailles(); }, stop: () => go('home') });
 }
 function schOefenLastig(lastig, terugLes) {
   const tekst = mix(mijnTekens(), lastig.join(''), 80), terug = () => terugLes ? go('les', terugLes) : go('home');

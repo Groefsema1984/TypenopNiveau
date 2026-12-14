@@ -156,6 +156,11 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Wie midden in een les stopt, kan de volgende keer verder bij de stap waar hij bleef, of opnieuw beginnen. Dit staat alleen op het apparaat (niet in de voortgang en niet op de server) en vervalt na een dag.
 - Waarom: korte, afgeronde blokken houden de aandacht en het succesgevoel vast bij jonge kinderen. Stoppen kost dan geen werk.
 
+## Opfrissen na een pauze (ronde 13, 14-12)
+- Heeft een kind 7 dagen of langer niet getypt, dan toont het overzicht eerst "Even opfrissen?". Het rondje duurt 2 minuten en gebruikt de eigen lastige toetsen (slim oefenen). Daarna gaat het kind door naar de volgende les.
+- Overslaan kan altijd en wordt alleen voor deze sessie onthouden. Er wordt niets extra's bewaard: de app kijkt naar de oefentijd per dag die al op het apparaat staat.
+- Waarom: een motorische vaardigheid zakt weg zonder oefenen. Kort herhalen na een pauze kost weinig tijd en voorkomt een slechte start van de nieuwe les (spreiding en vergeetcurve; Weigelt-Marom en Weintraub 2010).
+- Na het koppelen zonder naam staat er nu "Gekoppeld! Welkom." in plaats van "Welkom, .".
 ## Kwaliteitsronde 14-12: leesnorm en voorlezen
 - Leesnorm per zin: groep 3-4 hooguit 8 woorden, groep 5-6 hooguit 12, groep 7-8 en vo hooguit 15. Vijf lestips waren te lang (l5, l8, l14, l23, l24) en zijn in twee korte zinnen gesplitst. `tools/leesnorm.js` bewaakt dit in de automatische controle.
 - De tip van elke les heeft nu een knop "Lees voor" die de tip met de Aoede-stem voorleest.

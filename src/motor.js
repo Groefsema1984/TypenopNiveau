@@ -213,7 +213,7 @@ function lesStappen(id) {
 }
 function lesStappenRonde(id, f) {
   const l = LES[id], set = bekend(id), nieuw = [...l.nieuw].filter(c => c !== ' ' && c !== '\n');
-  const n = x => Math.max(25, Math.round(x * (f || 1)));
+  const n = x => Math.max(40, Math.round(x * (f || 1)));   // minstens 40 tekens: genoeg voor de kijkmeter (20 metingen)
   const ws = woordenMet(set), st = [];
   // proefles (ronde 11): kort, ongeveer 6 minuten, zodat een beginner snel een succesmoment heeft
   if (id === 'l1') return [

@@ -157,6 +157,7 @@ async function typAlles(p) {
     {
       const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
       p.on('pageerror', e => fouten.push('instap: ' + e.message));
+      await p.route(/op-niveau\.nl\/uitleg\//, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '[]' }));
       await p.addInitScript(() => { window.GEZIN_URL = ''; });
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
       await p.click('#vpBegin'); await wacht(100); await p.click('#ok'); await wacht(150);
@@ -228,6 +229,7 @@ async function typAlles(p) {
     {
       const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
       p.on('pageerror', e => fouten.push('accent: ' + e.message));
+      await p.route(/op-niveau\.nl\/uitleg\//, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '[]' }));
       await p.addInitScript(() => { window.GEZIN_URL = ''; });
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
       await p.click('#vpBegin'); await wacht(100); await p.click('#ok'); await wacht(150);
@@ -361,6 +363,11 @@ async function typAlles(p) {
       if (await p.$('[data-film]')) throw new Error('films: les 13 hoort geen film te hebben');
       await p.evaluate(() => go('home')); await wacht(80);
       if ((await p.$$('.filmlijst [data-film]')).length !== 2) throw new Error('films: overzicht toont niet de 2 Typen-films');
+      // films die laat binnenkomen mogen een les of de tussenstand nooit vervangen (14-12)
+      await p.evaluate(() => { go('les', 'l2'); }); await p.click('#lesStart'); await wacht(50);
+      await typAlles(p); await wacht(60);
+      await p.evaluate(() => { FILMS = null; filmsLaden(); }); await wacht(300);
+      if (!(await p.$('.tussen'))) throw new Error('films: laat laden zette de les terug naar het begin');
       if (await p.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('opn-films') && /Film/.test(localStorage.getItem(k))))) throw new Error('films: bijnaam in filmgeheugen');
       await p.close();
     }

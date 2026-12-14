@@ -1,4 +1,4 @@
-const BOUW = 'cb0ef9c498';
+const BOUW = '0a4246425d';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -874,7 +874,7 @@ function lesStappen(id) {
 }
 function lesStappenRonde(id, f) {
   const l = LES[id], set = bekend(id), nieuw = [...l.nieuw].filter(c => c !== ' ' && c !== '\n');
-  const n = x => Math.max(25, Math.round(x * (f || 1)));
+  const n = x => Math.max(40, Math.round(x * (f || 1)));   // minstens 40 tekens: genoeg voor de kijkmeter (20 metingen)
   const ws = woordenMet(set), st = [];
   // proefles (ronde 11): kort, ongeveer 6 minuten, zodat een beginner snel een succesmoment heeft
   if (id === 'l1') return [
@@ -1502,7 +1502,8 @@ function filmsLaden() {
     FILMS = eigen.length ? { lijst: eigen, perLes, perId } : false;
   }).catch(() => { FILMS = false; }).finally(() => {
     filmsLaden.bezig = false;
-    if (FILMS && (SCHERM === 'les' || SCHERM === 'home') && !document.querySelector('.typvak')) go(SCHERM, SCHERM === 'les' ? LES_NU : undefined);
+    // alleen opnieuw tekenen op het lesbegin of het overzicht, nooit tijdens een les of de tussenstand (14-12: kind sprong terug naar het lesbegin)
+    if (FILMS && !document.querySelector('#typ') && ((SCHERM === 'les' && document.querySelector('#lesStart')) || SCHERM === 'home')) go(SCHERM, SCHERM === 'les' ? LES_NU : undefined);
   });
 }
 let LES_NU = null;

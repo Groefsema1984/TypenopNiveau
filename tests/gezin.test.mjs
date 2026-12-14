@@ -20,7 +20,7 @@ const APP_POORT = 8787, API_POORT = 8788;
 
 const { q, db } = await maakDb();
 const ouder = (await q("insert into auth.users(email) values ('ouder@voorbeeld.nl') returning id"))[0].id;
-const kind = (await q("insert into public.kinderen(ouder_id, naam, groep) values ($1, 'Mila', 'groep 6') returning id", [ouder]))[0].id;
+const kind = (await q("insert into public.kinderen(ouder_id, bijnaam, groep) values ($1, 'Mila', 'groep 6') returning id", [ouder]))[0].id;
 await q("insert into public.abonnementen(ouder_id, pakket, extra, plan, status, proef_eind, betaald_tot) values ($1, 'taal', array['typen'], 'maand', 'proef', now() + interval '7 days', now() + interval '7 days')", [ouder]);
 await q("insert into prive.koppelcodes(hash, kind_id, app, verloopt) values ($1, $2, 'typen', now() + interval '15 minutes')", [await sha256('ABCDEFGH'), kind]);
 
@@ -36,18 +36,19 @@ await new Promise(r => setTimeout(r, 800));
 const browser = await chromium.launch();
 try {
   // zonder ouderomgeving (zoals nu): niets van te zien
-  let page = await browser.newPage();
-  await page.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=ABCD-EFGH'); await page.waitForSelector('#nm');
+  const ctx0 = await browser.newContext(); await ctx0.addInitScript(() => { window.GEZIN_URL = ''; });
+  let page = await ctx0.newPage();
+  await page.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=ABCD-EFGH'); await page.waitForFunction(() => document.body.dataset.scherm);
   ok(!(await page.$('#gzCode')) && !(await page.$('#gzWelkom')), 'ouderomgeving staat uit: koppel-link doet niets');
   await page.close();
 
   // met ouderomgeving
-  const ctx = await browser.newContext();
+  const ctx = await browser.newContext({ bypassCSP: true });
   await ctx.addInitScript(p => { window.GEZIN_URL = 'http://127.0.0.1:' + p; }, API_POORT);
   page = await ctx.newPage();
   page.on('pageerror', e => { fouten++; console.log('✗ fout in de pagina: ' + e.message); });
-  await page.goto('http://127.0.0.1:' + APP_POORT + '/'); await page.waitForSelector('#nm');
-  ok(!!(await page.$('#gzWelkom')), 'welkomstscherm: knop voor een koppelcode');
+  await page.goto('http://127.0.0.1:' + APP_POORT + '/'); await page.waitForFunction(() => document.body.dataset.scherm);
+  ok(await page.evaluate(() => !S.gezin), 'zonder koppeling: nog niet gekoppeld');
   await page.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=ABCD-EFGH'); await page.waitForSelector('#gzCode');
   ok(await page.inputValue('#gzCode') === 'ABCD-EFGH', 'code uit de link ingevuld');
   await page.fill('#gzCode', 'ABCD-EFGX'); await page.click('#gzStart'); await page.waitForSelector('#gzMelding .melding');
@@ -68,13 +69,14 @@ try {
 
   // tweede apparaat krijgt de voortgang
   await q("insert into prive.koppelcodes(hash, kind_id, app, verloopt) values ($1, $2, 'typen', now() + interval '15 minutes')", [await sha256('JKLMNPQR'), kind]);
-  const ctx2 = await browser.newContext(); await ctx2.addInitScript(p => { window.GEZIN_URL = 'http://127.0.0.1:' + p; }, API_POORT);
+  const ctx2 = await browser.newContext({ bypassCSP: true }); await ctx2.addInitScript(p => { window.GEZIN_URL = 'http://127.0.0.1:' + p; }, API_POORT);
   const p2 = await ctx2.newPage();
-  await p2.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=JKLM-NPQR'); await p2.waitForSelector('#gzCode'); await p2.click('#gzStart');
+  await p2.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=JKLM-NPQR'); /* koppelt vanzelf */
   await p2.waitForFunction(() => document.body.dataset.scherm === 'home');
   ok(await p2.evaluate(() => lesKlaar('l1') && !lesKlaar('l2') && S.pt === 40 && !S.pin), 'tweede apparaat: zelfde voortgang (zonder pincode)');
   await p2.evaluate(() => { lesResultaat('l2', { apm: 30, nk: 95 }); bewaar(); return sync(); });
-  await page.evaluate(() => sync());
+  await page.evaluate(() => { if (SCHERM !== 'home') go('home'); document.querySelector('#app').insertAdjacentHTML('beforeend', '<i id="oudmerk"></i>'); return sync(); });
+  ok(await page.evaluate(() => SCHERM === 'home' && !document.querySelector('#oudmerk')), 'startscherm opnieuw getekend na binnengekomen voortgang');
   ok(await page.evaluate(() => lesKlaar('l2') && lesKlaar('l1') && S.pin === '1234'), 'eerste apparaat haalt de nieuwe voortgang op');
   await ctx2.close();
 
@@ -102,7 +104,7 @@ try {
   // ontkoppeld door de ouder
   await q('update public.apparaten set ingetrokken = now()');
   await page.evaluate(() => { bewaar(); return sync(); });
-  ok(await page.evaluate(() => syncStatus) === 'fout' && (await page.evaluate(() => syncFout)).includes('ontkoppeld'), 'ingetrokken apparaat kan niet meer opslaan');
+  ok(await page.evaluate(() => SCHERM === 'gezinGesloten' && S.toegang.status === 'ontkoppeld'), 'ingetrokken apparaat: pauzescherm, oefenen stopt');
 } finally { await browser.close(); api.close(); web.kill(); }
 console.log(`\nOuderomgeving in Typen op Niveau: ${goed} goed, ${fouten} fout.`);
 process.exit(fouten ? 1 : 0);

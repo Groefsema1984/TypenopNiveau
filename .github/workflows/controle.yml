@@ -25,6 +25,8 @@ jobs:
         run: node tools/zelfchecktest.js
       - name: Geen tweelingen per ronde of toets (regel 12-12)
         run: node tools/uniekcheck.js
+      - name: Leesnorm (zinnen kort genoeg voor de groep)
+        run: node tools/leesnorm.js
       - name: index.html is opnieuw gebouwd uit src/
         run: |
           python3 src/build.py
@@ -41,3 +43,8 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
           sleep 1
           node tools/lanceercheck.js 8765
+      - name: Meldknop zonder koppeling (anoniem, geen tekstveld)
+        run: |
+          python3 -m http.server 8798 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 1
+          node tests/meldknop.test.js 8798

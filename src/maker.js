@@ -10,7 +10,7 @@ if (typeof gsMaster === 'function' && gsMaster()) {
   gezinBlok = (naam, arg) => (S.gezin ? _gezinBlok(naam, arg) : naam);
   const _go = go;
   go = (s, a, b) => {
-    if (OPN_APP && (s === 'voorpagina' || s === 'kopen')) s = S.naam ? 'home' : 'welkom';
+    if (OPN_APP && (s === 'voorpagina' || s === 'kopen')) s = begonnen() ? 'home' : 'welkom';
     return _go(s, a, b);
   };
 }

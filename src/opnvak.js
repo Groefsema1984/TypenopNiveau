@@ -7,7 +7,7 @@ const OPN_VAK = {
   id: 'typen', naam: 'Typen',
   OP: { 1: 3, 2: 4, 3: 4, 4: 5, 5: 5, 6: 6, 7: 7 },
   voortgang() {
-    if (typeof S === 'undefined' || !S || !S.naam || !S.les) return null;
+    if (typeof S === 'undefined' || !S || !begonnen() || !S.les) return null;
     const pct = f => { const l = LESSEN.filter(f); return l.length ? 100 * l.filter(x => lesKlaar(x.id)).length / l.length : 0; };
     const d = [pct(l => l.nv <= 5), pct(l => l.nv === 6), pct(l => l.nv === 7)];
     const nivs = [...new Set(Object.values(this.OP))].sort((a, b) => a - b);
@@ -22,7 +22,7 @@ const OPN_VAK = {
     wat: 'proefles', uitslagScherm: 'les',
     heeftAccount() { return !!(S.gezin || S.master || S.school); },
     isTest() { return !!S.opnTest; },
-    start() { if (!S.naam) S.naam = 'Gast'; S.opnTest = true; bewaar(); go('les', GRATIS_LES); },
+    start() { S.gestart = true; S.opnTest = true; bewaar(); go('les', GRATIS_LES); },
     klaar() { return !!(S.opnTest && lesKlaar(GRATIS_LES)); },
     mag(scherm) { return ['les', 'houding'].includes(scherm); },
     uitslag() { return { n: 0, delen: [['Les 1', 'klaar']] }; }

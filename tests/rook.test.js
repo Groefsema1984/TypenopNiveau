@@ -208,6 +208,7 @@ async function typAlles(p) {
       // verder waar je bleef (ronde 12): na stap 1 stoppen, dan biedt de les 'Verder bij stap 2' aan
       await p.evaluate(() => { localStorage.removeItem('typen-lesplek'); go('les', 'l3'); }); await p.click('#lesStart'); await wacht(50);
       { const t1 = await p.evaluate(() => LAATSTE_TEKST); await typAlles(p); await wacht(60); await p.click('#stop').catch(() => {}); await p.evaluate(() => go('les', 'l3')); await wacht(50);
+        assert.ok(await p.$('#tipVoor'), 'lestip heeft een voorleesknop'); await p.click('#tipVoor'); await wacht(30);
         assert.ok(await p.evaluate(() => /Verder bij stap 2/.test(document.querySelector('#lesStart').textContent) && !!document.querySelector('#lesOpnieuw')), 'plek: verder bij stap 2');
         await p.click('#lesStart'); await wacht(50);
         assert.ok(await p.evaluate(t1 => document.querySelector('.stappen .ok') && LAATSTE_TEKST !== t1, t1), 'plek: les gaat verder bij stap 2');

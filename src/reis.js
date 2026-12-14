@@ -33,7 +33,8 @@ function ntGehaald(nv) { return !!(S.nt[nv] && S.nt[nv].ok); }
 // medailles tellen alleen echt gemaakte niveautoetsen, niet de niveaus die de instaptoets overslaat
 function ntZelf(nv) { return ntGehaald(nv) && !S.nt[nv].instap; }
 function ntOpen(nv) { return S.open || lessenVan(nv).every(l => lesKlaar(l.id)); }
-function ntTekst(nv) {
+function ntTekst(nv) { return inRonde(() => ntTekstRonde(nv)); }
+function ntTekstRonde(nv) {
   const set = bekend(NIVEAUTOETS[nv].na);
   if (nv <= 3) return mix(set, '', 120) + (zinnenMet(set).length >= 3 ? ' ' + zinnenTekst(set, 60) : '');
   if (nv === 6) return tekstVoor(6).tekst;
@@ -103,8 +104,8 @@ const MEDAILLES = [
   { id: 'foutloos', po: 'Foutloos!', vo: 'Foutloos', uitleg: FOUTLOOS_DOEL + ' regels achter elkaar zonder één fout', ok: () => (S.foutloos || 0) >= FOUTLOOS_DOEL },
   { id: 'haas', po: 'Haas verslagen', vo: 'Tempo gehaald', uitleg: 'De snelheidstrainer gewonnen', ok: () => (S.haas || 0) >= 1 },
   { id: 'haas5', po: 'Supersnelle haas', vo: 'Vijf keer tempo gehaald', uitleg: 'Vijf keer de snelheidstrainer gewonnen', ok: () => (S.haas || 0) >= 5 },
-  { id: 'reeks3', po: 'Drie dagen op rij', vo: 'Drie dagen op rij', uitleg: 'Drie dagen achter elkaar geoefend', ok: () => (S.reeksMax || 0) >= 3 },
-  { id: 'reeks7', po: 'Een hele week', vo: 'Zeven dagen op rij', uitleg: 'Zeven dagen achter elkaar geoefend', ok: () => (S.reeksMax || 0) >= 7 },
+  { id: 'reeks3', po: 'Drie oefendagen', vo: 'Drie oefendagen', uitleg: 'Op drie verschillende dagen geoefend', ok: () => (S.reeksMax || 0) >= 3 || dagenGeoefend() >= 3 },
+  { id: 'reeks7', po: 'Zeven oefendagen', vo: 'Zeven oefendagen', uitleg: 'Op zeven verschillende dagen geoefend', ok: () => (S.reeksMax || 0) >= 7 || dagenGeoefend() >= 7 },
   { id: 'herhaal', po: 'Niets vergeten', vo: 'Herhaling', uitleg: 'Vijf herhalingsrondes gedaan', ok: () => (S.herhaald || 0) >= 5 },
   { id: 'letters', po: 'Lettermeester', vo: 'Alle letters vlot', uitleg: 'Alle 26 letters minstens 80% vaardig', ok: () => [...'abcdefghijklmnopqrstuvwxyz'].every(t => beheersing(t) >= 80) },
   { id: 'apm100', po: '100 per minuut', vo: '100 aanslagen per minuut', uitleg: '100 aanslagen per minuut in de snelheidstest', ok: () => S.tests.some(x => x.apm >= 100 && x.nk >= 90) },

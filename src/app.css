@@ -507,3 +507,5 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .lastig{margin:12px 0;text-align:left}
 .lastig ul{list-style:none;padding:0;margin:6px 0 10px;display:flex;flex-direction:column;gap:6px}
 .lastig .kbd{margin-right:6px;color:#3B4257}
+.tbmelding{margin:0 0 12px;border-left:4px solid var(--acc)}
+.tbmelding p{margin:0 0 8px}

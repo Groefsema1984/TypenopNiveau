@@ -1,4 +1,4 @@
-const BOUW = '4c9e664dbe';
+const BOUW = '516403455b';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1460,6 +1460,67 @@ function ouderTipsKaart() {
     '<li><b>Kort en vaak.</b> Een kwartier op een vast moment van de dag werkt beter dan een lange keer per week.</li></ul></div>';
 }
 
+// ===== Uitlegfilmpjes (14-12, samen met 17 Uitlegfilmpjes) =====
+// De filmpjes staan op op-niveau.nl/uitleg/films (één plek voor alle vakken): films.json geeft {id,vak,groep,titel},
+// koppeling.json per vak: film-id -> lijst les-id's (Typen: ty5-thuisrij = l1-l6, ty6-bovenrij = l7-l12).
+// Lukt het laden niet of zijn er nog geen Typen-films, dan toont de app niets. Nooit verplicht.
+// Wat het kind bekeken heeft, blijft alleen op dit apparaat (localStorage, nooit naar de server).
+// Bij de eerste les van een blok: "Bekijk eerst de uitleg"; bij de andere lessen een kleine link; op het overzicht een lijst.
+const FILM_BASIS = 'https://op-niveau.nl/uitleg/films/', FILM_VAK = 'typen', FILM_SLEUTEL = 'opn-films-typen';
+let FILMS = null;   // null = nog niet geladen, false = niet beschikbaar, anders {lijst, perLes, perId}
+function filmsLaden() {
+  if (FILMS !== null || filmsLaden.bezig || typeof fetch !== 'function') return; filmsLaden.bezig = true;
+  const haal = f => fetch(FILM_BASIS + f, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  Promise.all([haal('films.json'), haal('koppeling.json')]).then(([lijst, kop]) => {
+    const k = (kop && kop[FILM_VAK]) || {}, perLes = {}, perId = {};
+    const eigen = (Array.isArray(lijst) ? lijst : []).filter(f => f && f.vak === FILM_VAK && /^[a-z0-9-]+$/.test(f.id || '') && f.titel);
+    eigen.forEach(f => { perId[f.id] = f; const ls = (Array.isArray(k[f.id]) ? k[f.id] : []).filter(id => LES[id]); f.lessen = ls; ls.forEach(id => { perLes[id] = perLes[id] || f; }); });
+    FILMS = eigen.length ? { lijst: eigen, perLes, perId } : false;
+  }).catch(() => { FILMS = false; }).finally(() => {
+    filmsLaden.bezig = false;
+    if (FILMS && (SCHERM === 'les' || SCHERM === 'home') && !document.querySelector('.typvak')) go(SCHERM, SCHERM === 'les' ? LES_NU : undefined);
+  });
+}
+let LES_NU = null;
+const filmLocal = () => { try { return JSON.parse(localStorage.getItem(FILM_SLEUTEL)) || {}; } catch (e) { return {}; } };
+function filmGezien(id) { const d = filmLocal(); d[id] = 1; try { localStorage.setItem(FILM_SLEUTEL, JSON.stringify(d)); } catch (e) { } }
+const filmUrl = (f, ext) => FILM_BASIS + FILM_VAK + '/' + f.id + ext;
+// lesscherm: eerste les van het blok = grote knop, andere lessen = kleine link
+function filmBijLes(id) {
+  LES_NU = id;
+  const f = FILMS && FILMS.perLes[id]; if (!f) return '';
+  const eerste = f.lessen[0] === id, gezien = !!filmLocal()[f.id];
+  return eerste && !gezien
+    ? '<div class="filmkaart"><span class="eyebrow">Uitlegfilmpje</span><p>Bekijk eerst de uitleg: "' + esc(f.titel) + '". Het hoeft niet, het helpt wel.</p><button class="knop zacht" type="button" data-film="' + f.id + '">▶ Bekijk eerst de uitleg</button></div>'
+    : '<p class="klein" style="margin-top:10px"><button class="terug" type="button" data-film="' + f.id + '">▶ Uitlegfilmpje: ' + esc(f.titel) + '</button></p>';
+}
+// overzicht: alle Typen-filmpjes
+function filmLijstHtml() {
+  if (!FILMS) return '';
+  const d = filmLocal();
+  return '<div class="kaart filmlijst"><span class="eyebrow">Uitlegfilmpjes</span>' + FILMS.lijst.map(f => '<p style="margin:8px 0 0"><button class="terug" type="button" data-film="' + f.id + '">▶ ' + esc(f.titel) + (d[f.id] ? ' ✓' : '') + '</button></p>').join('') + '</div>';
+}
+function filmKnoppen(houder) { (houder || document).querySelectorAll('[data-film]').forEach(b => { b.onclick = () => filmOpen(b.dataset.film); }); }
+function filmOpen(id) {
+  const f = FILMS && FILMS.perId[id]; if (!f) return;
+  filmSluit(); const terug = document.activeElement;
+  const laag = document.createElement('div'); laag.className = 'filmlaag'; laag.id = 'filmLaag';
+  laag.setAttribute('role', 'dialog'); laag.setAttribute('aria-modal', 'true'); laag.setAttribute('aria-label', f.titel);
+  laag.innerHTML = '<div class="filmvak"><h2>' + esc(f.titel) + '</h2><video controls playsinline preload="metadata" crossorigin="anonymous" poster="' + filmUrl(f, '-poster.jpg') + '"><source src="' + filmUrl(f, '.mp4') + '" type="video/mp4"><track kind="captions" srclang="nl" label="Nederlands" src="' + filmUrl(f, '.vtt') + '"></video><div class="rij" style="margin-top:12px"><button class="knop zacht" type="button" id="filmDicht">Sluiten</button></div></div>';
+  laag.addEventListener('click', e => { if (e.target === laag) filmSluit(); });
+  laag.querySelector('#filmDicht').onclick = filmSluit;
+  laag._terug = terug; document.body.appendChild(laag);
+  const v = laag.querySelector('video'); v.addEventListener('play', () => filmGezien(id), { once: true });
+  try { laag.querySelector('#filmDicht').focus(); } catch (e) { }
+}
+function filmSluit() {
+  const l = document.getElementById('filmLaag'); if (!l) return;
+  try { l.querySelector('video').pause(); } catch (e) { }
+  l.remove(); try { l._terug && l._terug.focus(); } catch (e) { }
+  if (SCHERM === 'les' && LES_NU) go('les', LES_NU);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('filmLaag')) { e.preventDefault(); filmSluit(); } }, true);
+
 // ===== Zelfcheck: open opdracht zelf nakijken (gedeeld bestand, in elk vak gelijk) =====
 // Regel (Sander 12-12): open schrijf-, spreek- en uitlegopdrachten blijven. De app geeft een gratis check
 // (kernwoorden, lengte, checklist) en een kort advies. Het telt NOOIT mee voor het niveau.
@@ -2023,11 +2084,11 @@ function schHome() {
     '<div class="kaart"><span class="eyebrow">Jouw snelheid</span><div class="pctrij" style="margin:6px 0"><b>' + best + '</b><span class="zacht">aanslagen per minuut (record)</span></div>' + grafiek(snelheden()) + '</div>' +
     '<div class="kaart"><span class="eyebrow">Jouw toetsen</span><p class="klein zacht" style="margin:6px 0 8px">Hoe voller de toets, hoe beter je hem kent. Een stip: tijd om te herhalen.</p><div id="vaardigKaart"></div></div>' + parenHtml() +
     '<div class="kaart"><span class="eyebrow">' + tg('Medailles', 'Prestaties') + '</span><p style="margin:6px 0 8px"><b>' + med.length + '</b> van de ' + MEDAILLES.length + tg(' medailles', ' behaald') + '</p><div class="medrij">' + med.slice(-6).map(m => '<span class="med" title="' + esc(medailleNaam(m)) + '">' + medIcoon(m) + '</span>').join('') + '</div><button class="terug" id="naarMed">Bekijk alles →</button></div>' +
-    opWegNaarB() + '<div class="kaart"><span class="eyebrow">Jouw oefendagen</span><p style="margin:6px 0 4px">' + (dagenGeoefend() > 1 ? 'Je hebt al op <b>' + dagenGeoefend() + ' dagen</b> getypt.' : 'Kort en vaak oefenen werkt het best.') + '</p>' + dagdoelHtml() + '</div>' +
+    opWegNaarB() + filmLijstHtml() + '<div class="kaart"><span class="eyebrow">Jouw oefendagen</span><p style="margin:6px 0 4px">' + (dagenGeoefend() > 1 ? 'Je hebt al op <b>' + dagenGeoefend() + ' dagen</b> getypt.' : 'Kort en vaak oefenen werkt het best.') + '</p>' + dagdoelHtml() + '</div>' +
     '<div class="kaart"><span class="eyebrow">Typ-sterren</span><div class="sterren" style="margin:8px 0">' + Array.from({ length: 10 }, (_, i) => ster(i < S.sterren % 10 || (S.sterren && S.sterren % 10 === 0))).join('') + '</div><p class="klein zacht" style="margin:0">' + S.meter + ' van de ' + PER_STER + ' punten tot je volgende ster.</p></div>' +
     '<div class="kaart"><span class="eyebrow">Toetsenbord op het scherm</span><p class="klein zacht" style="margin:6px 0 8px">Hoe minder je kijkt, hoe beter je blind leert typen.</p><div class="kiezer" id="hulpkies">' + [['altijd', 'Altijd'], ['pauze', 'Als ik twijfel'], ['nooit', 'Nooit']].map(([k, n]) => '<button class="chip knopje' + (S.hulp === k ? ' aan' : '') + '" data-hulp="' + k + '">' + n + '</button>').join('') + '</div></div>' +
     '</aside></div></div>';
-  app().innerHTML = h;
+  app().innerHTML = h; filmKnoppen(); filmsLaden();
   document.querySelectorAll('[data-les]').forEach(b => b.onclick = () => { piep('tik'); go('les', b.dataset.les); });
   document.querySelectorAll('[data-dipl]').forEach(b => b.onclick = () => go('diploma', b.dataset.dipl));
   document.querySelectorAll('[data-hulp]').forEach(b => b.onclick = () => { S.hulp = b.dataset.hulp; bewaar(); go('home'); });
@@ -2054,8 +2115,8 @@ function schLes(id) {
     (nieuw.length ? '<div class="nieuwe' + (nieuw.length > 4 ? ' veel' : '') + '">' + nieuw.map(c => '<div class="nt"><span class="toets groot ' + VKLEUR[vingerVan(c)] + '">' + (c === '\n' ? 'Enter' : esc(c)) + '</span>' + (nieuw.length > 4 ? '' : '<span class="klein">' + esc(VINGERS[vingerVan(c)]) + (shiftVoor(c) ? ' + Shift' : '') + '</span>') + '</div>').join('') + '</div>' : '') +
     (l.sneltoets ? '' : '<div class="typhulp">' + toetsenbordHTML(l.id === 'l1' ? ['f', 'j', ' '] : nieuw.map(c => TEKEN[c] ? TEKEN[c].k : c)) + handenSVG() + '</div>') +
     (l.id === 'l1' ? '<div class="melding" style="margin-top:12px">Leg je vingers op de thuisrij: links op <b>a s d f</b>, rechts op <b>j k l ;</b>. Je duimen rusten op de spatiebalk. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>' : '') +
-    '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
-  app().innerHTML = h; knoppenTerug();
+    filmBijLes(id) + '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
+  app().innerHTML = h; knoppenTerug(); filmKnoppen(); filmsLaden();
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
   $('#lesStart').onclick = () => lesStap(id, lesStappen(id), 0);
   if (l.id === 'l1') markeer(app(), 'f', true);

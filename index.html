@@ -3,7 +3,7 @@
 <html lang="nl" data-vak="typen" data-thema="licht">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iqxqeANUjfHnuBF4pcLpynNddEfSBEpZbgG00QzG+ws='; connect-src 'self' https://pgdnappzbdlukhtjpkhk.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob: data: https://pgdnappzbdlukhtjpkhk.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iqxqeANUjfHnuBF4pcLpynNddEfSBEpZbgG00QzG+ws='; connect-src 'self' https://pgdnappzbdlukhtjpkhk.supabase.co https://op-niveau.nl; img-src 'self' data: blob: https://op-niveau.nl; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob: data: https://pgdnappzbdlukhtjpkhk.supabase.co https://op-niveau.nl; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="Op Niveau">
@@ -540,6 +540,13 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .lastig .kbd{margin-right:6px;color:#3B4257}
 .tbmelding{margin:0 0 12px;border-left:4px solid var(--acc)}
 .tbmelding p{margin:0 0 8px}
+/* uitlegfilmpjes */
+.filmkaart{margin-top:14px;padding:14px;border-radius:12px;background:var(--zacht,#f4f1f6)}
+.filmkaart p{margin:6px 0 10px}
+.filmlaag{position:fixed;inset:0;background:rgba(20,20,30,.72);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.filmvak{background:#fff;border-radius:16px;padding:18px;max-width:760px;width:100%}
+.filmvak h2{margin:0 0 10px}
+.filmvak video{width:100%;border-radius:10px;background:#000}
 
 /* zelfcheck.js: open opdracht zelf nakijken (gedeeld, in elk vak gelijk; kleuren via de variabelen van het vak) */
 .zelfcheck textarea{width:100%;box-sizing:border-box;font:inherit;font-size:17px;line-height:1.5;padding:12px;border:2px solid var(--lijn);border-radius:var(--r,10px);background:var(--kaart);color:var(--ink)}
@@ -578,7 +585,7 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 </header>
 <div id="app"></div>
 <footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span data-sociaal></span></div></footer>
-<script src="app.4c9e664dbe.js"></script>
+<script src="app.516403455b.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

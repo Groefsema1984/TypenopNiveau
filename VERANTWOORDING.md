@@ -143,3 +143,7 @@ Vaste regel: dezelfde vraag of typeregel komt hooguit één keer per oefenronde,
 - Bij lange woorden, korte woorden en de voorbeelden met speciale tekens krijgen de oefening en de lestoets elk een eigen deel van de lijst.
 
 De check `node tools/uniekcheck.js` draait in de automatische controle. Hij maakt 25 keer alle rondes en faalt bij één tweeling. Vóór de aanpassing vond hij 2128 tweelingen in 25 keer alle rondes (gemiddeld 85 per keer): 4 dubbele sneltoetsvragen per keer, ongeveer 19 dubbele zinnen in lessen, ongeveer 59 dubbele woorden in woordenrijen, dubbele voorbeelden in les 33 en 34, af en toe een dubbele tekst in de snelheidstest en één zin die in de luistertypen twee keer in de lijst stond. Na de aanpassing: 0.
+
+## Uitlegfilmpjes (14-12)
+
+Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les van een blok (les 1 thuisrij, les 7 bovenste rij) staat "Bekijk eerst de uitleg", bij de andere lessen van dat blok een kleine link, en op het overzicht een lijst. Nooit verplicht. Welke film het kind bekeek, staat alleen op dit apparaat. Zonder films (nog niet live, offline) toont de app niets.

@@ -42,6 +42,7 @@ function filmKnoppen(houder) { (houder || document).querySelectorAll('[data-film
 function filmOpen(id) {
   const f = FILMS && FILMS.perId[id]; if (!f) return;
   filmSluit(); const terug = document.activeElement;
+  try { aoedeStop(); } catch (e) { } // voorlezen stopt als de film start
   const laag = document.createElement('div'); laag.className = 'filmlaag'; laag.id = 'filmLaag';
   laag.setAttribute('role', 'dialog'); laag.setAttribute('aria-modal', 'true'); laag.setAttribute('aria-label', f.titel);
   laag.innerHTML = '<div class="filmvak"><h2>' + esc(f.titel) + '</h2><video controls playsinline preload="metadata" crossorigin="anonymous" poster="' + filmUrl(f, '-poster.jpg') + '"><source src="' + filmUrl(f, '.mp4') + '" type="video/mp4"><track kind="captions" srclang="nl" label="Nederlands" src="' + filmUrl(f, '.vtt') + '"></video><div class="rij" style="margin-top:12px"><button class="knop zacht" type="button" id="filmDicht">Sluiten</button></div></div>';

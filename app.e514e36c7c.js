@@ -1,4 +1,4 @@
-const BOUW = 'a7d5f5e5e5';
+const BOUW = 'e514e36c7c';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1528,6 +1528,7 @@ function filmKnoppen(houder) { (houder || document).querySelectorAll('[data-film
 function filmOpen(id) {
   const f = FILMS && FILMS.perId[id]; if (!f) return;
   filmSluit(); const terug = document.activeElement;
+  try { aoedeStop(); } catch (e) { } // voorlezen stopt als de film start
   const laag = document.createElement('div'); laag.className = 'filmlaag'; laag.id = 'filmLaag';
   laag.setAttribute('role', 'dialog'); laag.setAttribute('aria-modal', 'true'); laag.setAttribute('aria-label', f.titel);
   laag.innerHTML = '<div class="filmvak"><h2>' + esc(f.titel) + '</h2><video controls playsinline preload="metadata" crossorigin="anonymous" poster="' + filmUrl(f, '-poster.jpg') + '"><source src="' + filmUrl(f, '.mp4') + '" type="video/mp4"><track kind="captions" srclang="nl" label="Nederlands" src="' + filmUrl(f, '.vtt') + '"></video><div class="rij" style="margin-top:12px"><button class="knop zacht" type="button" id="filmDicht">Sluiten</button></div></div>';

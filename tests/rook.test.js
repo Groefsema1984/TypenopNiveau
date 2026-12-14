@@ -217,7 +217,7 @@ async function typAlles(p) {
         assert.ok(await p.evaluate(t1 => !document.querySelector('.stappen .ok'), t1), 'plek: opnieuw beginnen start bij stap 1');
         await p.evaluate(() => { localStorage.removeItem('typen-lesplek'); go('home'); }); }
       // kijkmeter: lange aarzelingen bij bekende toetsen geven na de eerste stap een blindronde
-      await p.evaluate(() => { for (const c of 'abcdefghijklmnopqrstuvwxyz;,./') S.k[c] = { g: 30, f: 0, ms: 7500, n: 30, s: 250 }; go('les', 'l13'); }); await p.click('#lesStart'); await wacht(50);
+      await p.evaluate(() => { for (const c of 'abcdefghijklmnopqrstuvwxyz;,./') S.k[c] = { g: 30, f: 0, ms: 7500, n: 30, s: 250 }; const o = lesStappen; lesStappen = id => { const st = o(id); st[0].tekst = drill(LES[id].nieuw, 90); return st; }; go('les', 'l13'); }); await p.click('#lesStart'); await wacht(50);
       { const t = await p.evaluate(() => TYP.tekst); for (const c of t) { await p.evaluate(() => { TYP.laatste -= 5000; if (!TYP.start) TYP.start = Date.now() - 1; }); await p.keyboard.type(c); } } await wacht(100);
       assert.ok(await p.$('.kijkmeter') && await p.$('.blindmelding'), 'kijkmeter en blindmelding zichtbaar');
       await p.screenshot({ path: path.join(MAP, 'typen-kijkmeter.png') });

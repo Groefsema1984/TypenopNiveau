@@ -213,7 +213,7 @@ function lesStappen(id) {
 }
 function lesStappenRonde(id, f) {
   const l = LES[id], set = bekend(id), nieuw = [...l.nieuw].filter(c => c !== ' ' && c !== '\n');
-  const n = x => Math.max(40, Math.round(x * (f || 1)));   // minstens 40 tekens: genoeg voor de kijkmeter (20 metingen)
+  const n = (x, min) => Math.max(min || 25, Math.round(x * (f || 1)));   // eerste stap minstens 40 tekens: genoeg voor de kijkmeter (20 metingen)
   const ws = woordenMet(set), st = [];
   // proefles (ronde 11): kort, ongeveer 6 minuten, zodat een beginner snel een succesmoment heeft
   if (id === 'l1') return [
@@ -222,7 +222,7 @@ function lesStappenRonde(id, f) {
     { soort: 'toets', titel: 'Lestoets', tekst: drill(l.nieuw, 40) }];
   if (l.sneltoets) return [{ soort: 'sneltoets', titel: 'Sneltoetsen', items: schud(SNELTOETSEN) }];
   if (nieuw.length) {
-    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, n(50)) });
+    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, n(50, 40)) });
     if (nieuw.length > 2) st.push({ soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, n(60)) });
   }
   if (l.nv <= 3) {

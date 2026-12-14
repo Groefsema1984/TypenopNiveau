@@ -61,7 +61,7 @@ const POORT = 8798, root = path.join(__dirname, '..');
     await tc.route(/supabase/, r => r.abort());
     const q = await tc.newPage(); q.on('pageerror', e => fouten.push(e.message));
     await q.goto('http://localhost:' + POORT + '/?test=1'); await q.waitForTimeout(2000);
-    assert(await q.evaluate(() => S.opnTest && S.naam === 'Gast' && SCHERM === 'les'), 'test begint meteen, anoniem');
+    assert(await q.evaluate(() => S.opnTest && S.gestart && !S.naam && SCHERM === 'les'), 'test begint meteen, anoniem');
     await q.evaluate(() => { S.les.l1 = Object.assign({}, S.les.l1, { ok: true }); bewaar(); opnKnop('les'); }); await q.waitForTimeout(300);
     assert(await q.evaluate(() => !!localStorage.getItem('opn-test-typen')), 'uitslag bewaard op het apparaat');
     await q.evaluate(() => go('home')); await q.waitForTimeout(300);

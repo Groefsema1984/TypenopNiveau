@@ -11,7 +11,7 @@ const voornaam = () => String(S.naam || '').trim().split(/\s+/)[0] || '';
 const huidigNiveau = () => (volgendeLes() || LESSEN[LESSEN.length - 1]).nv;
 function kopBalk() {
   const m = $('#appmenu'), v = $('#kopvak'), p = $('#profiel');
-  const binnen = !!S.naam && !KOP.zonder.includes(SCHERM);
+  const binnen = begonnen() && !KOP.zonder.includes(SCHERM);
   if (v) v.textContent = binnen ? KOP.vak : '';
   if (m) {
     const aan = KOP.bij[SCHERM] || SCHERM;
@@ -19,9 +19,9 @@ function kopBalk() {
       '<button data-kop="docent" class="rechtsaf' + (aan === 'docent' ? ' aan" aria-current="page' : '') + '">Docent</button>' : '';
     m.querySelectorAll('[data-kop]').forEach(b => b.onclick = () => { if (b.dataset.kop !== 'ouder') OUDER_OK = false; go(b.dataset.kop); });
   }
-  if (p && S.naam && !KOP.zonder.includes(SCHERM)) {
+  if (p && begonnen() && !KOP.zonder.includes(SCHERM)) {
     p.innerHTML = '<button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '" title="Geluid aan of uit">' + (S.stem ? '🔊' : '🔇') + '</button>' +
-      '<button class="profiel" id="profielknop" title="Jouw account"><span class="avatar">' + esc((voornaam()[0] || '?').toUpperCase()) + '</span><span>' + esc(voornaam()) + ' · ' + tg('Niveau ', 'Deel ') + huidigNiveau() + '</span></button>';
+      '<button class="profiel" id="profielknop" title="Jouw account"><span class="avatar">' + esc((voornaam()[0] || '★').toUpperCase()) + '</span><span>' + (voornaam() ? esc(voornaam()) + ' · ' : '') + tg('Niveau ', 'Deel ') + huidigNiveau() + '</span></button>';
     $('#stemknop').onclick = () => { S.stem = !S.stem; bewaar(); kopBalk(); };
     $('#profielknop').onclick = () => go('account');
   }
@@ -38,10 +38,10 @@ function schNiveaus() {
 
 // ---------- Account: bijnaam, stand en koppeling (geen persoonsgegevens) ----------
 function schAccount() {
-  band('Jouw account', tg('Hallo ' + esc(voornaam()) + '!', 'Welkom terug, ' + esc(voornaam())), 'Hier zie je hoe ver je bent en hoe je typcursus bewaard wordt.');
+  band('Jouw account', (voornaam() ? tg('Hallo ' + esc(voornaam()) + '!', 'Welkom terug, ' + esc(voornaam())) : tg('Hallo!', 'Welkom terug')), 'Hier zie je hoe ver je bent en hoe je typcursus bewaard wordt.');
   const klaar = LESSEN.filter(l => lesKlaar(l.id)).length, best = S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : 0;
   const min = Math.round(Object.values(S.tijd).reduce((a, b) => a + b, 0) / 60);
-  let h = '<div class="wrap smal"><div class="kaart accountkaart"><div class="rij"><span class="avatar groot">' + esc((voornaam()[0] || '?').toUpperCase()) + '</span><div><h2>' + esc(S.naam) + '</h2>' +
+  let h = '<div class="wrap smal"><div class="kaart accountkaart"><div class="rij"><span class="avatar groot">' + esc((voornaam()[0] || '★').toUpperCase()) + '</span><div><h2>' + (S.naam ? esc(S.naam) : 'Jij') + '</h2>' +
     (S.gezin && S.gezin.klas ? '<p class="klein zacht" style="margin:2px 0 0">' + esc(S.gezin.klas) + '</p>' : '') + '</div></div>' +
     '<div class="acijfers"><div><b>' + klaar + '</b><small>lessen gehaald</small></div><div><b>' + best + '</b><small>record per minuut</small></div><div><b>' + S.sterren + '</b><small>sterren</small></div><div><b>' + min + '</b><small>minuten</small></div></div></div>';
   h += S.school ? schoolAccountKaart().replace('<span class="eyebrow">Op school</span>', '<h3 class="kaartkop">Op school</h3>') : gezinOuderKaart().replace('<span class="eyebrow">Ouderaccount</span>', '<h3 class="kaartkop">Ouderaccount</h3>');

@@ -25,6 +25,8 @@ jobs:
         run: node tools/zelfchecktest.js
       - name: Geen tweelingen per ronde of toets (regel 12-12)
         run: node tools/uniekcheck.js
+      - name: Leesnorm (zinnen kort genoeg voor de groep)
+        run: node tools/leesnorm.js
       - name: index.html is opnieuw gebouwd uit src/
         run: |
           python3 src/build.py

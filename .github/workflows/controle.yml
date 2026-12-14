@@ -36,13 +36,13 @@ jobs:
           npx playwright install --with-deps chromium
           node tests/rook.test.js
           node tests/noodrem.test.js
-      - name: Meldknop zonder koppeling (anoniem, geen tekstveld)
-        run: |
-          python3 -m http.server 8798 --bind 127.0.0.1 >/dev/null 2>&1 &
-          sleep 1
-          node tests/meldknop.test.js 8798
       - name: Lanceercheck (donkere telefoon, geen naamvraag, koppellink twee keer)
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
           sleep 1
           node tools/lanceercheck.js 8765
+      - name: Meldknop zonder koppeling (anoniem, geen tekstveld)
+        run: |
+          python3 -m http.server 8798 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 1
+          node tests/meldknop.test.js 8798

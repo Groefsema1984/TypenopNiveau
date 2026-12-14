@@ -34,8 +34,8 @@ function zwaksteParen(n) { return lpBekend().sort((a, b) => lpBeheersing(a) - lp
 function lpTekst(paren, lengte) {
   const set = mijnTekens(), ws = woordenMet(set).filter(w => paren.some(p => w.includes(p)));
   let s = paren.map(p => [p, p, p].join(' ')).join(' ');
-  const pool = ws.length ? ws : woordenMet(set); let vorige = '';
-  while (s.length < lengte && pool.length) { let w; do { w = kies(pool); } while (w === vorige && pool.length > 1); vorige = w; s += ' ' + w; }
+  const pool = schud(ws.length ? ws : woordenMet(set));   // elk woord hooguit één keer (regel 12-12)
+  while (s.length < lengte && pool.length) s += ' ' + pool.pop();
   return s;
 }
 function parenHtml() {
@@ -93,10 +93,13 @@ const INSTAP_NIVEAUS = [1, 2, 3, 4, 5];
 // Strenger dan de niveautoets (verbeterslag 10-12): wie lessen overslaat, moet echt nauwkeurig typen.
 const INSTAP_NK = 95;
 const instapNorm = nv => ({ nk: Math.max(INSTAP_NK, NIVEAUTOETS[nv].nk), apm: NIVEAUTOETS[nv].apm });
+// de stukjes van één instaptoets samen zijn één ronde: geen zin twee keer
+let INSTAP_RONDE = new Set();
+function instapRonde() { INSTAP_RONDE = new Set(); }
 function instapTekst(nv) {
   const set = bekend(NIVEAUTOETS[nv].na);
   if (nv <= 3) return mix(set, [...nieuwVan(nv)], 70);
-  return zinnenNadruk(set, [...nieuwVan(nv)], 90) || zinnenTekst(set, 90);
+  return inRonde(() => zinnenNadruk(set, [...nieuwVan(nv)], 90) || zinnenTekst(set, 90), INSTAP_RONDE);
 }
 const instapKan = () => !S.instap && !S.open && LESSEN.filter(l => lesKlaar(l.id)).length <= 1 && !(typeof gratisModus === 'function' && gratisModus());
 function instapHtml() {
@@ -108,7 +111,7 @@ function schInstap() {
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Instaptoets</span><h1>Wat kun je al?</h1></div></div><div class="kaart"><ul class="tips"><li>Er zijn hoogstens ' + INSTAP_NIVEAUS.length + ' korte stukjes, van de thuisrij tot de cijfers.</li><li>Het toetsenbord op het scherm staat uit. Kijk naar het scherm, niet naar je handen.</li><li>' + (leesSteun() ? 'Typ rustig: alleen nauwkeurig typen telt.' : 'Typ rustig en precies: nauwkeurig telt het zwaarst.') + '</li><li>Na de toets kies je zelf: op jouw niveau verder, of toch bij les 1 beginnen.</li></ul>' +
     '<p style="margin:14px 0 8px"><b>Typ je al met tien vingers, zonder naar je handen te kijken?</b></p><div class="rij"><button class="knop oranje groot" id="inStart">Ja, start de toets</button><button class="knop zacht" id="inNee">Nee, nog niet</button></div>' +
     '<p class="klein zacht" style="margin:10px 0 0">Typ je met een paar vingers? Begin dan bij les 1. Snel typen met twee vingers is lastig af te leren. Met tien vingers word je straks veel sneller.</p></div></div>';
-  knoppenTerug(); $('#inStart').onclick = () => instapStap(0, 0);
+  knoppenTerug(); $('#inStart').onclick = () => { instapRonde(); instapStap(0, 0); };
   $('#inNee').onclick = () => { S.instap = { t: Date.now(), nv: 0 }; gezinEvent({ t: 'instap', nv: 0 }); bewaar(); go('les', 'l1'); };
 }
 function instapStap(k, gehaald) {
@@ -158,7 +161,8 @@ function onderhoudHtml() {
     (deze ? '✓ Deze week gedaan: ' + deze.apm + ' aanslagen per minuut, ' + deze.nk + '% goed. Volgende week weer!' : 'Je kunt blind typen. Met één korte ronde per week blijft dat zo.' + (vorige ? ' Vorige keer: ' + vorige.apm + ' aanslagen per minuut.' : '')) +
     '</p></div><button class="knop ' + (deze ? 'zacht' : 'oranje') + ' groot" id="naarWeek">' + (deze ? 'Nog een keer' : 'Start de weekronde') + '</button></div>';
 }
-function onderhoudStappen() {
+function onderhoudStappen() { return inRonde(onderhoudRonde); }
+function onderhoudRonde() {
   const h = herhaalTekst(), p = zwaksteParen(3);
   return [
     { titel: 'Opwarmen', uitleg: 'Jouw lastigste toetsen: ' + h.doel.join(' '), tekst: h.tekst },
@@ -281,9 +285,18 @@ function toetsenbordMelding(houder, vang) {
     d.querySelector('button').onclick = () => { S.tbOk = true; bewaar(); d.remove(); if (vang) vang.focus(); };
     houder.insertBefore(d, houder.firstChild);
   };
+  // een echte toets van een los toetsenbord (iPad Pro, Magic Keyboard): het scherm wordt dan niet kleiner, dus geen
+  // schermtoetsenbord. Dan de melding weg en onthouden voor dit apparaat (dubbelcheck 14-12).
+  const echt = e => {
+    if (e.isComposing || !(e.key && (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace'))) return;
+    const vv = window.visualViewport; if (vv && vv.height < window.innerHeight * 0.85) return;
+    S.tbOk = true; bewaar(); const m = houder.querySelector('.tbmelding'); if (m) m.remove();
+    document.removeEventListener('keydown', echt, true);
+  };
+  document.addEventListener('keydown', echt, true);
   if (alleenTouch()) toon(false);
   // schermtoetsenbord open: het zichtbare deel van het scherm wordt veel kleiner zodra het typvak de focus krijgt
-  if (vang && window.visualViewport) vang.addEventListener('focus', () => setTimeout(() => { if (window.visualViewport.height < window.innerHeight * 0.7) toon(true); }, 600));
+  if (vang && window.visualViewport) vang.addEventListener('focus', () => setTimeout(() => { if (!S.tbOk && window.visualViewport.height < window.innerHeight * 0.7) toon(true); }, 600));
 }
 
 // Kwaliteitsadvies 12-12: na diploma A een duidelijke route naar B (groep 7): elke week één les Echt typen of luistertypen.

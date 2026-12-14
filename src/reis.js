@@ -33,7 +33,8 @@ function ntGehaald(nv) { return !!(S.nt[nv] && S.nt[nv].ok); }
 // medailles tellen alleen echt gemaakte niveautoetsen, niet de niveaus die de instaptoets overslaat
 function ntZelf(nv) { return ntGehaald(nv) && !S.nt[nv].instap; }
 function ntOpen(nv) { return S.open || lessenVan(nv).every(l => lesKlaar(l.id)); }
-function ntTekst(nv) {
+function ntTekst(nv) { return inRonde(() => ntTekstRonde(nv)); }
+function ntTekstRonde(nv) {
   const set = bekend(NIVEAUTOETS[nv].na);
   if (nv <= 3) return mix(set, '', 120) + (zinnenMet(set).length >= 3 ? ' ' + zinnenTekst(set, 60) : '');
   if (nv === 6) return tekstVoor(6).tekst;

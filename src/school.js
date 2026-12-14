@@ -54,11 +54,11 @@ function schSchool() {
     '<p class="klein zacht" style="margin-top:8px">Je naam gaat niet naar de school of naar ons. Na het inloggen kies je zelf een bijnaam; die blijft op dit apparaat.</p></div></div>';
   const doe = async () => {
     const b = $('#scStart'); b.disabled = true; $('#scMelding').innerHTML = '';
-    try { await schoolAanmelden($('#scCode').value); sync(); toast('Ingelogd bij ' + (S.school.naam || 'je school') + '.'); go(S.naam ? 'home' : 'welkom'); }
+    try { await schoolAanmelden($('#scCode').value); sync(); toast('Ingelogd bij ' + (S.school.naam || 'je school') + '.'); go(begonnen() ? 'home' : 'welkom'); }
     catch (e) { $('#scMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze inlogcode klopt niet.') + '</div>'; b.disabled = false; }
   };
   $('#scStart').onclick = doe; $('#scCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); }); $('#scCode').focus();
-  $('#scTerug').onclick = () => go(S.naam ? 'home' : 'voorpagina');
+  $('#scTerug').onclick = () => go(begonnen() ? 'home' : 'voorpagina');
 }
 
 // opslaan bij de school (in plaats van bij de ouderomgeving)

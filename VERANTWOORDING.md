@@ -155,3 +155,9 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Elke les duurt hooguit ongeveer 10 minuten (geschat als tekens / lesdoel x 1,3). Eerder duurden 13 van de 37 lessen langer, tot 12,5 minuten. Zijn de oefenstappen te lang, dan maakt de app ze korter; de lestoets blijft even lang. De motortest bewaakt dit voor alle lessen.
 - Wie midden in een les stopt, kan de volgende keer verder bij de stap waar hij bleef, of opnieuw beginnen. Dit staat alleen op het apparaat (niet in de voortgang en niet op de server) en vervalt na een dag.
 - Waarom: korte, afgeronde blokken houden de aandacht en het succesgevoel vast bij jonge kinderen. Stoppen kost dan geen werk.
+
+## Opfrissen na een pauze (ronde 13, 14-12)
+- Heeft een kind 7 dagen of langer niet getypt, dan toont het overzicht eerst "Even opfrissen?". Het rondje duurt 2 minuten en gebruikt de eigen lastige toetsen (slim oefenen). Daarna gaat het kind door naar de volgende les.
+- Overslaan kan altijd en wordt alleen voor deze sessie onthouden. Er wordt niets extra's bewaard: de app kijkt naar de oefentijd per dag die al op het apparaat staat.
+- Waarom: een motorische vaardigheid zakt weg zonder oefenen. Kort herhalen na een pauze kost weinig tijd en voorkomt een slechte start van de nieuwe les (spreiding en vergeetcurve; Weigelt-Marom en Weintraub 2010).
+- Na het koppelen zonder naam staat er nu "Gekoppeld! Welkom." in plaats van "Welkom, .".

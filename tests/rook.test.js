@@ -214,6 +214,16 @@ async function typAlles(p) {
         await p.evaluate(() => go('les', 'l3')); await p.click('#lesOpnieuw'); await wacht(50);
         assert.ok(await p.evaluate(t1 => !document.querySelector('.stappen .ok'), t1), 'plek: opnieuw beginnen start bij stap 1');
         await p.evaluate(() => { localStorage.removeItem('typen-lesplek'); go('home'); }); }
+      // opfrissen na een pauze (ronde 13): na 7+ dagen zonder oefenen een kaart op het overzicht, 2 minuten, overslaan kan
+      await p.evaluate(() => { const o = S.tijd; window._tijd = o; const d = new Date(); d.setDate(d.getDate() - 9); S.tijd = { [vandaag(d.getTime())]: 600 }; try { sessionStorage.removeItem('typen-opfris-weg'); } catch (e) { } go('home'); }); await wacht(60);
+      assert.ok(await p.$('#opfrisStart'), 'opfris: kaart na 9 dagen pauze');
+      await p.click('#opfrisWeg'); await wacht(30); assert.ok(!(await p.$('.opfris')), 'opfris: overslaan haalt de kaart weg');
+      await p.evaluate(() => go('home')); await wacht(40); assert.ok(!(await p.$('.opfris')), 'opfris: overgeslagen blijft weg in deze sessie');
+      await p.evaluate(() => { sessionStorage.removeItem('typen-opfris-weg'); go('home'); }); await wacht(40); await p.click('#opfrisStart'); await wacht(60);
+      assert.ok(await p.evaluate(() => SCHERM === 'opfris' && !!document.querySelector('#tsKlok') && TYP.tekst.length > 100), 'opfris: twee minuten met de klok');
+      await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 3); S.tijd = { [vandaag(d.getTime())]: 600 }; go('home'); }); await wacht(40);
+      assert.ok(!(await p.$('.opfris')), 'opfris: niet na 3 dagen');
+      await p.evaluate(() => { S.tijd = window._tijd; go('home'); });
       // kijkmeter: lange aarzelingen bij bekende toetsen geven na de eerste stap een blindronde
       await p.evaluate(() => { for (const c of 'abcdefghijklmnopqrstuvwxyz;,./') S.k[c] = { g: 30, f: 0, ms: 7500, n: 30, s: 250 }; go('les', 'l13'); }); await p.click('#lesStart'); await wacht(50);
       { const t = await p.evaluate(() => TYP.tekst); for (const c of t) { await p.evaluate(() => { TYP.laatste -= 5000; if (!TYP.start) TYP.start = Date.now() - 1; }); await p.keyboard.type(c); } } await wacht(100);

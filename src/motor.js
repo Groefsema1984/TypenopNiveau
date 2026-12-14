@@ -59,7 +59,7 @@ const LESSEN = [
   { id: 'l18', nv: 3, naam: 'Herhaling alle letters', nieuw: '', doel: 60, tip: 'Alle letters van het alfabet. Knap!' },
   { id: 'l19', nv: 4, naam: 'Hoofdletters met de rechterhand', nieuw: 'YUIOPHJKLNM', doel: 55, tip: 'Hoofdletter met je rechterhand? Houd met je linkerpink de linker-Shift ingedrukt.' },
   { id: 'l20', nv: 4, naam: 'Hoofdletters met de linkerhand', nieuw: 'QWERTASDFGZXCVB', doel: 58, tip: 'Hoofdletter met je linkerhand? Houd met je rechterpink de rechter-Shift ingedrukt. Altijd de Shift van de andere hand.' },
-  { id: 'l21', nv: 4, naam: 'Vraagteken en uitroepteken', nieuw: '?!', doel: 60, tip: 'Het vraagteken zit boven de / (rechterpink + linker-Shift), het uitroepteken boven de 1 (linkerpink + rechter-Shift).' },
+  { id: 'l21', nv: 4, naam: 'Vraagteken en uitroepteken', nieuw: '?!', doel: 60, tip: 'Het vraagteken zit boven de /. Houd met je linkerpink de Shift ingedrukt. Het uitroepteken zit boven de 1. Houd dan met je rechterpink de Shift ingedrukt.' },
   { id: 'l22', nv: 4, naam: 'Aanhalingstekens, dubbele punt en streepje', nieuw: "'\":-", doel: 60, tip: 'Deze tekens zitten allemaal rechts, bij je rechterpink. Zie je na \' of " niets verschijnen? Typ dan nog een spatie: sommige toetsenborden wachten even.' },
   { id: 'l23', nv: 4, naam: 'Echte zinnen', nieuw: '', doel: 65, tip: 'Een zin begint met een hoofdletter en eindigt met een punt, vraagteken of uitroepteken.' },
   { id: 'l24', nv: 5, naam: '4, 5, 6 en 7', nieuw: '4567', doel: 45, tip: 'De 4 en 5 typ je met je linkerwijsvinger, de 6 en 7 met je rechterwijsvinger. Een flinke stap omhoog!' },
@@ -204,6 +204,11 @@ function lesStappen(id) { return inRonde(() => lesStappenRonde(id)); }
 function lesStappenRonde(id) {
   const l = LES[id], set = bekend(id), nieuw = [...l.nieuw].filter(c => c !== ' ' && c !== '\n');
   const ws = woordenMet(set), st = [];
+  // proefles (ronde 11): kort, ongeveer 6 minuten, zodat een beginner snel een succesmoment heeft
+  if (id === 'l1') return [
+    { soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, 30) },
+    { soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, 40) },
+    { soort: 'toets', titel: 'Lestoets', tekst: drill(l.nieuw, 40) }];
   if (l.sneltoets) return [{ soort: 'sneltoets', titel: 'Sneltoetsen', items: schud(SNELTOETSEN) }];
   if (nieuw.length) {
     st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, 50) });

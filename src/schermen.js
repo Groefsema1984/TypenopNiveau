@@ -133,6 +133,7 @@ function lesStap(id, stappen, n) {
     let blind = false;
     if (!st.blind && kijkVeel(r) && !stappen.some(x => x.blind)) { stappen.splice(n + 1, 0, { soort: 'typ', titel: 'Blindronde', blind: true, tekst: blindRondeTekst(id, r.kijkToetsen) }); blind = true; }
     tussenstand(r, () => lesStap(id, stappen, n + 1), () => lesStap(id, stappen, n));
+    if (l.i === 0 && stappen[n + 1] && stappen[n + 1].soort === 'toets') { const m = document.createElement('p'); m.className = 'melding'; m.textContent = 'Goed bezig, nog één stukje!'; const tv = document.querySelector('.tussen .rij'); if (tv) tv.before(m); }
     if (blind) { const m = document.createElement('p'); m.className = 'melding blindmelding'; m.textContent = 'Er komt nu een blindronde: typ zonder toetsenbord op het scherm. Je vingers weten de weg.'; const tv = document.querySelector('.tussen .rij'); if (tv) tv.before(m); }
   };
   if (st.soort === 'sneltoets') sneltoetsSessie($('#typ'), st.items, r => lesEinde(id, r));

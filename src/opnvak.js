@@ -35,6 +35,11 @@ function opnDossierVak() {
   try {
     const v = OPN_VAK.voortgang(); if (!v || !v.n) return null;
     const dag = (typeof S !== 'undefined' && S && S.tijd) || {};   // seconden getypt per dag
-    return { n: v.n, p: Math.round(v.p || 0), d: (v.d || []).map(x => Math.round(x || 0)), h: v.h || 0, od: Object.values(dag).filter(s => s >= 300).length };
+    // x (kwaliteitsadvies 12-12): apm = record aanslagen per minuut, dip = hoogste diploma (0 geen, 1 A, 2 B, 3 C),
+    // bt = procent zonder twijfelen over de laatste lessen (kijkmeter). Alleen platte getallen 0-999, geen namen of tekst.
+    const st = (typeof S !== 'undefined' && S) || {}, rec = (st.tests || []).reduce((m, t) => Math.max(m, t.apm || 0), 0);
+    const dip = ['C', 'B', 'A'].findIndex(k => st.diplomas && st.diplomas[k]), kr = st.kijkRecent || [];
+    const x = { apm: Math.min(999, Math.round(rec)), dip: dip < 0 ? 0 : 3 - dip, bt: kr.length ? Math.max(0, Math.min(100, Math.round(kr.reduce((a, b) => a + b, 0) / kr.length))) : 0 };
+    return { n: v.n, p: Math.round(v.p || 0), d: (v.d || []).map(x => Math.round(x || 0)), h: v.h || 0, od: Object.values(dag).filter(s => s >= 300).length, x };
   } catch (e) { return null; }
 }

@@ -227,7 +227,8 @@ export const PAGINAS = [
         kop: 'Waarom blind typen leren?',
         tekst: [
           'Leerlingen schrijven steeds vaker op de computer. Wie vlot typt, houdt de aandacht bij de inhoud van de tekst en niet bij het zoeken naar toetsen.',
-          'Onderzoek in Australië bij 544 leerlingen van ongeveer zeven jaar laat dat ook zien: hoe vlotter een kind typte, hoe beter de tekst die het op de computer schreef. Typen voorspelde de kwaliteit van de tekst sterker dan spelling (tijdschrift Reading and Writing, uitgeverij Springer).'
+          'Onderzoek in Australië bij 544 leerlingen van ongeveer zeven jaar laat dat ook zien: hoe vlotter een kind typte, hoe beter de tekst die het op de computer schreef. Typen voorspelde de kwaliteit van de tekst sterker dan spelling (tijdschrift Reading and Writing, uitgeverij Springer).',
+          'Typen is een aanvulling op het schrijven met de hand, geen vervanging. Leren schrijven met pen en potlood blijft belangrijk.'
         ]
       },
       {

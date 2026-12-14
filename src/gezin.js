@@ -226,7 +226,7 @@ function gezinStart() {
   // Demo voor scholen: "Opnieuw beginnen" geeft ?opnieuw=1 mee. Alleen bij een proefleerling van een democode
   // (S.demoAcc, of de bijnaam Demo die de server daar geeft) begint Typen dan met een nieuwe proefleerling. Echte leerlingen niet.
   if (GEZIN_KOPPEL && /[?&]opnieuw=1/.test(location.search) && S.gezin && (S.demoAcc || S.naam === 'Demo')) {
-    try { [SLEUTEL, GEZIN_SLEUTEL_OUTBOX].forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    try { [SLEUTEL, GEZIN_SLEUTEL_OUTBOX, 'typen-lesplek'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
     S = nieuweToestand();
   }
   // al gekoppeld (de app op het beginscherm opent altijd met hetzelfde adres): de code stil negeren

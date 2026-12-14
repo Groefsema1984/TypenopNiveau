@@ -115,10 +115,17 @@ function schLes(id) {
     filmBijLes(id) + '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
   app().innerHTML = h; knoppenTerug(); filmKnoppen(); filmsLaden();
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
-  $('#lesStart').onclick = () => lesStap(id, lesStappen(id), 0);
+  const plek = lesPlek(id);
+  if (plek) { const k = $('#lesStart'); k.textContent = 'Verder bij stap ' + (plek.n + 1); k.insertAdjacentHTML('afterend', '<button class="knop zacht" id="lesOpnieuw">Opnieuw beginnen</button>'); $('#lesOpnieuw').onclick = () => { lesPlekWeg(); lesStap(id, lesStappen(id), 0); }; }
+  $('#lesStart').onclick = () => plek ? lesStap(id, plek.stappen, plek.n) : lesStap(id, lesStappen(id), 0);
   if (l.id === 'l1') markeer(app(), 'f', true);
 }
 function stapBalk(stappen, nu) { return '<div class="stappen">' + stappen.map((s, i) => '<span class="' + (i < nu ? 'ok' : i === nu ? 'nu' : '') + '">' + esc(s.titel) + '</span>').join('') + '</div>'; }
+// ronde 12: verder waar je bleef. Alleen op dit apparaat (niet in de voortgang, niet naar de server), een dag geldig.
+const PLEK_SLEUTEL = 'typen-lesplek';
+function lesPlek(id) { try { const p = JSON.parse(localStorage.getItem(PLEK_SLEUTEL) || 'null'); if (p && p.id === id && p.n > 0 && Array.isArray(p.stappen) && p.n < p.stappen.length && Date.now() - p.t < 864e5) return p; } catch (e) { } return null; }
+function lesPlekBewaar(id, stappen, n) { try { localStorage.setItem(PLEK_SLEUTEL, JSON.stringify({ id, n, stappen, t: Date.now() })); } catch (e) { } }
+function lesPlekWeg() { try { localStorage.removeItem(PLEK_SLEUTEL); } catch (e) { } }
 let LAATSTE_TEKST = '';
 function lesStap(id, stappen, n) {
   const l = LES[id], st = stappen[n]; LAATSTE_TEKST = st.tekst || '';
@@ -127,11 +134,12 @@ function lesStap(id, stappen, n) {
   $('#stop').onclick = () => go('les', id);
   const verder = r => {
     kijkBewaar(r);
-    if (st.soort === 'toets') { lesEinde(id, r); return; }
+    if (st.soort === 'toets') { lesPlekWeg(); lesEinde(id, r); return; }
     punten(Math.round(r.tekens / 10));
     // kijkmeter: veel aarzelingen bij bekende toetsen? Dan komt er één blindronde bij, zonder toetsenbord op het scherm
     let blind = false;
     if (!st.blind && kijkVeel(r) && !stappen.some(x => x.blind)) { stappen.splice(n + 1, 0, { soort: 'typ', titel: 'Blindronde', blind: true, tekst: blindRondeTekst(id, r.kijkToetsen) }); blind = true; }
+    lesPlekBewaar(id, stappen, n + 1);
     tussenstand(r, () => lesStap(id, stappen, n + 1), () => lesStap(id, stappen, n));
     if (l.i === 0 && stappen[n + 1] && stappen[n + 1].soort === 'toets') { const m = document.createElement('p'); m.className = 'melding'; m.textContent = 'Goed bezig, nog één stukje!'; const tv = document.querySelector('.tussen .rij'); if (tv) tv.before(m); }
     if (blind) { const m = document.createElement('p'); m.className = 'melding blindmelding'; m.textContent = 'Er komt nu een blindronde: typ zonder toetsenbord op het scherm. Je vingers weten de weg.'; const tv = document.querySelector('.tussen .rij'); if (tv) tv.before(m); }

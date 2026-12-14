@@ -34,8 +34,8 @@ function zwaksteParen(n) { return lpBekend().sort((a, b) => lpBeheersing(a) - lp
 function lpTekst(paren, lengte) {
   const set = mijnTekens(), ws = woordenMet(set).filter(w => paren.some(p => w.includes(p)));
   let s = paren.map(p => [p, p, p].join(' ')).join(' ');
-  const pool = ws.length ? ws : woordenMet(set); let vorige = '';
-  while (s.length < lengte && pool.length) { let w; do { w = kies(pool); } while (w === vorige && pool.length > 1); vorige = w; s += ' ' + w; }
+  const pool = schud(ws.length ? ws : woordenMet(set));   // elk woord hooguit één keer (regel 12-12)
+  while (s.length < lengte && pool.length) s += ' ' + pool.pop();
   return s;
 }
 function parenHtml() {
@@ -93,10 +93,13 @@ const INSTAP_NIVEAUS = [1, 2, 3, 4, 5];
 // Strenger dan de niveautoets (verbeterslag 10-12): wie lessen overslaat, moet echt nauwkeurig typen.
 const INSTAP_NK = 95;
 const instapNorm = nv => ({ nk: Math.max(INSTAP_NK, NIVEAUTOETS[nv].nk), apm: NIVEAUTOETS[nv].apm });
+// de stukjes van één instaptoets samen zijn één ronde: geen zin twee keer
+let INSTAP_RONDE = new Set();
+function instapRonde() { INSTAP_RONDE = new Set(); }
 function instapTekst(nv) {
   const set = bekend(NIVEAUTOETS[nv].na);
   if (nv <= 3) return mix(set, [...nieuwVan(nv)], 70);
-  return zinnenNadruk(set, [...nieuwVan(nv)], 90) || zinnenTekst(set, 90);
+  return inRonde(() => zinnenNadruk(set, [...nieuwVan(nv)], 90) || zinnenTekst(set, 90), INSTAP_RONDE);
 }
 const instapKan = () => !S.instap && !S.open && LESSEN.filter(l => lesKlaar(l.id)).length <= 1 && !(typeof gratisModus === 'function' && gratisModus());
 function instapHtml() {
@@ -108,7 +111,7 @@ function schInstap() {
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Instaptoets</span><h1>Wat kun je al?</h1></div></div><div class="kaart"><ul class="tips"><li>Er zijn hoogstens ' + INSTAP_NIVEAUS.length + ' korte stukjes, van de thuisrij tot de cijfers.</li><li>Het toetsenbord op het scherm staat uit. Kijk naar het scherm, niet naar je handen.</li><li>' + (leesSteun() ? 'Typ rustig: alleen nauwkeurig typen telt.' : 'Typ rustig en precies: nauwkeurig telt het zwaarst.') + '</li><li>Na de toets kies je zelf: op jouw niveau verder, of toch bij les 1 beginnen.</li></ul>' +
     '<p style="margin:14px 0 8px"><b>Typ je al met tien vingers, zonder naar je handen te kijken?</b></p><div class="rij"><button class="knop oranje groot" id="inStart">Ja, start de toets</button><button class="knop zacht" id="inNee">Nee, nog niet</button></div>' +
     '<p class="klein zacht" style="margin:10px 0 0">Typ je met een paar vingers? Begin dan bij les 1. Snel typen met twee vingers is lastig af te leren. Met tien vingers word je straks veel sneller.</p></div></div>';
-  knoppenTerug(); $('#inStart').onclick = () => instapStap(0, 0);
+  knoppenTerug(); $('#inStart').onclick = () => { instapRonde(); instapStap(0, 0); };
   $('#inNee').onclick = () => { S.instap = { t: Date.now(), nv: 0 }; gezinEvent({ t: 'instap', nv: 0 }); bewaar(); go('les', 'l1'); };
 }
 function instapStap(k, gehaald) {
@@ -158,7 +161,8 @@ function onderhoudHtml() {
     (deze ? '✓ Deze week gedaan: ' + deze.apm + ' aanslagen per minuut, ' + deze.nk + '% goed. Volgende week weer!' : 'Je kunt blind typen. Met één korte ronde per week blijft dat zo.' + (vorige ? ' Vorige keer: ' + vorige.apm + ' aanslagen per minuut.' : '')) +
     '</p></div><button class="knop ' + (deze ? 'zacht' : 'oranje') + ' groot" id="naarWeek">' + (deze ? 'Nog een keer' : 'Start de weekronde') + '</button></div>';
 }
-function onderhoudStappen() {
+function onderhoudStappen() { return inRonde(onderhoudRonde); }
+function onderhoudRonde() {
   const h = herhaalTekst(), p = zwaksteParen(3);
   return [
     { titel: 'Opwarmen', uitleg: 'Jouw lastigste toetsen: ' + h.doel.join(' '), tekst: h.tekst },
@@ -263,21 +267,59 @@ function pauzeCheck(ms) {
   PAUZE.gemeld = true;
   setTimeout(() => {
     const f = document.createElement('div'); f.className = 'feest pauze';
-    f.innerHTML = '<div class="kaart"><span class="eyebrow">Even pauze</span><h2>' + tg('Je typt al 20 minuten. Knap!', 'Al 20 minuten getypt') + '</h2><p>Sta even op, rek je uit en kijk een halve minuut ver weg. Daarna gaat het weer beter.</p><button class="knop" id="pzOk">Ik heb pauze gehad</button></div>';
+    f.innerHTML = '<div class="kaart"><span class="eyebrow">Even pauze</span><h2>' + tg('Je typt al 20 minuten. Knap!', 'Al 20 minuten getypt') + '</h2><p>Sta even op, rek je uit en kijk een halve minuut ver weg. Daarna gaat het weer beter.</p><p><b>Voor je handen (20 tellen):</b> maak 5 keer een vuist en spreid je vingers wijd. Draai daarna je polsen rustig 5 keer rond.</p><button class="knop" id="pzOk">Ik heb pauze gehad</button></div>';
     document.body.appendChild(f); const b = f.querySelector('#pzOk'); b.onclick = () => { f.remove(); PAUZE.start = Date.now(); }; b.focus();
   }, 900);
   return true;
 }
 
+// Kwaliteitsadvies 12-12: blind typen leer je alleen op een echt toetsenbord. Op een tablet of telefoon zonder los
+// toetsenbord typt een kind met het schermtoetsenbord; dan tonen we een melding. Het kind kan gewoon verder.
+function alleenTouch() { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch (e) { return false; } }
+function toetsenbordMelding(houder, vang) {
+  if (S.tbOk) return;
+  const toon = (sterk) => {
+    if (houder.querySelector('.tbmelding')) return;
+    const d = document.createElement('div'); d.className = 'tbmelding kaart'; d.setAttribute('role', 'status');
+    d.innerHTML = '<p><b>' + (sterk ? 'Je typt met het toetsenbord op het scherm.' : 'Typ je op een tablet?') + '</b> Sluit een los toetsenbord aan. Met het toetsenbord op het scherm leer je geen blind typen.</p><button class="knop zacht" type="button">Ik heb een los toetsenbord</button>';
+    d.querySelector('button').onclick = () => { S.tbOk = true; bewaar(); d.remove(); if (vang) vang.focus(); };
+    houder.insertBefore(d, houder.firstChild);
+  };
+  // een echte toets van een los toetsenbord (iPad Pro, Magic Keyboard): het scherm wordt dan niet kleiner, dus geen
+  // schermtoetsenbord. Dan de melding weg en onthouden voor dit apparaat (dubbelcheck 14-12).
+  const echt = e => {
+    if (e.isComposing || !(e.key && (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace'))) return;
+    const vv = window.visualViewport; if (vv && vv.height < window.innerHeight * 0.85) return;
+    S.tbOk = true; bewaar(); const m = houder.querySelector('.tbmelding'); if (m) m.remove();
+    document.removeEventListener('keydown', echt, true);
+  };
+  document.addEventListener('keydown', echt, true);
+  if (alleenTouch()) toon(false);
+  // schermtoetsenbord open: het zichtbare deel van het scherm wordt veel kleiner zodra het typvak de focus krijgt
+  if (vang && window.visualViewport) vang.addEventListener('focus', () => setTimeout(() => { if (!S.tbOk && window.visualViewport.height < window.innerHeight * 0.7) toon(true); }, 600));
+}
+
+// Kwaliteitsadvies 12-12: na diploma A een duidelijke route naar B (groep 7): elke week één les Echt typen of luistertypen.
+// Geen doel om te halen: de kaart toont alleen je record en de norm van diploma B.
+function opWegNaarB() {
+  if (!S.diplomas || !S.diplomas.A || S.diplomas.B) return '';
+  const b = DIPLOMAS.find(d => d.id === 'B'), rec = S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : 0;
+  const kn = (typeof echtOpen === 'function' && echtOpen() ? '<button class="knop zacht" id="wegEcht">Echt typen</button>' : '') + (typeof luisterOpen === 'function' && luisterOpen() ? '<button class="knop zacht" id="wegLuister">Luistertypen</button>' : '');
+  setTimeout(() => { const e = document.getElementById('wegEcht'), l = document.getElementById('wegLuister'); if (e) e.onclick = () => go('echt'); if (l) l.onclick = () => go('luister'); }, 0);
+  return '<div class="kaart"><span class="eyebrow">' + tg('Op weg naar diploma B', 'Op weg naar certificaat B') + '</span><p style="margin:6px 0 8px">' + (rec ? 'Je record is <b>' + rec + '</b> aanslagen per minuut. ' : '') + 'Voor ' + tg('diploma', 'certificaat') + ' B typ je ' + dpApm(b) + ' aanslagen per minuut met ' + b.nk + '% goed. Doe naast je lessen elke week één keer Echt typen of luistertypen: zo oefen je typen zoals in het echt.</p>' + (kn ? '<div class="rij">' + kn + '</div>' : '') + '</div>';
+}
+
 // ---------- verbeterronde 4 (11-12): dagdoel en "Echt typen" ----------
 // Dagdoel: een kwartier typen per dag, als ring. Geen straf als het niet lukt; kort en vaak oefenen werkt het best
 // (Typetuin adviseert 2x per dag een kwartier; Donovan & Radosevich 1999: gespreid oefenen werkt beter dan alles in één keer).
-const DAGDOEL_MIN = 15;
+// Op Niveau kiest groei boven doelen (Sander, 11-12): geen dagdoel om te halen en geen reeks die terug naar nul gaat.
+// Dit blok toont alleen hoeveel je vandaag typte; de teller van oefendagen gaat nooit omlaag.
 function dagdoelHtml() {
-  const min = Math.floor(((S.tijd || {})[vandaag()] || 0) / 60), p = Math.min(1, min / DAGDOEL_MIN), o = 2 * Math.PI * 16;
-  return '<div class="dagdoel"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="ddachter"/><circle cx="20" cy="20" r="16" class="ddvoor" stroke-dasharray="' + (o * p).toFixed(1) + ' ' + o.toFixed(1) + '" transform="rotate(-90 20 20)"/></svg>' +
-    '<span>' + (p >= 1 ? '<b>Kwartier gehaald!</b> Goed bezig vandaag.' : '<b>' + min + ' van de ' + DAGDOEL_MIN + ' minuten</b> getypt vandaag.') + '</span></div>';
+  const min = Math.floor(((S.tijd || {})[vandaag()] || 0) / 60);
+  return '<div class="dagdoel"><span>' + (min ? 'Vandaag <b>' + min + (min === 1 ? ' minuut' : ' minuten') + '</b> getypt.' : 'Vandaag nog niet getypt.') + '</span></div>';
 }
+// zelfde telling als het leerlingdossier (opnDossierVak: od): een dag telt vanaf 5 minuten typen
+function dagenGeoefend() { return Object.values(S.tijd || {}).filter(s => s >= 300).length; }
 // Echt typen (vanaf niveau 6): zoals in Word of een mail. Een fout blijft rood staan en je typt door;
 // je verbetert hem zelf met Backspace. Zo leer je fouten zien én herstellen, zonder dat het programma stopt.
 const echtOpen = () => lesKlaar('l28');

@@ -77,7 +77,7 @@ export const PAGINAS = [
           ['37 lessen in 7 niveaus', 'Van de thuisrij tot hoofdletters, leestekens en cijfers. Elk niveau eindigt met een korte niveautoets.'],
           ['Race tegen de haas', 'Een snelheidstrainer die meegroeit: de haas loopt net iets voor op het tempo van uw kind.'],
           ['Foutloos typen', 'Vijf regels zonder één fout. Wie zich vergist, begint opnieuw. Zo leert uw kind rustig en precies typen.'],
-          ['Medailles en een reeks', 'Negentien medailles en een reeks voor elke dag dat uw kind oefent. Dat houdt het leuk.']
+          ['Medailles en oefendagen', 'Medailles en een teller van de dagen waarop uw kind oefende. Die teller gaat nooit terug naar nul.']
         ]
       },
       {
@@ -227,7 +227,8 @@ export const PAGINAS = [
         kop: 'Waarom blind typen leren?',
         tekst: [
           'Leerlingen schrijven steeds vaker op de computer. Wie vlot typt, houdt de aandacht bij de inhoud van de tekst en niet bij het zoeken naar toetsen.',
-          'Onderzoek in Australië bij 544 leerlingen van ongeveer zeven jaar laat dat ook zien: hoe vlotter een kind typte, hoe beter de tekst die het op de computer schreef. Typen voorspelde de kwaliteit van de tekst sterker dan spelling (tijdschrift Reading and Writing, uitgeverij Springer).'
+          'Onderzoek in Australië bij 544 leerlingen van ongeveer zeven jaar laat dat ook zien: hoe vlotter een kind typte, hoe beter de tekst die het op de computer schreef. Typen voorspelde de kwaliteit van de tekst sterker dan spelling (tijdschrift Reading and Writing, uitgeverij Springer).',
+          'Typen is een aanvulling op het schrijven met de hand, geen vervanging. Leren schrijven met pen en potlood blijft belangrijk.'
         ]
       },
       {

@@ -511,3 +511,10 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .tbmelding p{margin:0 0 8px}
 
 .cleeg{display:inline-block;min-width:60%;border-bottom:2px dotted currentColor;height:1.1em}
+/* uitlegfilmpjes */
+.filmkaart{margin-top:14px;padding:14px;border-radius:12px;background:var(--zacht,#f4f1f6)}
+.filmkaart p{margin:6px 0 10px}
+.filmlaag{position:fixed;inset:0;background:rgba(20,20,30,.72);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.filmvak{background:#fff;border-radius:16px;padding:18px;max-width:760px;width:100%}
+.filmvak h2{margin:0 0 10px}
+.filmvak video{width:100%;border-radius:10px;background:#000}

@@ -205,6 +205,15 @@ async function typAlles(p) {
         await p.keyboard.type(t.slice(0, 3)); await wacht(30);
         assert.ok(await p.evaluate(() => TYP.i === 3 && TYP.mis.size === 0 && document.activeElement === document.querySelector('#vang')), 'ipad: toetsen zonder focus tellen mee en de focus staat daarna goed'); }
       await p.evaluate(() => go('home'));
+      // verder waar je bleef (ronde 12): na stap 1 stoppen, dan biedt de les 'Verder bij stap 2' aan
+      await p.evaluate(() => { localStorage.removeItem('typen-lesplek'); go('les', 'l3'); }); await p.click('#lesStart'); await wacht(50);
+      { const t1 = await p.evaluate(() => LAATSTE_TEKST); await typAlles(p); await wacht(60); await p.click('#stop').catch(() => {}); await p.evaluate(() => go('les', 'l3')); await wacht(50);
+        assert.ok(await p.evaluate(() => /Verder bij stap 2/.test(document.querySelector('#lesStart').textContent) && !!document.querySelector('#lesOpnieuw')), 'plek: verder bij stap 2');
+        await p.click('#lesStart'); await wacht(50);
+        assert.ok(await p.evaluate(t1 => document.querySelector('.stappen .ok') && LAATSTE_TEKST !== t1, t1), 'plek: les gaat verder bij stap 2');
+        await p.evaluate(() => go('les', 'l3')); await p.click('#lesOpnieuw'); await wacht(50);
+        assert.ok(await p.evaluate(t1 => !document.querySelector('.stappen .ok'), t1), 'plek: opnieuw beginnen start bij stap 1');
+        await p.evaluate(() => { localStorage.removeItem('typen-lesplek'); go('home'); }); }
       // kijkmeter: lange aarzelingen bij bekende toetsen geven na de eerste stap een blindronde
       await p.evaluate(() => { for (const c of 'abcdefghijklmnopqrstuvwxyz;,./') S.k[c] = { g: 30, f: 0, ms: 7500, n: 30, s: 250 }; go('les', 'l13'); }); await p.click('#lesStart'); await wacht(50);
       { const t = await p.evaluate(() => TYP.tekst); for (const c of t) { await p.evaluate(() => { TYP.laatste -= 5000; if (!TYP.start) TYP.start = Date.now() - 1; }); await p.keyboard.type(c); } } await wacht(100);

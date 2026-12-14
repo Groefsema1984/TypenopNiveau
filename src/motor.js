@@ -200,9 +200,20 @@ function zinnenTekst(set, lengte) {
 function tekstVoor(nv) { const x = tekstKies(nv); rondeNeem(x.tekst); return x; }
 function tekstKies(nv) { const vo = typeof isVO === 'function' && isVO(); let t = TEKSTEN.filter(x => x.nv <= nv && (vo || !x.vo) && rondeVrij(x.tekst)); if (vo) { const a = t.filter(x => x.vo); if (a.length && Math.random() < .6) t = a; } return kies(t.length ? t : TEKSTEN); }
 // de stappen van een les; elke stap is een stukje tekst om te typen
-function lesStappen(id) { return inRonde(() => lesStappenRonde(id)); }
-function lesStappenRonde(id) {
+// ronde 12: een les duurt hooguit ongeveer 10 minuten (tekens / lesdoel x 1,3); zijn de oefenstappen langer, dan worden ze korter
+function lesMinuten(st, l) { return l.doel ? st.reduce((a, s) => a + (s.tekst || '').length, 0) / l.doel * 1.3 : 0; }
+function lesStappen(id) {
+  const l = LES[id]; let f = 1, st = inRonde(() => lesStappenRonde(id, f));
+  for (let i = 0; i < 4 && lesMinuten(st, l) > 9.8; i++) {
+    const toets = st.filter(s => s.soort === 'toets').reduce((a, s) => a + (s.tekst || '').length, 0), alles = st.reduce((a, s) => a + (s.tekst || '').length, 0);
+    const doel = 9.5 * l.doel / 1.3; f *= Math.max(.4, (doel - toets) / Math.max(1, alles - toets));
+    st = inRonde(() => lesStappenRonde(id, f));
+  }
+  return st;
+}
+function lesStappenRonde(id, f) {
   const l = LES[id], set = bekend(id), nieuw = [...l.nieuw].filter(c => c !== ' ' && c !== '\n');
+  const n = x => Math.max(25, Math.round(x * (f || 1)));
   const ws = woordenMet(set), st = [];
   // proefles (ronde 11): kort, ongeveer 6 minuten, zodat een beginner snel een succesmoment heeft
   if (id === 'l1') return [
@@ -211,21 +222,21 @@ function lesStappenRonde(id) {
     { soort: 'toets', titel: 'Lestoets', tekst: drill(l.nieuw, 40) }];
   if (l.sneltoets) return [{ soort: 'sneltoets', titel: 'Sneltoetsen', items: schud(SNELTOETSEN) }];
   if (nieuw.length) {
-    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, 50) });
-    if (nieuw.length > 2) st.push({ soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, 60) });
+    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, n(50)) });
+    if (nieuw.length > 2) st.push({ soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, n(60)) });
   }
   if (l.nv <= 3) {
-    st.push({ soort: 'typ', titel: 'Oude en nieuwe toetsen', tekst: drill(nieuw.length ? nieuw.concat([...set].filter(c => /[a-z;,.\/]/.test(c))) : [...set], 60) });
-    if (ws.length >= 6) st.push({ soort: 'typ', titel: 'Woorden', tekst: mix(set, nieuw, 70) });
-    if (zinnenMet(set).length >= 3) st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenTekst(set, 90) });
+    st.push({ soort: 'typ', titel: 'Oude en nieuwe toetsen', tekst: drill(nieuw.length ? nieuw.concat([...set].filter(c => /[a-z;,.\/]/.test(c))) : [...set], n(60)) });
+    if (ws.length >= 6) st.push({ soort: 'typ', titel: 'Woorden', tekst: mix(set, nieuw, n(70)) });
+    if (zinnenMet(set).length >= 3) st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenTekst(set, n(90)) });
     // adaptief: oude toetsen die voor dit kind nog lastig zijn komen in elke les terug
     const oud = [...set].filter(c => /[a-z;,.\/]/.test(c) && !nieuw.includes(c) && S.k[c] && S.k[c].g + S.k[c].f >= 5 && lastig(c) > 1.2);
-    if (oud.length) { const zw = oud.sort((a, b) => lastig(b) - lastig(a)).slice(0, 3); st.push({ soort: 'typ', titel: 'Jouw lastige toetsen', tekst: ws.length >= 6 ? mix(set, zw, 60) : drill(zw, 50) }); }
+    if (oud.length) { const zw = oud.sort((a, b) => lastig(b) - lastig(a)).slice(0, 3); st.push({ soort: 'typ', titel: 'Jouw lastige toetsen', tekst: ws.length >= 6 ? mix(set, zw, n(60)) : drill(zw, n(50)) }); }
     st.push({ soort: 'toets', titel: 'Lestoets', tekst: ws.length >= 6 ? mix(set, nieuw, 90) : drill([...set], 80) });
   } else if (l.nv === 4 || l.nv === 5) {
-    if (l.nv === 5 && nieuw.length) st.push({ soort: 'typ', titel: 'Getallen', tekst: getallen(nieuw, 60) });
-    if (l.id === 'l19' || l.id === 'l20') st.push({ soort: 'typ', titel: 'Namen en woorden', tekst: hoofdWoorden(nieuw, 70) });
-    st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenNadruk(set, nieuw, 110) });
+    if (l.nv === 5 && nieuw.length) st.push({ soort: 'typ', titel: 'Getallen', tekst: getallen(nieuw, n(60)) });
+    if (l.id === 'l19' || l.id === 'l20') st.push({ soort: 'typ', titel: 'Namen en woorden', tekst: hoofdWoorden(nieuw, n(70)) });
+    st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenNadruk(set, nieuw, n(110)) });
     st.push({ soort: 'toets', titel: 'Lestoets', tekst: zinnenNadruk(set, nieuw, 130) });
   } else if (l.id === 'l29') {
     const v = schud(VAAK);
@@ -238,7 +249,7 @@ function lesStappenRonde(id) {
     st.push({ soort: 'toets', titel: 'Lestoets', tekst: lang.slice(10, 22).join(' ') });
   } else if (l.id === 'l33' || l.id === 'l34') {
     const r = l.id === 'l33' ? SPECIAAL_A : SPECIAAL_B;
-    st.push({ soort: 'typ', titel: 'Nieuwe tekens', tekst: drill(l.nieuw, 50) });
+    st.push({ soort: 'typ', titel: 'Nieuwe tekens', tekst: drill(l.nieuw, n(50)) });
     const rs = schud(r);
     st.push({ soort: 'typ', titel: 'Zo gebruik je ze', tekst: rs.slice(0, 4).join(' ') });
     st.push({ soort: 'toets', titel: 'Lestoets', tekst: rs.slice(4, 9).join(' ') });

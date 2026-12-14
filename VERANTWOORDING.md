@@ -150,3 +150,8 @@ De proefles (les 1, f en j) duurde voor een beginner ongeveer 12 minuten: de lan
 ## Uitlegfilmpjes (14-12)
 
 Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les van een blok (les 1 thuisrij, les 7 bovenste rij) staat "Bekijk eerst de uitleg", bij de andere lessen van dat blok een kleine link, en op het overzicht een lijst. Nooit verplicht. Welke film het kind bekeek, staat alleen op dit apparaat. Zonder films (nog niet live, offline) toont de app niets.
+
+## Lesduur en verder waar je bleef (ronde 12, 14-12)
+- Elke les duurt hooguit ongeveer 10 minuten (geschat als tekens / lesdoel x 1,3). Eerder duurden 13 van de 37 lessen langer, tot 12,5 minuten. Zijn de oefenstappen te lang, dan maakt de app ze korter; de lestoets blijft even lang. De motortest bewaakt dit voor alle lessen.
+- Wie midden in een les stopt, kan de volgende keer verder bij de stap waar hij bleef, of opnieuw beginnen. Dit staat alleen op het apparaat (niet in de voortgang en niet op de server) en vervalt na een dag.
+- Waarom: korte, afgeronde blokken houden de aandacht en het succesgevoel vast bij jonge kinderen. Stoppen kost dan geen werk.

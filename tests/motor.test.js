@@ -17,6 +17,9 @@ for (const c of 'abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.
 // ronde 11: de proefles duurt hooguit ongeveer 8 minuten (tekens / lesdoel x 1,3 voor opnieuw beginnen en lezen)
 { const st = X.lesStappen('l1'), t = st.reduce((a, s) => a + (s.tekst || '').length, 0), min = t / X.LESSEN[0].doel * 1.3;
   ok(min <= 8, 'proefles te lang: ongeveer ' + min.toFixed(1) + ' minuten'); }
+// ronde 12: elke les duurt hooguit ongeveer 10 minuten
+for (const l of X.LESSEN) for (let k = 0; k < 5; k++) { const st = X.lesStappen(l.id), t = st.reduce((a, s) => a + (s.tekst || '').length, 0), min = l.doel ? t / l.doel * 1.3 : 0;
+  ok(min <= 10, l.id + ' te lang: ongeveer ' + min.toFixed(1) + ' minuten'); }
 // elke les: alle oefenteksten gebruiken alleen bekende tekens en zijn niet leeg
 for (const l of X.LESSEN) {
   const set = X.bekend(l.id);

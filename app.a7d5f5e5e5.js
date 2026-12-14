@@ -1,4 +1,4 @@
-const BOUW = '8897be650f';
+const BOUW = 'a7d5f5e5e5';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -861,9 +861,20 @@ function zinnenTekst(set, lengte) {
 function tekstVoor(nv) { const x = tekstKies(nv); rondeNeem(x.tekst); return x; }
 function tekstKies(nv) { const vo = typeof isVO === 'function' && isVO(); let t = TEKSTEN.filter(x => x.nv <= nv && (vo || !x.vo) && rondeVrij(x.tekst)); if (vo) { const a = t.filter(x => x.vo); if (a.length && Math.random() < .6) t = a; } return kies(t.length ? t : TEKSTEN); }
 // de stappen van een les; elke stap is een stukje tekst om te typen
-function lesStappen(id) { return inRonde(() => lesStappenRonde(id)); }
-function lesStappenRonde(id) {
+// ronde 12: een les duurt hooguit ongeveer 10 minuten (tekens / lesdoel x 1,3); zijn de oefenstappen langer, dan worden ze korter
+function lesMinuten(st, l) { return l.doel ? st.reduce((a, s) => a + (s.tekst || '').length, 0) / l.doel * 1.3 : 0; }
+function lesStappen(id) {
+  const l = LES[id]; let f = 1, st = inRonde(() => lesStappenRonde(id, f));
+  for (let i = 0; i < 4 && lesMinuten(st, l) > 9.8; i++) {
+    const toets = st.filter(s => s.soort === 'toets').reduce((a, s) => a + (s.tekst || '').length, 0), alles = st.reduce((a, s) => a + (s.tekst || '').length, 0);
+    const doel = 9.5 * l.doel / 1.3; f *= Math.max(.4, (doel - toets) / Math.max(1, alles - toets));
+    st = inRonde(() => lesStappenRonde(id, f));
+  }
+  return st;
+}
+function lesStappenRonde(id, f) {
   const l = LES[id], set = bekend(id), nieuw = [...l.nieuw].filter(c => c !== ' ' && c !== '\n');
+  const n = x => Math.max(25, Math.round(x * (f || 1)));
   const ws = woordenMet(set), st = [];
   // proefles (ronde 11): kort, ongeveer 6 minuten, zodat een beginner snel een succesmoment heeft
   if (id === 'l1') return [
@@ -872,21 +883,21 @@ function lesStappenRonde(id) {
     { soort: 'toets', titel: 'Lestoets', tekst: drill(l.nieuw, 40) }];
   if (l.sneltoets) return [{ soort: 'sneltoets', titel: 'Sneltoetsen', items: schud(SNELTOETSEN) }];
   if (nieuw.length) {
-    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, 50) });
-    if (nieuw.length > 2) st.push({ soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, 60) });
+    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, n(50)) });
+    if (nieuw.length > 2) st.push({ soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, n(60)) });
   }
   if (l.nv <= 3) {
-    st.push({ soort: 'typ', titel: 'Oude en nieuwe toetsen', tekst: drill(nieuw.length ? nieuw.concat([...set].filter(c => /[a-z;,.\/]/.test(c))) : [...set], 60) });
-    if (ws.length >= 6) st.push({ soort: 'typ', titel: 'Woorden', tekst: mix(set, nieuw, 70) });
-    if (zinnenMet(set).length >= 3) st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenTekst(set, 90) });
+    st.push({ soort: 'typ', titel: 'Oude en nieuwe toetsen', tekst: drill(nieuw.length ? nieuw.concat([...set].filter(c => /[a-z;,.\/]/.test(c))) : [...set], n(60)) });
+    if (ws.length >= 6) st.push({ soort: 'typ', titel: 'Woorden', tekst: mix(set, nieuw, n(70)) });
+    if (zinnenMet(set).length >= 3) st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenTekst(set, n(90)) });
     // adaptief: oude toetsen die voor dit kind nog lastig zijn komen in elke les terug
     const oud = [...set].filter(c => /[a-z;,.\/]/.test(c) && !nieuw.includes(c) && S.k[c] && S.k[c].g + S.k[c].f >= 5 && lastig(c) > 1.2);
-    if (oud.length) { const zw = oud.sort((a, b) => lastig(b) - lastig(a)).slice(0, 3); st.push({ soort: 'typ', titel: 'Jouw lastige toetsen', tekst: ws.length >= 6 ? mix(set, zw, 60) : drill(zw, 50) }); }
+    if (oud.length) { const zw = oud.sort((a, b) => lastig(b) - lastig(a)).slice(0, 3); st.push({ soort: 'typ', titel: 'Jouw lastige toetsen', tekst: ws.length >= 6 ? mix(set, zw, n(60)) : drill(zw, n(50)) }); }
     st.push({ soort: 'toets', titel: 'Lestoets', tekst: ws.length >= 6 ? mix(set, nieuw, 90) : drill([...set], 80) });
   } else if (l.nv === 4 || l.nv === 5) {
-    if (l.nv === 5 && nieuw.length) st.push({ soort: 'typ', titel: 'Getallen', tekst: getallen(nieuw, 60) });
-    if (l.id === 'l19' || l.id === 'l20') st.push({ soort: 'typ', titel: 'Namen en woorden', tekst: hoofdWoorden(nieuw, 70) });
-    st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenNadruk(set, nieuw, 110) });
+    if (l.nv === 5 && nieuw.length) st.push({ soort: 'typ', titel: 'Getallen', tekst: getallen(nieuw, n(60)) });
+    if (l.id === 'l19' || l.id === 'l20') st.push({ soort: 'typ', titel: 'Namen en woorden', tekst: hoofdWoorden(nieuw, n(70)) });
+    st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenNadruk(set, nieuw, n(110)) });
     st.push({ soort: 'toets', titel: 'Lestoets', tekst: zinnenNadruk(set, nieuw, 130) });
   } else if (l.id === 'l29') {
     const v = schud(VAAK);
@@ -899,7 +910,7 @@ function lesStappenRonde(id) {
     st.push({ soort: 'toets', titel: 'Lestoets', tekst: lang.slice(10, 22).join(' ') });
   } else if (l.id === 'l33' || l.id === 'l34') {
     const r = l.id === 'l33' ? SPECIAAL_A : SPECIAAL_B;
-    st.push({ soort: 'typ', titel: 'Nieuwe tekens', tekst: drill(l.nieuw, 50) });
+    st.push({ soort: 'typ', titel: 'Nieuwe tekens', tekst: drill(l.nieuw, n(50)) });
     const rs = schud(r);
     st.push({ soort: 'typ', titel: 'Zo gebruik je ze', tekst: rs.slice(0, 4).join(' ') });
     st.push({ soort: 'toets', titel: 'Lestoets', tekst: rs.slice(4, 9).join(' ') });
@@ -2132,10 +2143,17 @@ function schLes(id) {
     filmBijLes(id) + '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
   app().innerHTML = h; knoppenTerug(); filmKnoppen(); filmsLaden();
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
-  $('#lesStart').onclick = () => lesStap(id, lesStappen(id), 0);
+  const plek = lesPlek(id);
+  if (plek) { const k = $('#lesStart'); k.textContent = 'Verder bij stap ' + (plek.n + 1); k.insertAdjacentHTML('afterend', '<button class="knop zacht" id="lesOpnieuw">Opnieuw beginnen</button>'); $('#lesOpnieuw').onclick = () => { lesPlekWeg(); lesStap(id, lesStappen(id), 0); }; }
+  $('#lesStart').onclick = () => plek ? lesStap(id, plek.stappen, plek.n) : lesStap(id, lesStappen(id), 0);
   if (l.id === 'l1') markeer(app(), 'f', true);
 }
 function stapBalk(stappen, nu) { return '<div class="stappen">' + stappen.map((s, i) => '<span class="' + (i < nu ? 'ok' : i === nu ? 'nu' : '') + '">' + esc(s.titel) + '</span>').join('') + '</div>'; }
+// ronde 12: verder waar je bleef. Alleen op dit apparaat (niet in de voortgang, niet naar de server), een dag geldig.
+const PLEK_SLEUTEL = 'typen-lesplek';
+function lesPlek(id) { try { const p = JSON.parse(localStorage.getItem(PLEK_SLEUTEL) || 'null'); if (p && p.id === id && p.n > 0 && Array.isArray(p.stappen) && p.n < p.stappen.length && Date.now() - p.t < 864e5) return p; } catch (e) { } return null; }
+function lesPlekBewaar(id, stappen, n) { try { localStorage.setItem(PLEK_SLEUTEL, JSON.stringify({ id, n, stappen, t: Date.now() })); } catch (e) { } }
+function lesPlekWeg() { try { localStorage.removeItem(PLEK_SLEUTEL); } catch (e) { } }
 let LAATSTE_TEKST = '';
 function lesStap(id, stappen, n) {
   const l = LES[id], st = stappen[n]; LAATSTE_TEKST = st.tekst || '';
@@ -2144,11 +2162,12 @@ function lesStap(id, stappen, n) {
   $('#stop').onclick = () => go('les', id);
   const verder = r => {
     kijkBewaar(r);
-    if (st.soort === 'toets') { lesEinde(id, r); return; }
+    if (st.soort === 'toets') { lesPlekWeg(); lesEinde(id, r); return; }
     punten(Math.round(r.tekens / 10));
     // kijkmeter: veel aarzelingen bij bekende toetsen? Dan komt er één blindronde bij, zonder toetsenbord op het scherm
     let blind = false;
     if (!st.blind && kijkVeel(r) && !stappen.some(x => x.blind)) { stappen.splice(n + 1, 0, { soort: 'typ', titel: 'Blindronde', blind: true, tekst: blindRondeTekst(id, r.kijkToetsen) }); blind = true; }
+    lesPlekBewaar(id, stappen, n + 1);
     tussenstand(r, () => lesStap(id, stappen, n + 1), () => lesStap(id, stappen, n));
     if (l.i === 0 && stappen[n + 1] && stappen[n + 1].soort === 'toets') { const m = document.createElement('p'); m.className = 'melding'; m.textContent = 'Goed bezig, nog één stukje!'; const tv = document.querySelector('.tussen .rij'); if (tv) tv.before(m); }
     if (blind) { const m = document.createElement('p'); m.className = 'melding blindmelding'; m.textContent = 'Er komt nu een blindronde: typ zonder toetsenbord op het scherm. Je vingers weten de weg.'; const tv = document.querySelector('.tussen .rij'); if (tv) tv.before(m); }
@@ -2826,7 +2845,7 @@ function gezinStart() {
   // Demo voor scholen: "Opnieuw beginnen" geeft ?opnieuw=1 mee. Alleen bij een proefleerling van een democode
   // (S.demoAcc, of de bijnaam Demo die de server daar geeft) begint Typen dan met een nieuwe proefleerling. Echte leerlingen niet.
   if (GEZIN_KOPPEL && /[?&]opnieuw=1/.test(location.search) && S.gezin && (S.demoAcc || S.naam === 'Demo')) {
-    try { [SLEUTEL, GEZIN_SLEUTEL_OUTBOX].forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    try { [SLEUTEL, GEZIN_SLEUTEL_OUTBOX, 'typen-lesplek'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
     S = nieuweToestand();
   }
   // al gekoppeld (de app op het beginscherm opent altijd met hetzelfde adres): de code stil negeren

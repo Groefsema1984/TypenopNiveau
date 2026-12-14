@@ -1,4 +1,4 @@
-const BOUW = '537330d9e4';
+const BOUW = '80ad31c022';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -2712,7 +2712,11 @@ function sync() {
       if (j.steun) steunVanServer(j.steun);
       if (j.toegang && j.toegang.ok) {
         const klaar = new Set(j.verwerkt || []); zetOutbox(outbox().filter(e => !klaar.has(e.eid)));
-        if (j.staat) gezinNeemOver(j.staat);
+        if (j.staat) {
+          const voor = JSON.stringify(teVersturen()); gezinNeemOver(j.staat);
+          // Voortgang van een ander apparaat binnengekomen: het startscherm opnieuw tekenen (niet midden in een oefening).
+          if (JSON.stringify(teVersturen()) !== voor && SCHERM === 'home') go('home');
+        }
         _vuil = false;
       }
       syncStatus = 'ok'; syncFout = '';

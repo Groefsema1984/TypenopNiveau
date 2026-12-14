@@ -188,7 +188,11 @@ function sync() {
       if (j.steun) steunVanServer(j.steun);
       if (j.toegang && j.toegang.ok) {
         const klaar = new Set(j.verwerkt || []); zetOutbox(outbox().filter(e => !klaar.has(e.eid)));
-        if (j.staat) gezinNeemOver(j.staat);
+        if (j.staat) {
+          const voor = JSON.stringify(teVersturen()); gezinNeemOver(j.staat);
+          // Voortgang van een ander apparaat binnengekomen: het startscherm opnieuw tekenen (niet midden in een oefening).
+          if (JSON.stringify(teVersturen()) !== voor && SCHERM === 'home') go('home');
+        }
         _vuil = false;
       }
       syncStatus = 'ok'; syncFout = '';

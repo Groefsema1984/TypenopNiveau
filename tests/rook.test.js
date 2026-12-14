@@ -40,7 +40,7 @@ async function typAlles(p) {
       if (/ouderportaal|inloggen leerling|€/i.test(kop.tekst) || !kop.koppel) throw new Error(breed + ': voorpagina noemt ouderportaal of een bedrag, of mist de koppellink');
       await p.click('#vpBegin'); await wacht(150);
       if (breed === 390) await p.click('[data-doel="vo"]');
-      await p.fill('#nm', 'Test'); await p.click('#ok'); await wacht(200);
+      await p.click('#ok'); await wacht(200);
       if (breed === 390) await p.evaluate(() => { S.open = true; bewaar(); });
       await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-home-leeg.png'), fullPage: true });
       const lessen = await p.evaluate(() => LESSEN.map(l => l.id));
@@ -159,7 +159,7 @@ async function typAlles(p) {
       p.on('pageerror', e => fouten.push('instap: ' + e.message));
       await p.addInitScript(() => { window.GEZIN_URL = ''; });
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
-      await p.click('#vpBegin'); await wacht(100); await p.fill('#nm', 'Instap'); await p.click('#ok'); await wacht(150);
+      await p.click('#vpBegin'); await wacht(100); await p.click('#ok'); await wacht(150);
       assert.ok(await p.$('#naarInstap'), 'instap: kaart op het lege overzicht');
       await p.click('#naarInstap'); await p.click('#inStart'); await wacht(50);
       for (const nv of [1, 2]) { assert.strictEqual(await p.evaluate(() => document.querySelector('.stappen .nu').textContent), 'Niveau ' + nv); await typAlles(p); await wacht(900); }
@@ -172,7 +172,7 @@ async function typAlles(p) {
       await p.evaluate(() => go('home')); assert.ok(!(await p.$('#naarInstap')), 'instap: kaart weg na de toets');
       // "Meer over Typen" (?uitleg=1): altijd de uitlegpagina, ook met een bijnaam; de startknop gaat dan naar het overzicht
       await p.evaluate(() => bewaar()); await p.goto('http://127.0.0.1:' + POORT + '/?uitleg=1'); await wacht(300);
-      assert.ok(await p.evaluate(() => SCHERM === 'voorpagina' && !!S.naam && document.querySelector('#vpBegin').textContent === 'Verder met typen'), 'uitleg: voorpagina ook met bijnaam');
+      assert.ok(await p.evaluate(() => SCHERM === 'voorpagina' && begonnen() && document.querySelector('#vpBegin').textContent === 'Verder met typen'), 'uitleg: voorpagina ook met bijnaam');
       await p.click('#vpBegin'); await wacht(80); assert.ok(await p.evaluate(() => SCHERM === 'home'), 'uitleg: verder met typen gaat naar het overzicht');
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300); assert.ok(await p.evaluate(() => SCHERM === 'home'), 'zonder uitleg=1: gewoon het overzicht');
       // kwaliteitsadvies 12-12: route naar B, pauze-oefening, dossiergetallen en melding bij een tablet zonder toetsenbord
@@ -220,7 +220,7 @@ async function typAlles(p) {
       p.on('pageerror', e => fouten.push('accent: ' + e.message));
       await p.addInitScript(() => { window.GEZIN_URL = ''; });
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
-      await p.click('#vpBegin'); await wacht(100); await p.fill('#nm', 'Accent'); await p.click('#ok'); await wacht(150);
+      await p.click('#vpBegin'); await wacht(100); await p.click('#ok'); await wacht(150);
       await p.click('#naarInstap'); await p.click('#inNee'); await wacht(100);
       assert.ok(await p.evaluate(() => SCHERM === 'les' && S.instap && S.instap.nv === 0), 'instap: nee, nog niet gaat naar les 1');
       await p.evaluate(() => { S.les.l23 = { ok: true, st: 1, apm: 0, nk: 0, n: 1 }; go('home'); }); await wacht(50);
@@ -299,8 +299,8 @@ async function typAlles(p) {
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
       await p.click('#vpBegin'); await wacht(100); await p.click('#scWelkom'); await wacht(50);
       await p.fill('#scCode', 'abcde fghjk'); await p.click('#scStart'); await wacht(300);
-      assert.ok(await p.evaluate(() => SCHERM === 'welkom' && S.school.code === 'tok' && !document.querySelector('#scWelkom') && !document.querySelector('#gzWelkom')), 'school: na inloggen een bijnaam kiezen');
-      await p.fill('#nm', 'Bijnaam'); await p.click('#ok'); await wacht(100);
+      assert.ok(await p.evaluate(() => SCHERM === 'welkom' && S.school.code === 'tok' && !document.querySelector('#scWelkom') && !document.querySelector('#gzWelkom')), 'school: na inloggen basisschool of middelbare school kiezen');
+      await p.click('#ok'); await wacht(100);
       assert.ok(await p.evaluate(() => (go('les', 'l2'), SCHERM) === 'les'), 'school: geen kopen-scherm');
       await p.evaluate(() => { go('home'); return sync(); }); await wacht(100);
       const s2 = posts.filter(x => x.actie === 'sync2').pop();
@@ -318,7 +318,7 @@ async function typAlles(p) {
       p.on('pageerror', e => fouten.push('proefles: ' + e.message));
       await p.addInitScript(() => { window.GEZIN_URL = ''; window.TYPEN_SLOT = true; });
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
-      await p.click('#vpBegin'); await wacht(100); await p.fill('#nm', 'Proef'); await p.click('#ok'); await wacht(150);
+      await p.click('#vpBegin'); await wacht(100); await p.click('#ok'); await wacht(150);
       const r = await p.evaluate(() => { const uit = {}; for (const [s, a] of [['les', 'l1'], ['les', 'l2'], ['haas'], ['snel'], ['niveautoets', 1], ['home']]) { go(s, a); uit[s + (a || '')] = SCHERM; } return uit; });
       const moet = { lesl1: 'les', lesl2: 'kopen', haas: 'kopen', snel: 'kopen', niveautoets1: 'kopen', home: 'home' };
       for (const k in moet) if (r[k] !== moet[k]) throw new Error('proefles: ' + k + ' gaf ' + r[k] + ', verwacht ' + moet[k]);
@@ -337,7 +337,7 @@ async function typAlles(p) {
       await p.route('https://op-niveau.nl/uitleg/films/koppeling.json', r => r.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify({ typen: { 'ty5-thuisrij': ['l1', 'l2', 'l3', 'l4', 'l5', 'l6'], 'ty6-bovenrij': ['l7', 'l8', 'l9', 'l10', 'l11', 'l12'] } }) }));
       await p.route(/op-niveau\.nl\/uitleg\/films\/typen\//, r => r.fulfill({ headers: cors, status: 200, body: '' }));
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
-      await p.click('#vpBegin'); await wacht(100); await p.fill('#nm', 'Film'); await p.click('#ok'); await wacht(150);
+      await p.click('#vpBegin'); await wacht(100); await p.click('#ok'); await wacht(150);
       await p.evaluate(() => { S.open = true; go('les', 'l1'); }); await wacht(400);
       const groot = await p.$('.filmkaart [data-film="ty5-thuisrij"]');
       if (!groot) throw new Error('films: les 1 mist "Bekijk eerst de uitleg"');

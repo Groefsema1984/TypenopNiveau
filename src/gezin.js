@@ -125,6 +125,8 @@ async function gezinKoppel(code) {
   let j; try { j = await gezinPost(sl ? { actie: 'koppel', id: sl.i, token: sl.t } : { actie: 'koppel', code }); } catch (e) { GEZIN_SLEUTEL = null; throw e; }
   S.gezin = { id: j.id, code: j.code, naam: j.naam, klas: j.klas };
   S.demoAcc = !!j.demo;
+  // schooldemo: de schoolleider kiest op het startscherm groep 3-8 (OPN_GROEP); de proefleerling krijgt die groep, anders groep 6
+  if (j.demo) { const g = +globalThis.OPN_GROEP; S.gezin.klas = 'groep ' + (g >= 3 && g <= 8 ? g : 6); }
   S.naam = j.naam || S.naam;
   if (j.staat) gezinNeemOver(j.staat);
   if (j.steun) steunVanServer(j.steun);
@@ -156,7 +158,7 @@ function schGezinKoppel() {
     catch (e) { if (navigator.onLine !== false) gezinKoekjeWeg(); $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze koppelcode klopt niet.') + '</div>'; b.disabled = false; }
   };
   $('#gzStart').onclick = doe; $('#gzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); });
-  const t = $('#gzTerug'); if (t) t.onclick = () => go(S.naam ? 'home' : 'voorpagina');
+  const t = $('#gzTerug'); if (t) t.onclick = () => go(begonnen() ? 'home' : 'voorpagina');
   // koppellink op een laptop, Android of in de app op het beginscherm: meteen koppelen, niets typen
   if (((GEZIN_KOPPEL && $('#gzCode').value) || GEZIN_SLEUTEL) && !ios && (!S.gezin || gezinOntkoppeld())) setTimeout(doe, 60);
 }

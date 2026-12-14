@@ -96,6 +96,8 @@ function bewaar() { S.upd = Date.now(); gezinVuil(); try { localStorage.setItem(
 function vandaag(t) { const d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
 // ---------- voortgang per les en per toets ----------
+// begonnen: het kind koos op het welkomscherm groep of klas (sinds 14-12 zonder bijnaam; oude toestellen hebben nog een bijnaam)
+function begonnen() { return !!(S.naam || S.gestart); }
 function lesKlaar(id) { return !!(S.les[id] && S.les[id].ok); }
 function lesSterren(id) { return (S.les[id] && S.les[id].st) || 0; }
 function volgendeLes() { return LESSEN.find(l => !lesKlaar(l.id)) || null; }

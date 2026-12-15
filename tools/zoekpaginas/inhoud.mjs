@@ -219,8 +219,7 @@ export const PAGINAS = [
           '**Een kwartier per dag.** Kort en vaak oefenen werkt beter dan één lange les. Een vast moment in het rooster is genoeg.',
           '**Elk kind op eigen niveau.** De app houdt per toets bij hoe zeker en hoe vlot een leerling is. Lastige toetsen komen vaker terug, en een paar dagen later nog een keer.',
           '**Een instaptoets.** Leerlingen die al een beetje kunnen typen, beginnen meteen op hun eigen niveau.',
-          '**Echt blind typen.** De kijkmeter merkt het als een leerling twijfelt bij een toets die het al kent. Dan volgt een ronde zonder toetsenbord op het scherm.',
-          '**Thuis extra oefenen.** Leerlingen kunnen thuis verder oefenen, op de laptop of de Chromebook.'
+          '**Echt blind typen.** De kijkmeter merkt het als een leerling twijfelt bij een toets die het al kent. Dan volgt een ronde zonder toetsenbord op het scherm.'
         ]
       },
       {

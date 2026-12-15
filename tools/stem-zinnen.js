@@ -8,8 +8,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const ctx = { console, Math, Date, JSON, Set, Map, Object, Array, String, Number, localStorage: { getItem: () => null, setItem: () => { } }, document: {}, gezinVuil() { }, gezinEvent() { }, sync() { }, toast() { }, piep() { }, setTimeout: () => 0, speechSynthesis: { getVoices: () => [] } };
 vm.createContext(ctx);
-vm.runInContext(['woorden.js', 'teksten.js', 'examen.js', 'hulpstand.js', 'motor.js', 'reis.js', 'extra.js', 'aoede.js'].map(src).join('\n') +
-  '\n;this.X={LESSEN,NIVEAUS,bekend,ZINNEN,LUISTER_EXTRA,aoedeZinnen,INSTAP_NIVEAUS};', ctx);
+vm.runInContext(['woorden.js', 'teksten.js', 'examen.js', 'hulpstand.js', 'motor.js', 'reis.js', 'extra.js', 'aoede.js', 'luister.js'].map(src).join('\n') +
+  '\n;this.X={LESSEN,NIVEAUS,bekend,ZINNEN,LUISTER_EXTRA,aoedeZinnen,INSTAP_NIVEAUS,luisterHoorbaar};', ctx);
 const X = ctx.X;
 const groepVan = nv => +((X.NIVEAUS[nv - 1].groep.match(/\d+/) || [8])[0]);
 const tel = new Map();
@@ -28,6 +28,7 @@ for (const z of ['Gehaald.', 'Vijf regels foutloos.']) voeg(z, 1, 9);
 // 3. luistertypen: een zin komt pas als alle tekens bekend zijn; groep = eerste les waarin dat zo is
 const sets = X.LESSEN.map(l => ({ l, set: X.bekend(l.id) }));
 for (const z of X.ZINNEN.concat(X.LUISTER_EXTRA)) {
+  if (!X.luisterHoorbaar(z)) continue;
   const eerst = sets.find(s => [...z].every(c => s.set.has(c))); if (!eerst) continue;
   voeg(z, eerst.l.nv, groepVan(eerst.l.nv));
 }

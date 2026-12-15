@@ -11,6 +11,7 @@ MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | > Dyslexiemodus (extra leessteun)
 MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | Dyslexiemodus staat
 MORFOLOGIK_RULE_NL_NL | Esc | Pauze (Esc)
 MORFOLOGIK_RULE_NL_NL | Letterparenij | Letterparenij, ui, oe, sch en meer
+MORFOLOGIK_RULE_NL_NL | Topo-overhoring | Topo-overhoring oefenen
 MORFOLOGIK_RULE_NL_NL | any-pointer | (any-pointer: fine)
 MORFOLOGIK_RULE_NL_NL | apm | Beste apm
 MORFOLOGIK_RULE_NL_NL | apm | beste snelheid (apm)

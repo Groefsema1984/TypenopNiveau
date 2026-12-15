@@ -9,7 +9,7 @@ const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 const ctx = { console, Math, Date, JSON, Set, Map, Object, Array, String, Number, localStorage: { getItem: () => null, setItem: () => { } }, document: {}, gezinVuil() { }, gezinEvent() { }, sync() { }, toast() { }, piep() { }, setTimeout: () => 0, speechSynthesis: { getVoices: () => [] } };
 vm.createContext(ctx);
 vm.runInContext(['woorden.js', 'teksten.js', 'examen.js', 'hulpstand.js', 'motor.js', 'reis.js', 'extra.js', 'aoede.js', 'luister.js'].map(src).join('\n') +
-  '\n;this.X={LESSEN,NIVEAUS,bekend,ZINNEN,LUISTER_EXTRA,aoedeZinnen,INSTAP_NIVEAUS,luisterHoorbaar};', ctx);
+  '\n;this.X={LESSEN,NIVEAUS,bekend,ZINNEN,LUISTER_EXTRA,aoedeZinnen,INSTAP_NIVEAUS,luisterHoorbaar,uitspraak};', ctx);
 const X = ctx.X;
 const groepVan = nv => +((X.NIVEAUS[nv - 1].groep.match(/\d+/) || [8])[0]);
 const tel = new Map();
@@ -17,7 +17,7 @@ const voeg = (t, niv, groep) => X.aoedeZinnen(t).map(z => z.replace(/\s+/g, ' ')
   const o = tel.get(z); if (o) { o.n++; if (niv < o.niv) o.niv = niv; if (groep < o.groep) o.groep = groep; } else tel.set(z, { n: 1, niv, groep });
 });
 // 1. lestips (knop Lees voor bij elke les)
-for (const l of X.LESSEN) if (l.tip) voeg(l.tip, l.nv, groepVan(l.nv));
+for (const l of X.LESSEN) if (l.tip) voeg(X.uitspraak(l.tip), l.nv, groepVan(l.nv));
 // 2. vaste zinnen via zeg(); de vo-vorm (tg) telt als groep 9
 voeg('Les gehaald. Goed gedaan!', 1, groepVan(1)); voeg('Goed gedaan!', 1, groepVan(1));
 for (let nv = 1; nv <= X.NIVEAUS.length; nv++) voeg('Jij begint bij niveau ' + nv + '.', 1, groepVan(1));

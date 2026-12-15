@@ -305,6 +305,8 @@ function kiesStem() { try { const v = speechSynthesis.getVoices(); STEM = v.find
 try { speechSynthesis.onvoiceschanged = kiesStem; kiesStem(); } catch (e) { }
 // voorlezen met de stem Aoede (aoede.js, via de server van Op Niveau); lukt dat niet, dan de stem van het apparaat.
 // alleenApparaat: tekst met iets persoonlijks (zoals de naam van het kind) gaat nooit naar de server.
+// uitspraak voor de stem (Sander 15-12): op het scherm staat de toetsnaam, de stem zegt het hele woord
+const uitspraak = t => String(t).replace(/\bCtrl\b/g, 'Control').replace(/\bCmd\b/g, 'Command');
 function zeg(t, alleenApparaat) { if (!S.stem) return;
   if (!alleenApparaat && typeof aoedeLees === 'function') { aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); return; }
   try { aoedeStop(); } catch (e) { } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'nl-NL'; if (STEM) u.voice = STEM; u.rate = .92; speechSynthesis.speak(u); } catch (e) { } }

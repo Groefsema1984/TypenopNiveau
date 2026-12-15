@@ -119,7 +119,7 @@ function schLes(id) {
   const plek = lesPlek(id);
   if (plek) { const k = $('#lesStart'); k.textContent = 'Verder bij stap ' + (plek.n + 1); k.insertAdjacentHTML('afterend', '<button class="knop zacht" id="lesOpnieuw">Opnieuw beginnen</button>'); $('#lesOpnieuw').onclick = () => { lesPlekWeg(); lesStap(id, lesStappen(id), 0); }; }
   // kwaliteitsronde 14-12: de tip van de les wordt voorgelezen met Aoede
-  const tv = $('#tipVoor'); if (tv) tv.onclick = () => { try { aoedeOntgrendel(); aoedeStop(); aoedeLees([{ taal: 'nl', t: l.tip }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); } catch (e) { } };
+  const tv = $('#tipVoor'); if (tv) tv.onclick = () => { try { aoedeOntgrendel(); aoedeStop(); aoedeLees([{ taal: 'nl', t: uitspraak(l.tip) }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); } catch (e) { } };
   $('#lesStart').onclick = () => plek ? lesStap(id, plek.stappen, plek.n) : lesStap(id, lesStappen(id), 0);
   if (l.id === 'l1') markeer(app(), 'f', true);
 }

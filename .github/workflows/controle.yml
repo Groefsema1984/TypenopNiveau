@@ -27,6 +27,8 @@ jobs:
         run: node tools/uniekcheck.js
       - name: Leesnorm (zinnen kort genoeg voor de groep)
         run: node tools/leesnorm.js
+      - name: Verboden woorden (geen "hangen", regel Sander 7-12)
+        run: node tools/verbodencheck.js
       - name: Stemlijst bijgewerkt (stem-zinnen.json)
         run: node tools/stem-zinnen.js --check
       - name: index.html is opnieuw gebouwd uit src/

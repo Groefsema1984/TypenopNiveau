@@ -1,5 +1,7 @@
 # Kwaliteit van de inhoud
 
+> **Vaste kwaliteitsnormen van Op Niveau** (vastgesteld door Sander op 15-12): `/mnt/project-files/onderwijskwaliteit/KWALITEITSNORMEN-NIEUW.md` en https://claude.ai/artifact/VFbXAe7w18rXYb81kNCZzm. Nieuw werk gaat pas live na een groene keuring door thread 16 (Onderwijskwaliteit). De monitor meet elke maandag om 05:05. In de controle van deze repo zitten onder meer de leesnorm (`tools/leesnorm.js`) en de verbodencheck (`tools/verbodencheck.js`).
+
 Kwaliteit staat op één. Elke vraag, elk antwoord, elke uitleg en elke knop moet kloppen: inhoudelijk, didactisch en in correct Nederlands (bij Engels: correct Brits Engels). Dit document geldt voor elke Op Niveau-app, nu en in de toekomst. Een nieuwe app krijgt deze map en dit bestand vanaf de eerste versie.
 
 ## 1. Automatische taalcheck (bij elke wijziging)

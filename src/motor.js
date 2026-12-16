@@ -43,26 +43,26 @@ const LESSEN = [
   { id: 'l2', nv: 1, naam: 'd en k', nieuw: 'dk', doel: 24, tip: 'Je middelvingers liggen naast je wijsvingers, op de d en de k.' },
   { id: 'l3', nv: 1, naam: 's en l', nieuw: 'sl', doel: 26, tip: 'Je ringvingers liggen op de s en de l.' },
   { id: 'l4', nv: 1, naam: 'a en ;', nieuw: 'a;', doel: 28, tip: 'Je pinken liggen op de a en de puntkomma. Nu liggen al je vingers op de thuisrij.' },
-  { id: 'l5', nv: 1, naam: 'g en h', nieuw: 'gh', doel: 30, tip: 'Je wijsvingers schuiven een stapje naar het midden voor de g en de h. Daarna gaan ze terug naar f en j.' },
+  { id: 'l5', nv: 1, naam: 'g en h', nieuw: 'gh', doel: 30, tip: 'Je wijsvingers schuiven een stapje naar het midden. Daar liggen de g en de h. Daarna gaan ze terug naar de f en de j.' },
   { id: 'l6', nv: 1, naam: 'Herhaling thuisrij', nieuw: '', doel: 34, tip: 'Alle letters van de thuisrij door elkaar, en de eerste woorden.' },
   { id: 'l7', nv: 2, naam: 'e en i', nieuw: 'ei', doel: 34, tip: 'De e typ je met je linkermiddelvinger, de i met je rechtermiddelvinger. Een klein stapje omhoog.' },
-  { id: 'l8', nv: 2, naam: 'r en u', nieuw: 'ru', doel: 36, tip: 'De r en de u zijn voor je wijsvingers, schuin boven de f en de j.' },
+  { id: 'l8', nv: 2, naam: 'r en u', nieuw: 'ru', doel: 36, tip: 'De r en de u zijn voor je wijsvingers. Ze liggen schuin boven de f en de j.' },
   { id: 'l9', nv: 2, naam: 't en o', nieuw: 'to', doel: 38, tip: 'De t is voor je linkerwijsvinger, de o voor je rechterringvinger.' },
   { id: 'l10', nv: 2, naam: 'w en p', nieuw: 'wp', doel: 40, tip: 'De w typ je met je linkerringvinger, de p met je rechterpink.' },
   { id: 'l11', nv: 2, naam: 'q en y', nieuw: 'qy', doel: 40, tip: 'De q is voor je linkerpink, de y voor je rechterwijsvinger. Ze komen niet zo vaak voor.' },
   { id: 'l12', nv: 2, naam: 'Herhaling bovenste rij', nieuw: '', doel: 45, tip: 'Thuisrij en bovenste rij samen. Zo kun je al heel veel woorden typen.' },
-  { id: 'l13', nv: 3, naam: 'n en m', nieuw: 'nm', doel: 45, tip: 'De n en de m zijn voor je rechterwijsvinger, onder de j.' },
-  { id: 'l14', nv: 3, naam: 'v en b', nieuw: 'vb', doel: 48, tip: 'De v en de b zijn voor je linkerwijsvinger, onder de f en de g.' },
+  { id: 'l13', nv: 3, naam: 'n en m', nieuw: 'nm', doel: 45, tip: 'De n en de m zijn voor je rechterwijsvinger. Ze liggen onder de h en de j.' },
+  { id: 'l14', nv: 3, naam: 'v en b', nieuw: 'vb', doel: 48, tip: 'De v en de b zijn voor je linkerwijsvinger. Ze liggen onder de f en de g.' },
   { id: 'l15', nv: 3, naam: 'c en de komma', nieuw: 'c,', doel: 50, tip: 'De c typ je met je linkermiddelvinger, de komma met je rechtermiddelvinger. Na een komma komt een spatie.' },
   { id: 'l16', nv: 3, naam: 'x en de punt', nieuw: 'x.', doel: 50, tip: 'De x is voor je linkerringvinger, de punt voor je rechterringvinger.' },
   { id: 'l17', nv: 3, naam: 'z en /', nieuw: 'z/', doel: 52, tip: 'De z is voor je linkerpink, de schuine streep voor je rechterpink.' },
   { id: 'l18', nv: 3, naam: 'Herhaling alle letters', nieuw: '', doel: 60, tip: 'Alle letters van het alfabet. Knap!' },
   { id: 'l19', nv: 4, naam: 'Hoofdletters met de rechterhand', nieuw: 'YUIOPHJKLNM', doel: 55, tip: 'Hoofdletter met je rechterhand? Houd met je linkerpink de linker-Shift ingedrukt.' },
   { id: 'l20', nv: 4, naam: 'Hoofdletters met de linkerhand', nieuw: 'QWERTASDFGZXCVB', doel: 58, tip: 'Hoofdletter met je linkerhand? Houd met je rechterpink de rechter-Shift ingedrukt. Altijd de Shift van de andere hand.' },
-  { id: 'l21', nv: 4, naam: 'Vraagteken en uitroepteken', nieuw: '?!', doel: 60, tip: 'Het vraagteken zit boven de /. Houd met je linkerpink de Shift ingedrukt. Het uitroepteken zit boven de 1. Houd dan met je rechterpink de Shift ingedrukt.' },
-  { id: 'l22', nv: 4, naam: 'Aanhalingstekens, dubbele punt en streepje', nieuw: "'\":-", doel: 60, tip: 'Deze tekens zitten allemaal rechts, bij je rechterpink. Zie je na \' of " niets verschijnen? Typ dan nog een spatie: sommige toetsenborden wachten even.' },
-  { id: 'l23', nv: 4, naam: 'Echte zinnen', nieuw: '', doel: 65, tip: 'Een zin begint met een hoofdletter en eindigt met een punt, vraagteken of uitroepteken.' },
-  { id: 'l24', nv: 5, naam: '4, 5, 6 en 7', nieuw: '4567', doel: 45, tip: 'De 4 en 5 typ je met je linkerwijsvinger, de 6 en 7 met je rechterwijsvinger. Een flinke stap omhoog!' },
+  { id: 'l21', nv: 4, naam: 'Vraagteken en uitroepteken', nieuw: '?!', doel: 60, tip: 'Het vraagteken zit boven de schuine streep. Houd met je linkerpink de Shift ingedrukt. Het uitroepteken zit boven de 1. Houd dan met je rechterpink de Shift ingedrukt.' },
+  { id: 'l22', nv: 4, naam: 'Aanhalingstekens, dubbele punt en streepje', nieuw: "'\":-", doel: 60, tip: 'Deze tekens zitten allemaal rechts, bij je rechterpink. Zie je na een aanhalingsteken niets verschijnen? Typ dan nog een spatie: sommige toetsenborden wachten even.' },
+  { id: 'l23', nv: 4, naam: 'Echte zinnen', nieuw: '', doel: 65, tip: 'Een zin begint met een hoofdletter. Hij eindigt met een punt, vraagteken of uitroepteken.' },
+  { id: 'l24', nv: 5, naam: '4, 5, 6 en 7', nieuw: '4567', doel: 45, tip: 'De 4 en 5 typ je met je linkerwijsvinger. De 6 en 7 typ je met je rechterwijsvinger. Een flinke stap omhoog!' },
   { id: 'l25', nv: 5, naam: '3 en 8', nieuw: '38', doel: 48, tip: 'De 3 is voor je linkermiddelvinger, de 8 voor je rechtermiddelvinger.' },
   { id: 'l26', nv: 5, naam: '2 en 9', nieuw: '29', doel: 50, tip: 'De 2 is voor je linkerringvinger, de 9 voor je rechterringvinger.' },
   { id: 'l27', nv: 5, naam: '1 en 0', nieuw: '10', doel: 52, tip: 'De 1 is voor je linkerpink, de 0 voor je rechterpink.' },
@@ -71,7 +71,7 @@ const LESSEN = [
   { id: 'l30', nv: 6, naam: 'Lange woorden', nieuw: '', doel: 80, tip: 'Lange woorden: blijf rustig en regelmatig typen.' },
   { id: 'l31', nv: 6, naam: 'Zinnen in een vast ritme', nieuw: '', doel: 85, tip: 'Typ in een rustig, gelijk tempo. Liever goed dan snel: snelheid komt vanzelf.' },
   { id: 'l32', nv: 6, naam: 'Korte teksten', nieuw: '', doel: 90, tip: 'Een hele tekst achter elkaar. Kijk naar het scherm, niet naar je handen.' },
-  { id: 'l33', nv: 7, naam: '@, #, & en haakjes', nieuw: '@#&()', doel: 70, tip: 'Het apenstaartje heb je nodig voor e-mailadressen: Shift + 2.' },
+  { id: 'l33', nv: 7, naam: '@, #, & en haakjes', nieuw: '@#&()', doel: 70, tip: 'Het apenstaartje heb je nodig voor e-mailadressen: Shift en de 2.' },
   { id: 'l34', nv: 7, naam: 'Rekentekens', nieuw: '%+=*_', doel: 70, tip: 'Plus en is-gelijk zitten rechtsboven, procent boven de 5 en het sterretje boven de 8.' },
   { id: 'l35', nv: 7, naam: 'Sneltoetsen', nieuw: '', doel: 0, sneltoets: true, tip: 'Met sneltoetsen werk je veel sneller in Word, Google Docs en op je Chromebook. Houd Ctrl ingedrukt (op een Mac: Cmd) en tik de letter.' },
   { id: 'l36', nv: 7, naam: 'Een nette e-mail', nieuw: '\n', doel: 80, tip: 'Een e-mail heeft een aanhef, een paar zinnen en een afsluiting. Met Enter begin je een nieuwe regel.' },
@@ -213,7 +213,7 @@ function lesStappen(id) {
 }
 function lesStappenRonde(id, f) {
   const l = LES[id], set = bekend(id), nieuw = [...l.nieuw].filter(c => c !== ' ' && c !== '\n');
-  const n = x => Math.max(25, Math.round(x * (f || 1)));
+  const n = (x, min) => Math.max(min || 25, Math.round(x * (f || 1)));   // eerste stap minstens 40 tekens: genoeg voor de kijkmeter (20 metingen)
   const ws = woordenMet(set), st = [];
   // proefles (ronde 11): kort, ongeveer 6 minuten, zodat een beginner snel een succesmoment heeft
   if (id === 'l1') return [
@@ -222,7 +222,7 @@ function lesStappenRonde(id, f) {
     { soort: 'toets', titel: 'Lestoets', tekst: drill(l.nieuw, 40) }];
   if (l.sneltoets) return [{ soort: 'sneltoets', titel: 'Sneltoetsen', items: schud(SNELTOETSEN) }];
   if (nieuw.length) {
-    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, n(50)) });
+    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, n(50, 40)) });
     if (nieuw.length > 2) st.push({ soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, n(60)) });
   }
   if (l.nv <= 3) {
@@ -305,6 +305,8 @@ function kiesStem() { try { const v = speechSynthesis.getVoices(); STEM = v.find
 try { speechSynthesis.onvoiceschanged = kiesStem; kiesStem(); } catch (e) { }
 // voorlezen met de stem Aoede (aoede.js, via de server van Op Niveau); lukt dat niet, dan de stem van het apparaat.
 // alleenApparaat: tekst met iets persoonlijks (zoals de naam van het kind) gaat nooit naar de server.
+// uitspraak voor de stem (Sander 15-12): op het scherm staat de toetsnaam, de stem zegt het hele woord
+const uitspraak = t => String(t).replace(/\bCtrl\b/g, 'Control').replace(/\bCmd\b/g, 'Command');
 function zeg(t, alleenApparaat) { if (!S.stem) return;
   if (!alleenApparaat && typeof aoedeLees === 'function') { aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); return; }
   try { aoedeStop(); } catch (e) { } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'nl-NL'; if (STEM) u.voice = STEM; u.rate = .92; speechSynthesis.speak(u); } catch (e) { } }

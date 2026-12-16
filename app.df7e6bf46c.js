@@ -1,4 +1,4 @@
-const BOUW = 'e514e36c7c';
+const BOUW = 'df7e6bf46c';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -144,9 +144,9 @@ function opnKnop(scherm, reclame) {
     if (al && opnNaKoppelen()) return;   // al gekoppeld: meteen terug
     if (!al && typeof go === 'function') { setTimeout(() => go('gezinKoppel'), 0); return; }
   }
-  if (OPN_APP) {
+  if (OPN_SCHIL) {
     // de voorpagina en het koopscherm van een vak (met prijzen en aanmelden) horen niet in de winkel-app: terug naar alle vakken
-    if (reclame === undefined ? (scherm === 'voorpagina' || scherm === 'kopen') : reclame) { location.replace(OPN_START); return; }
+    if (reclame === undefined ? (scherm === 'voorpagina' || scherm === 'kopen') : reclame) { location.replace(opnStartUrl()); return; }
     // winkelregels: geen links naar prijzen, het ouderportaal of aanmelden, ook niet in het menu of de voettekst
     document.querySelectorAll('a[href]').forEach(l => { if (/prijzen|account\.html|aanmelden|kopen/.test(l.getAttribute('href') || '')) l.style.display = 'none'; });
   }
@@ -198,6 +198,33 @@ globalThis.OPN_GROEP = (() => { try {
   const q = new URLSearchParams(location.search).get('groep'), n = +(q || sessionStorage.getItem('opn-groep') || 0);
   if (n >= 3 && n <= 14) { if (q) sessionStorage.setItem('opn-groep', String(n)); return n; }
 } catch (e) { } return 0; })();
+
+// In de app (winkel-app of het startscherm van op-niveau.nl/app) leidt niets naar buiten: geen andere sites, geen prijzen,
+// aanmelden, sociale media of winkels. Alleen links binnen dit scherm, bestanden die de app zelf maakt (blob:/data:)
+// en de knop terug naar alle vakken mogen. Ook wat later op het scherm komt, wordt meteen nagekeken.
+(function opnLinkWacht() {
+  if (typeof OPN_SCHIL === 'undefined' || !OPN_SCHIL || typeof document === 'undefined') return;
+  const magLink = h => {
+    if (!h || /^(#|javascript:|blob:|data:)/i.test(h)) return true;
+    let u; try { u = new URL(h, location.href); } catch (e) { return false; }
+    if (u.origin === location.origin && u.pathname === location.pathname) return true;
+    try { const s = new URL(opnStartUrl(), location.href); return u.origin === s.origin && u.pathname === s.pathname; } catch (e) { return false; }
+  };
+  const ruim = () => document.querySelectorAll('a[href]').forEach(a => {
+    if (a.id !== 'opnAlle' && a.style.display !== 'none' && !magLink(a.getAttribute('href'))) a.style.display = 'none';
+  });
+  const begin = () => {
+    const st = document.createElement('style'); st.textContent = '.voettekst{display:none!important}';
+    (document.head || document.documentElement).appendChild(st);
+    ruim(); if (document.body) new MutationObserver(ruim).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin); else begin();
+  document.addEventListener('click', e => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (a && a.id !== 'opnAlle' && !magLink(a.getAttribute('href'))) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  const open = window.open; window.open = function (u) { return magLink(String(u || '')) ? open.apply(window, arguments) : null; };
+})();
 
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
@@ -471,7 +498,7 @@ const SPECIAAL_A = ['mail naar juf@school.nl', 'mijn adres is sem@voorbeeld.nl',
 const SPECIAAL_B = ['3 + 4 = 7', '10 * 2 = 20', '50% korting', '9 + 1 = 10', 'mijn_werkstuk_v2', '100% zeker', '7 * 8 = 56', '25% van 80 = 20', '12 + 13 = 25', 'naam_klas_datum'];
 
 const MAILS = [
-  'Beste juf Ellen,\nIk ben morgen ziek en kan niet naar school komen. Wilt u mijn huiswerk naar mij mailen?\nMet vriendelijke groet,\nSem',
+  'Beste juf Ellen,\nIk ben ziek en kan vandaag niet naar school komen. Wilt u mijn huiswerk naar mij mailen?\nMet vriendelijke groet,\nSem',
   'Beste meneer De Vries,\nIn de bijlage stuur ik mijn werkstuk over de Tweede Wereldoorlog. Ik hoor graag wat u ervan vindt.\nMet vriendelijke groet,\nNoor Jansen',
   'Hallo Fleur,\nZullen we zaterdag samen naar de bibliotheek gaan? Ik kan om 2 uur bij jou zijn.\nGroetjes,\nLisa',
   'Beste mevrouw Bakker,\nIk wil graag meedoen met de schoolkrant. Ik schrijf graag verhalen en ik kan goed typen.\nMet vriendelijke groet,\nDaan',
@@ -510,7 +537,7 @@ const TEKSTEN = [
 TEKSTEN.push(
   // ---- niveau 6, basisschool ----
   { nv: 6, titel: 'De nieuwe hond', tekst: 'Sinds zaterdag hebben we een hond. Hij heet Bram en hij is nog maar tien weken oud. Bram slaapt in een mand naast de verwarming. Elke ochtend laten we hem uit in het park. Hij rent achter alles aan wat beweegt, zelfs achter blaadjes.' },
-  { nv: 6, titel: 'Pannenkoekendag', tekst: 'Op vrijdag bakken we pannenkoeken met de klas. Iedereen neemt iets mee: meel, eieren, melk of stroop. De meester bakt en wij dekken de tafels. Sommige kinderen eten er drie, anderen maar een. Na afloop ruimen we samen alles op.' },
+  { nv: 6, titel: 'Pannenkoekendag', tekst: 'Op vrijdag bakken we pannenkoeken met de klas. Iedereen neemt iets mee: meel, eieren, melk of stroop. De meester bakt en wij dekken de tafels. Sommige kinderen eten er drie, anderen maar eentje. Na afloop ruimen we samen alles op.' },
   { nv: 6, titel: 'Sneeuw', tekst: 'Toen we vanochtend wakker werden, lag alles wit. Op straat lag een dikke laag sneeuw. Mijn broertje en ik trokken snel onze laarzen aan. We maakten een sneeuwpop met een wortel als neus. Na een uur hadden we koude handen, maar we wilden niet naar binnen.' },
   { nv: 6, titel: 'Een spreekbeurt over de egel', tekst: 'Voor mijn spreekbeurt koos ik de egel. Een egel heeft wel duizenden stekels op zijn rug. Als hij bang is, rolt hij zich op tot een bal. In de winter slaapt hij in een hoop bladeren. Je kunt egels helpen door een hoekje van je tuin wild te laten.' },
   { nv: 6, titel: 'Naar de tandarts', tekst: 'Vandaag moest ik naar de tandarts. Ik was een beetje zenuwachtig. De tandarts keek in mijn mond met een klein spiegeltje. Ze telde mijn tanden en kiezen. Alles zag er goed uit, zei ze. Wel moet ik langer poetsen, twee keer per dag twee minuten.' },
@@ -539,7 +566,7 @@ TEKSTEN.push(
   { nv: 7, titel: 'Een goede vriend', tekst: 'Wat maakt iemand een goede vriend? Volgens onze klas: iemand die luistert, eerlijk is en je helpt als het tegenzit. Een goede vriend lacht niet om je, maar met je. En als je ruzie hebt, praat je het samen uit. Dat is niet altijd makkelijk, maar wel belangrijk.' },
   { nv: 7, titel: 'De zonnepanelen', tekst: 'Op het dak van onze school liggen sinds kort zonnepanelen. Ze maken stroom van zonlicht. Op een zonnige dag maken ze meer stroom dan de school gebruikt. Op een scherm in de hal kunnen we zien hoeveel stroom er die dag is opgewekt.' },
   { nv: 7, titel: 'Een boekbespreking', tekst: 'Mijn boek gaat over een meisje dat in een vuurtoren woont. Op een dag vindt ze een fles met een brief erin. Samen met haar vriend probeert ze uit te zoeken wie de brief heeft geschreven. Het boek is spannend en grappig tegelijk. Ik geef het vier sterren.' },
-  { nv: 7, titel: 'Het tosti-apparaat', tekst: 'Een tosti maken is niet moeilijk. Leg een plak kaas en een plak ham tussen twee boterhammen. Zet het apparaat aan en wacht tot het lampje uit gaat. Leg de tosti erin en sluit de klep. Na een paar minuten is de kaas gesmolten. Pas op: het apparaat is heet!' },
+  { nv: 7, titel: 'Het tosti-apparaat', tekst: 'Een tosti maken is niet moeilijk. Leg een plak kaas en een plak ham tussen twee boterhammen. Zet het apparaat aan en wacht tot het lampje uitgaat. Leg de tosti erin en sluit de klep. Na een paar minuten is de kaas gesmolten. Pas op: het apparaat is heet!' },
   { nv: 7, titel: 'Een dagje dierentuin', tekst: 'In de dierentuin begonnen we bij de olifanten. Een jong olifantje speelde met een bal in het water. Daarna keken we bij de zeeleeuwen, die net vis kregen. Het leukst vond ik de apen. Eentje deed precies na wat mijn vader deed. Iedereen moest lachen.' },
   { nv: 7, titel: 'Vragen voor de quiz', tekst: 'Voor de klassenquiz bedachten we tien vragen. Hoeveel poten heeft een spin? Wat is de hoofdstad van Frankrijk? Welke kleur krijg je als je blauw en geel mengt? Elke groep kreeg een bel. Wie het eerst belde, mocht antwoord geven. Groep rood won met 8 punten.' },
   { nv: 7, titel: 'Mijn opa vertelt', tekst: 'Mijn opa vertelt vaak over vroeger. Toen hij klein was, hadden ze thuis nog geen televisie. Na school speelde hij buiten tot het donker werd. Brieven schreef hij met een pen, en een telefoongesprek naar het buitenland was heel duur. Nu belt hij me gewoon met video.' },
@@ -562,7 +589,7 @@ TEKSTEN.push(
   { nv: 7, vo: true, titel: 'Een verslag van een proef', tekst: 'Een verslag van een proef heeft een vaste opbouw: onderzoeksvraag, hypothese, werkwijze, resultaten en conclusie. Schrijf de werkwijze zo op dat een ander de proef precies kan herhalen. Zet de resultaten in een tabel of grafiek. In de conclusie beantwoord je de onderzoeksvraag.' },
   { nv: 7, vo: true, titel: 'Samenwerken in een groep', tekst: 'Bij een groepsopdracht werkt het goed om meteen taken te verdelen. Spreek af wie wat doet en wanneer het af moet. Gebruik een gedeeld document, zodat iedereen kan zien hoe ver de anderen zijn. Gaat iets mis? Bespreek het op tijd met elkaar of met de docent.' },
   { nv: 7, vo: true, titel: 'Een klacht indienen', tekst: 'Heb je iets gekocht dat al snel kapot ging? Dan mag je klagen bij de winkel. Neem de bon mee en leg rustig uit wat er mis is. Helpt de winkel je niet, stuur dan een e-mail met een duidelijke beschrijving en een foto. Bewaar een kopie van alles wat je verstuurt.' },
-  { nv: 7, vo: true, titel: 'Duurzaam reizen', tekst: 'Wie op vakantie gaat, kan kiezen hoe hij reist. De trein stoot per persoon veel minder broeikasgas uit dan het vliegtuig. Voor korte afstanden is de fiets nog beter. Lukt vliegen niet te vermijden? Kies dan voor een rechtstreekse vlucht en blijf liever wat langer op je bestemming.' },
+  { nv: 7, vo: true, titel: 'Duurzaam reizen', tekst: 'Wie op vakantie gaat, kan kiezen hoe hij reist. De trein stoot per persoon veel minder broeikasgas uit dan het vliegtuig. Voor korte afstanden is de fiets nog beter. Lukt het niet om vliegen te vermijden? Kies dan voor een rechtstreekse vlucht en blijf liever wat langer op je bestemming.' },
   { nv: 7, vo: true, titel: 'Een sollicitatiegesprek', tekst: 'Bereid een sollicitatiegesprek goed voor. Zoek op wat het bedrijf doet en bedenk waarom je daar wilt werken. Oefen antwoorden op vragen als: wat zijn je sterke punten? Kom op tijd, geef een stevige hand en kijk de ander aan. Stel aan het eind zelf ook een vraag.' },
 );
 // Luistertypen: korte zinnen, alleen woorden die een kind van groep 6 kan spellen; geen namen met lastige spelling
@@ -570,7 +597,7 @@ const LUISTER_EXTRA = [
   'Mijn broer speelt op het plein.', 'Wij eten vanavond soep.', 'De bus komt om acht uur.', 'Ik lees graag een strip.', 'De bakker bakt vers brood.',
   'Het gras is nat van de regen.', 'Waar ligt mijn gum?', 'Morgen gaan we naar het bos.', 'De kat slaapt op de bank.', 'Mag ik een stukje kaas?',
   'Wat is jouw lievelingskleur?', 'We spelen voetbal in de pauze.', 'De juf leest een verhaal voor.', 'Op zaterdag ga ik naar de markt.', 'Mijn fiets heeft een lekke band.',
-  'Het is tijd om naar bed te gaan.', 'Ik heb mijn huiswerk af.', 'De vogels vliegen naar het zuiden.', 'Zet je naam boven het blad.', 'Wie heeft mijn pen gezien?',
+  'Het is tijd om naar bed te gaan.', 'Ik heb mijn huiswerk af.', 'De vogels vliegen naar het zuiden.', 'Zet je naam bovenaan je blad.', 'Wie heeft mijn pen gezien?',
   'De winkel gaat om negen uur open.', 'We maken een tekening van een huis.', 'Hoeveel kost dit boek?', 'Mijn oma woont in een dorp.', 'De trein heeft vertraging.',
   'Doe je jas maar aan, het is koud.', 'Ik drink een glas melk.', 'De boer melkt de koeien.', 'Na school ga ik naar zwemles.', 'Het water in de zee is zout.',
 ];
@@ -613,7 +640,7 @@ const EXAMENTEKSTEN = {
   B: [
     { titel: 'Het voetbaltoernooi', tekst: 'Zaterdag deden 12 teams mee aan het voetbaltoernooi van de club. Elke wedstrijd duurde 15 minuten. Ons team won 3 keer en speelde 1 keer gelijk. In de finale stonden we na 10 minuten met 2-1 achter, maar vlak voor het einde scoorden we nog 2 keer. We wonnen met 3-2!' },
     { titel: 'De klassenreis', tekst: 'Op dinsdag vertrekt de bus om 8.15 uur van het schoolplein. Neem een lunchpakket, een regenjas en goede schoenen mee. We fietsen 25 kilometer door het bos en logeren 2 nachten in een kampeerboerderij. Donderdag zijn we rond 16.00 uur weer terug op school.' },
-    { titel: 'Sparen voor een fiets', tekst: 'Daan wil een nieuwe fiets. Die kost 240 euro. Hij heeft al 95 euro op zijn spaarrekening. Elke week krijgt hij 5 euro zakgeld, en met de krantenwijk verdient hij 15 euro per week. Als hij alles spaart, heeft hij in ongeveer 7 weken genoeg geld bij elkaar.' },
+    { titel: 'Sparen voor een fiets', tekst: 'Daan wil een nieuwe fiets. Die kost 240 euro. Hij heeft al 95 euro op zijn spaarrekening. Elke week krijgt hij 5 euro zakgeld, en met de krantenwijk verdient hij 15 euro per week. Als hij alles spaart, heeft hij na 8 weken genoeg geld bij elkaar.' },
     { titel: 'De kerstmarkt', tekst: 'Groep 7 en 8 organiseren een kerstmarkt in de aula. Er staan 14 kraampjes met zelfgemaakte kaarten, koekjes en kerststukjes. Een beker warme chocolademelk kost 1 euro. Aan het eind van de avond telden we de opbrengst: 356 euro voor het goede doel van de school.' },
     { titel: 'Een week weerbericht', tekst: 'Maandag wordt het 6 graden met veel wind. Dinsdag en woensdag blijft het droog en schijnt soms de zon, met 8 tot 9 graden. Donderdag komt er regen: op sommige plaatsen valt 20 millimeter. Vanaf vrijdag wordt het kouder. In de nacht kan het vriezen, tot 3 graden onder nul.' },
     { titel: 'De sponsorloop', tekst: 'Bij de sponsorloop liepen 186 kinderen mee. Elk rondje om het park is 800 meter. Lotte liep 9 rondjes en haalde 45 euro op. De hele school liep samen bijna 1400 rondjes. Met het geld kopen we nieuwe spullen voor het schoolplein, zoals een tafeltennistafel en 6 hockeysticks.' },
@@ -631,7 +658,7 @@ const EXAMENTEKSTEN = {
     { titel: 'De klassenkas', tekst: 'Iedere leerling doet 2 euro in de klassenkas voor het eindfeest. Met 28 leerlingen is dat 28 x 2 = 56 euro. De versiering kost 18 euro en het drinken 24 euro. Er blijft dus 56 - 18 - 24 = 14 euro over. Daarvan kopen we een cadeau voor de juf (dat is een geheim!).' },
     { titel: 'Een korte handleiding', tekst: 'Zo maak je een nieuw document: open het programma, klik op Bestand en kies Nieuw. Geef het een duidelijke naam, bijvoorbeeld werkstuk_walvissen_v1. Sla je werk vaak op met Ctrl + S. Wil je een woord dikgedrukt maken? Selecteer het en druk op Ctrl + B. Handig, toch?' },
     { titel: 'Het sportverslag', tekst: 'Uitslag schoolhockey (zaterdag): Groep 7A - Groep 7B werd 4-2. Topscorer was Noor met 3 doelpunten (& 1 assist). In de tweede helft regende het hard, maar beide teams bleven sportief. De volgende wedstrijd is op 18 maart om 10.30 uur. Kom je ook kijken? Neem een paraplu mee!' },
-    { titel: 'Een uitnodiging', tekst: 'Uitnodiging! Op vrijdag 21 juni geven we een afscheidsfeest voor groep 8. Tijd: 19.00 - 22.00 uur. Plaats: de aula van school. Neem iets lekkers mee voor het buffet (geen noten, want 2 kinderen zijn allergisch). Laat voor 14 juni weten of je komt via feest@voorbeeldschool.nl.' },
+    { titel: 'Een uitnodiging', tekst: 'Uitnodiging! Op vrijdag 21 juni geven we een afscheidsfeest voor groep 8. Tijd: 19.00 - 22.00 uur. Plaats: de aula van school. Neem iets lekkers mee voor het buffet (geen noten, want 2 kinderen zijn allergisch). Laat uiterlijk 14 juni weten of je komt via feest@voorbeeldschool.nl.' },
     { titel: 'Een proef met water', tekst: 'Proef: hoe snel smelt ijs? Leg 3 ijsblokjes van 20 gram op 3 plekken: in de zon, in de schaduw en in de koelkast. Kijk elke 10 minuten. Noteer de tijd in een tabel, bijvoorbeeld zon = 25 min. Voorspelling: in de zon smelt het ijs het snelst (want daar is het het warmst).' },
     { titel: 'Een bericht aan de klas', tekst: 'Hoi allemaal! Morgen hebben we de 1e les van het project #duurzaam. Neem een lege pot of fles mee (schoon graag). We gaan er een plantenbak van maken. Vergeet ook je gymspullen niet: gym is om 13.15 uur. Vragen? Stuur een berichtje naar de juf of naar mij. Groetjes, Sem :-)' },
     { titel: 'De schoolbieb', tekst: 'Nieuw in de schoolbieb: 45 boeken voor groep 6 tot en met 8 (strips, informatieboeken & spannende verhalen). Lenen kan op maandag en donderdag in de grote pauze. Je mag 2 boeken tegelijk meenemen, voor 14 dagen. Lever je te laat in? Dan krijg je een herinnering, geen boete.' },
@@ -704,26 +731,26 @@ const LESSEN = [
   { id: 'l2', nv: 1, naam: 'd en k', nieuw: 'dk', doel: 24, tip: 'Je middelvingers liggen naast je wijsvingers, op de d en de k.' },
   { id: 'l3', nv: 1, naam: 's en l', nieuw: 'sl', doel: 26, tip: 'Je ringvingers liggen op de s en de l.' },
   { id: 'l4', nv: 1, naam: 'a en ;', nieuw: 'a;', doel: 28, tip: 'Je pinken liggen op de a en de puntkomma. Nu liggen al je vingers op de thuisrij.' },
-  { id: 'l5', nv: 1, naam: 'g en h', nieuw: 'gh', doel: 30, tip: 'Je wijsvingers schuiven een stapje naar het midden voor de g en de h. Daarna gaan ze terug naar f en j.' },
+  { id: 'l5', nv: 1, naam: 'g en h', nieuw: 'gh', doel: 30, tip: 'Je wijsvingers schuiven een stapje naar het midden. Daar liggen de g en de h. Daarna gaan ze terug naar de f en de j.' },
   { id: 'l6', nv: 1, naam: 'Herhaling thuisrij', nieuw: '', doel: 34, tip: 'Alle letters van de thuisrij door elkaar, en de eerste woorden.' },
   { id: 'l7', nv: 2, naam: 'e en i', nieuw: 'ei', doel: 34, tip: 'De e typ je met je linkermiddelvinger, de i met je rechtermiddelvinger. Een klein stapje omhoog.' },
-  { id: 'l8', nv: 2, naam: 'r en u', nieuw: 'ru', doel: 36, tip: 'De r en de u zijn voor je wijsvingers, schuin boven de f en de j.' },
+  { id: 'l8', nv: 2, naam: 'r en u', nieuw: 'ru', doel: 36, tip: 'De r en de u zijn voor je wijsvingers. Ze liggen schuin boven de f en de j.' },
   { id: 'l9', nv: 2, naam: 't en o', nieuw: 'to', doel: 38, tip: 'De t is voor je linkerwijsvinger, de o voor je rechterringvinger.' },
   { id: 'l10', nv: 2, naam: 'w en p', nieuw: 'wp', doel: 40, tip: 'De w typ je met je linkerringvinger, de p met je rechterpink.' },
   { id: 'l11', nv: 2, naam: 'q en y', nieuw: 'qy', doel: 40, tip: 'De q is voor je linkerpink, de y voor je rechterwijsvinger. Ze komen niet zo vaak voor.' },
   { id: 'l12', nv: 2, naam: 'Herhaling bovenste rij', nieuw: '', doel: 45, tip: 'Thuisrij en bovenste rij samen. Zo kun je al heel veel woorden typen.' },
-  { id: 'l13', nv: 3, naam: 'n en m', nieuw: 'nm', doel: 45, tip: 'De n en de m zijn voor je rechterwijsvinger, onder de j.' },
-  { id: 'l14', nv: 3, naam: 'v en b', nieuw: 'vb', doel: 48, tip: 'De v en de b zijn voor je linkerwijsvinger, onder de f en de g.' },
+  { id: 'l13', nv: 3, naam: 'n en m', nieuw: 'nm', doel: 45, tip: 'De n en de m zijn voor je rechterwijsvinger. Ze liggen onder de h en de j.' },
+  { id: 'l14', nv: 3, naam: 'v en b', nieuw: 'vb', doel: 48, tip: 'De v en de b zijn voor je linkerwijsvinger. Ze liggen onder de f en de g.' },
   { id: 'l15', nv: 3, naam: 'c en de komma', nieuw: 'c,', doel: 50, tip: 'De c typ je met je linkermiddelvinger, de komma met je rechtermiddelvinger. Na een komma komt een spatie.' },
   { id: 'l16', nv: 3, naam: 'x en de punt', nieuw: 'x.', doel: 50, tip: 'De x is voor je linkerringvinger, de punt voor je rechterringvinger.' },
   { id: 'l17', nv: 3, naam: 'z en /', nieuw: 'z/', doel: 52, tip: 'De z is voor je linkerpink, de schuine streep voor je rechterpink.' },
   { id: 'l18', nv: 3, naam: 'Herhaling alle letters', nieuw: '', doel: 60, tip: 'Alle letters van het alfabet. Knap!' },
   { id: 'l19', nv: 4, naam: 'Hoofdletters met de rechterhand', nieuw: 'YUIOPHJKLNM', doel: 55, tip: 'Hoofdletter met je rechterhand? Houd met je linkerpink de linker-Shift ingedrukt.' },
   { id: 'l20', nv: 4, naam: 'Hoofdletters met de linkerhand', nieuw: 'QWERTASDFGZXCVB', doel: 58, tip: 'Hoofdletter met je linkerhand? Houd met je rechterpink de rechter-Shift ingedrukt. Altijd de Shift van de andere hand.' },
-  { id: 'l21', nv: 4, naam: 'Vraagteken en uitroepteken', nieuw: '?!', doel: 60, tip: 'Het vraagteken zit boven de /. Houd met je linkerpink de Shift ingedrukt. Het uitroepteken zit boven de 1. Houd dan met je rechterpink de Shift ingedrukt.' },
-  { id: 'l22', nv: 4, naam: 'Aanhalingstekens, dubbele punt en streepje', nieuw: "'\":-", doel: 60, tip: 'Deze tekens zitten allemaal rechts, bij je rechterpink. Zie je na \' of " niets verschijnen? Typ dan nog een spatie: sommige toetsenborden wachten even.' },
-  { id: 'l23', nv: 4, naam: 'Echte zinnen', nieuw: '', doel: 65, tip: 'Een zin begint met een hoofdletter en eindigt met een punt, vraagteken of uitroepteken.' },
-  { id: 'l24', nv: 5, naam: '4, 5, 6 en 7', nieuw: '4567', doel: 45, tip: 'De 4 en 5 typ je met je linkerwijsvinger, de 6 en 7 met je rechterwijsvinger. Een flinke stap omhoog!' },
+  { id: 'l21', nv: 4, naam: 'Vraagteken en uitroepteken', nieuw: '?!', doel: 60, tip: 'Het vraagteken zit boven de schuine streep. Houd met je linkerpink de Shift ingedrukt. Het uitroepteken zit boven de 1. Houd dan met je rechterpink de Shift ingedrukt.' },
+  { id: 'l22', nv: 4, naam: 'Aanhalingstekens, dubbele punt en streepje', nieuw: "'\":-", doel: 60, tip: 'Deze tekens zitten allemaal rechts, bij je rechterpink. Zie je na een aanhalingsteken niets verschijnen? Typ dan nog een spatie: sommige toetsenborden wachten even.' },
+  { id: 'l23', nv: 4, naam: 'Echte zinnen', nieuw: '', doel: 65, tip: 'Een zin begint met een hoofdletter. Hij eindigt met een punt, vraagteken of uitroepteken.' },
+  { id: 'l24', nv: 5, naam: '4, 5, 6 en 7', nieuw: '4567', doel: 45, tip: 'De 4 en 5 typ je met je linkerwijsvinger. De 6 en 7 typ je met je rechterwijsvinger. Een flinke stap omhoog!' },
   { id: 'l25', nv: 5, naam: '3 en 8', nieuw: '38', doel: 48, tip: 'De 3 is voor je linkermiddelvinger, de 8 voor je rechtermiddelvinger.' },
   { id: 'l26', nv: 5, naam: '2 en 9', nieuw: '29', doel: 50, tip: 'De 2 is voor je linkerringvinger, de 9 voor je rechterringvinger.' },
   { id: 'l27', nv: 5, naam: '1 en 0', nieuw: '10', doel: 52, tip: 'De 1 is voor je linkerpink, de 0 voor je rechterpink.' },
@@ -732,7 +759,7 @@ const LESSEN = [
   { id: 'l30', nv: 6, naam: 'Lange woorden', nieuw: '', doel: 80, tip: 'Lange woorden: blijf rustig en regelmatig typen.' },
   { id: 'l31', nv: 6, naam: 'Zinnen in een vast ritme', nieuw: '', doel: 85, tip: 'Typ in een rustig, gelijk tempo. Liever goed dan snel: snelheid komt vanzelf.' },
   { id: 'l32', nv: 6, naam: 'Korte teksten', nieuw: '', doel: 90, tip: 'Een hele tekst achter elkaar. Kijk naar het scherm, niet naar je handen.' },
-  { id: 'l33', nv: 7, naam: '@, #, & en haakjes', nieuw: '@#&()', doel: 70, tip: 'Het apenstaartje heb je nodig voor e-mailadressen: Shift + 2.' },
+  { id: 'l33', nv: 7, naam: '@, #, & en haakjes', nieuw: '@#&()', doel: 70, tip: 'Het apenstaartje heb je nodig voor e-mailadressen: Shift en de 2.' },
   { id: 'l34', nv: 7, naam: 'Rekentekens', nieuw: '%+=*_', doel: 70, tip: 'Plus en is-gelijk zitten rechtsboven, procent boven de 5 en het sterretje boven de 8.' },
   { id: 'l35', nv: 7, naam: 'Sneltoetsen', nieuw: '', doel: 0, sneltoets: true, tip: 'Met sneltoetsen werk je veel sneller in Word, Google Docs en op je Chromebook. Houd Ctrl ingedrukt (op een Mac: Cmd) en tik de letter.' },
   { id: 'l36', nv: 7, naam: 'Een nette e-mail', nieuw: '\n', doel: 80, tip: 'Een e-mail heeft een aanhef, een paar zinnen en een afsluiting. Met Enter begin je een nieuwe regel.' },
@@ -874,7 +901,7 @@ function lesStappen(id) {
 }
 function lesStappenRonde(id, f) {
   const l = LES[id], set = bekend(id), nieuw = [...l.nieuw].filter(c => c !== ' ' && c !== '\n');
-  const n = x => Math.max(25, Math.round(x * (f || 1)));
+  const n = (x, min) => Math.max(min || 25, Math.round(x * (f || 1)));   // eerste stap minstens 40 tekens: genoeg voor de kijkmeter (20 metingen)
   const ws = woordenMet(set), st = [];
   // proefles (ronde 11): kort, ongeveer 6 minuten, zodat een beginner snel een succesmoment heeft
   if (id === 'l1') return [
@@ -883,7 +910,7 @@ function lesStappenRonde(id, f) {
     { soort: 'toets', titel: 'Lestoets', tekst: drill(l.nieuw, 40) }];
   if (l.sneltoets) return [{ soort: 'sneltoets', titel: 'Sneltoetsen', items: schud(SNELTOETSEN) }];
   if (nieuw.length) {
-    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, n(50)) });
+    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, n(50, 40)) });
     if (nieuw.length > 2) st.push({ soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, n(60)) });
   }
   if (l.nv <= 3) {
@@ -966,6 +993,8 @@ function kiesStem() { try { const v = speechSynthesis.getVoices(); STEM = v.find
 try { speechSynthesis.onvoiceschanged = kiesStem; kiesStem(); } catch (e) { }
 // voorlezen met de stem Aoede (aoede.js, via de server van Op Niveau); lukt dat niet, dan de stem van het apparaat.
 // alleenApparaat: tekst met iets persoonlijks (zoals de naam van het kind) gaat nooit naar de server.
+// uitspraak voor de stem (Sander 15-12): op het scherm staat de toetsnaam, de stem zegt het hele woord
+const uitspraak = t => String(t).replace(/\bCtrl\b/g, 'Control').replace(/\bCmd\b/g, 'Command');
 function zeg(t, alleenApparaat) { if (!S.stem) return;
   if (!alleenApparaat && typeof aoedeLees === 'function') { aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); return; }
   try { aoedeStop(); } catch (e) { } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'nl-NL'; if (STEM) u.voice = STEM; u.rate = .92; speechSynthesis.speak(u); } catch (e) { } }
@@ -1107,7 +1136,22 @@ function checkMedailles() {
 // Een melding gaat als event mee met de gewone opslag in de ouderomgeving (alleen als de app gekoppeld is).
 // Geen vrije tekst, geen persoonsgegevens: alleen de tekst, de les en de reden.
 const MELD_REDENEN = [['taal', 'Er staat een spelfout in de tekst'], ['teken', 'Er staat een teken in dat ik nog niet geleerd heb'], ['uitleg', 'De uitleg over de vingers klopt niet'], ['anders', 'Iets anders klopt niet']];
-const meldKan = () => !!(S && S.gezin);
+const meldKan = () => true;   // sinds 14-12 voor iedereen, ook zonder koppeling
+// vraagcode van een tekst: 'ty:' + korte hash, zodat meldingen over dezelfde tekst in het maandrapport samenkomen
+function meldCode(t) { t = String(t || ''); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return 'ty:' + (h >>> 0).toString(36); }
+// Meldknop zonder koppeling (Sander 14-12-2026, thread 20): voor elk kind en elke ouder, ook in de demo. Gekoppeld gaat
+// de melding zoals altijd mee met de opslag; zonder koppeling anoniem naar de server. Geen tekstveld, geen account,
+// niets wat het kind intypt: alleen app, vraagcode, vaste reden en de vraag zoals de app hem toonde.
+function meldAnoniem(m) {
+  const basis = (typeof GEZIN !== 'undefined' && GEZIN && GEZIN.url) ? GEZIN.url.replace(/\/$/, '') : 'https://pgdnappzbdlukhtjpkhk.supabase.co';
+  const d = { actie: 'melding', app: typeof GEZIN_APP !== 'undefined' ? GEZIN_APP : (typeof GEZIN !== 'undefined' && GEZIN && GEZIN.app) || 'onbekend' };
+  ['vc', 'sj', 'ld', 'niv', 'reden', 'vraag', 'opties'].forEach(k => { if (m[k] != null && m[k] !== '') d[k] = String(m[k]); });
+  try { fetch(basis + '/functions/v1/teller', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d), keepalive: true }).catch(() => {}); } catch (e) {}
+}
+function meldVerstuur(e) {
+  if (typeof S !== 'undefined' && S && S.gezin && typeof gezinEvent === 'function') { gezinEvent(e); if (typeof bewaar === 'function') bewaar(); }
+  else meldAnoniem(e);
+}
 function meldKnop(houder, tekst, waar) {
   if (!meldKan() || !houder) return;
   const v = document.createElement('div'); v.className = 'meldvak';
@@ -1118,7 +1162,7 @@ function meldKnop(houder, tekst, waar) {
     v.querySelector('.meldterug').onclick = dicht;
     v.querySelector('.meldstuur').onclick = () => {
       const r = v.querySelector('input[name="meldReden"]:checked');
-      gezinEvent({ t: 'melding', ld: waar || '', reden: r ? r.value : 'taal', vraag: String(tekst || '').slice(0, 400) }); bewaar();
+      meldVerstuur({ t: 'melding', vc: meldCode(tekst), ld: waar || '', reden: r ? r.value : 'taal', vraag: String(tekst || '').slice(0, 400) });
       v.innerHTML = '<p class="klein zacht" style="margin:0">Dank je! We kijken deze tekst na.</p>';
     };
   };
@@ -1433,7 +1477,7 @@ function opWegNaarB() {
   const b = DIPLOMAS.find(d => d.id === 'B'), rec = S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : 0;
   const kn = (typeof echtOpen === 'function' && echtOpen() ? '<button class="knop zacht" id="wegEcht">Echt typen</button>' : '') + (typeof luisterOpen === 'function' && luisterOpen() ? '<button class="knop zacht" id="wegLuister">Luistertypen</button>' : '');
   setTimeout(() => { const e = document.getElementById('wegEcht'), l = document.getElementById('wegLuister'); if (e) e.onclick = () => go('echt'); if (l) l.onclick = () => go('luister'); }, 0);
-  return '<div class="kaart"><span class="eyebrow">' + tg('Op weg naar diploma B', 'Op weg naar certificaat B') + '</span><p style="margin:6px 0 8px">' + (rec ? 'Je record is <b>' + rec + '</b> aanslagen per minuut. ' : '') + 'Voor ' + tg('diploma', 'certificaat') + ' B typ je ' + dpApm(b) + ' aanslagen per minuut met ' + b.nk + '% goed. Doe naast je lessen elke week één keer Echt typen of luistertypen: zo oefen je typen zoals in het echt.</p>' + (kn ? '<div class="rij">' + kn + '</div>' : '') + '</div>';
+  return '<div class="kaart"><span class="eyebrow">' + tg('Op weg naar diploma B', 'Op weg naar certificaat B') + '</span><p style="margin:6px 0 8px">' + (rec ? 'Je record is <b>' + rec + '</b> aanslagen per minuut. ' : '') + 'Voor ' + tg('diploma', 'certificaat') + ' B typ je ' + dpApm(b) + ' aanslagen per minuut met ' + b.nk + '% goed. Doe naast je lessen elke week één keer Echt typen of luistertypen. Zo oefen je typen zoals in het echt.</p>' + (kn ? '<div class="rij">' + kn + '</div>' : '') + '</div>';
 }
 
 // ---------- verbeterronde 4 (11-12): dagdoel en "Echt typen" ----------
@@ -1502,7 +1546,8 @@ function filmsLaden() {
     FILMS = eigen.length ? { lijst: eigen, perLes, perId } : false;
   }).catch(() => { FILMS = false; }).finally(() => {
     filmsLaden.bezig = false;
-    if (FILMS && (SCHERM === 'les' || SCHERM === 'home') && !document.querySelector('.typvak')) go(SCHERM, SCHERM === 'les' ? LES_NU : undefined);
+    // alleen opnieuw tekenen op het lesbegin of het overzicht, nooit tijdens een les of de tussenstand (14-12: kind sprong terug naar het lesbegin)
+    if (FILMS && !document.querySelector('#typ') && ((SCHERM === 'les' && document.querySelector('#lesStart')) || SCHERM === 'home')) go(SCHERM, SCHERM === 'les' ? LES_NU : undefined);
   });
 }
 let LES_NU = null;
@@ -1663,11 +1708,14 @@ if (typeof module !== 'undefined') module.exports = { zcNorm, zcWoorden, zcBevat
    en sturen hem nergens heen. We tellen alleen tekens en woorden. */
 const LUISTER_RONDE = 5, SCHRIJF_SEC = 120;
 // zinnen voor luistertypen: alle tekens moeten bekend zijn; zonder plaatjes (wordt ook in de motortest gecontroleerd)
+// alleen zinnen die je goed kunt horen (nachtcheck 14-12): geen cijfers (hoor je "drie" of "3"?),
+// geen dubbele punt, aanhalingstekens of haakjes (die hoor je niet). Een komma hoor je als korte pauze.
+const luisterHoorbaar = z => !/[0-9:"'()\/@#&]/.test(z);
 function luisterZinnen() {
   const l = laatsteKlaar(); if (!l) return [];
   const set = bekend(l.id), alle = ZINNEN.concat(typeof LUISTER_EXTRA !== 'undefined' ? LUISTER_EXTRA : []);
   const gezien = new Set();   // geen tweelingen (regel 12-12): dezelfde zin uit twee lijsten telt één keer
-  return alle.filter(z => { const k = zinSleutel(z); if (gezien.has(k) || ![...z].every(c => set.has(c))) return false; gezien.add(k); return true; });
+  return alle.filter(z => { const k = zinSleutel(z); if (gezien.has(k) || !luisterHoorbaar(z) || ![...z].every(c => set.has(c))) return false; gezien.add(k); return true; });
 }
 const luisterOpen = () => luisterZinnen().length >= 8;
 // vergelijken per woord; hoofdletters en leestekens tellen mee, dubbele spaties niet
@@ -2034,7 +2082,7 @@ function drieSterren(n) { return '<span class="drie">' + [0, 1, 2].map(i => ster
 function go(s, a, b) {
   s = gezinBlok(s, a); stopTyp(); SCHERM = s; document.querySelectorAll('.feest').forEach(f => f.remove()); try { aoedeStop(); } catch (e) { }
   window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.doelgroep = S.doelgroep || 'po'; profiel(); band('');
-  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, echt: schEcht, luister: schLuister, schrijf: schSchrijf, school: schSchool })[s](a, b); opnKnop(s);
+  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, opfris: schOpfris, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, echt: schEcht, luister: schLuister, schrijf: schSchrijf, school: schSchool })[s](a, b); opnKnop(s);
 }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
@@ -2115,6 +2163,7 @@ function schHome() {
     '<div class="kaart"><span class="eyebrow">Toetsenbord op het scherm</span><p class="klein zacht" style="margin:6px 0 8px">Hoe minder je kijkt, hoe beter je blind leert typen.</p><div class="kiezer" id="hulpkies">' + [['altijd', 'Altijd'], ['pauze', 'Als ik twijfel'], ['nooit', 'Nooit']].map(([k, n]) => '<button class="chip knopje' + (S.hulp === k ? ' aan' : '') + '" data-hulp="' + k + '">' + n + '</button>').join('') + '</div></div>' +
     '</aside></div></div>';
   app().innerHTML = h; filmKnoppen(); filmsLaden();
+  opfrisKaart();
   document.querySelectorAll('[data-les]').forEach(b => b.onclick = () => { piep('tik'); go('les', b.dataset.les); });
   document.querySelectorAll('[data-dipl]').forEach(b => b.onclick = () => go('diploma', b.dataset.dipl));
   document.querySelectorAll('[data-hulp]').forEach(b => b.onclick = () => { S.hulp = b.dataset.hulp; bewaar(); go('home'); });
@@ -2137,7 +2186,7 @@ function schLes(id) {
     return;
   }
   let h = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Niveau ' + nv.nr + ' · ' + esc(nv.naam) + ' · les ' + (l.i + 1) + '</span><h1>' + esc(l.naam) + '</h1></div></div>' +
-    '<div class="kaart lesintro"><p class="groot">' + esc(l.tip) + '</p>' +
+    '<div class="kaart lesintro"><p class="groot">' + esc(l.tip) + ' <button class="chip knopje leesvoor" id="tipVoor" aria-label="Lees de tip voor">🔊 Lees voor</button></p>' +
     (nieuw.length ? '<div class="nieuwe' + (nieuw.length > 4 ? ' veel' : '') + '">' + nieuw.map(c => '<div class="nt"><span class="toets groot ' + VKLEUR[vingerVan(c)] + '">' + (c === '\n' ? 'Enter' : esc(c)) + '</span>' + (nieuw.length > 4 ? '' : '<span class="klein">' + esc(VINGERS[vingerVan(c)]) + (shiftVoor(c) ? ' + Shift' : '') + '</span>') + '</div>').join('') + '</div>' : '') +
     (l.sneltoets ? '' : '<div class="typhulp">' + toetsenbordHTML(l.id === 'l1' ? ['f', 'j', ' '] : nieuw.map(c => TEKEN[c] ? TEKEN[c].k : c)) + handenSVG() + '</div>') +
     (l.id === 'l1' ? '<div class="melding" style="margin-top:12px">Leg je vingers op de thuisrij: links op <b>a s d f</b>, rechts op <b>j k l ;</b>. Je duimen rusten op de spatiebalk. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>' : '') +
@@ -2146,6 +2195,8 @@ function schLes(id) {
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
   const plek = lesPlek(id);
   if (plek) { const k = $('#lesStart'); k.textContent = 'Verder bij stap ' + (plek.n + 1); k.insertAdjacentHTML('afterend', '<button class="knop zacht" id="lesOpnieuw">Opnieuw beginnen</button>'); $('#lesOpnieuw').onclick = () => { lesPlekWeg(); lesStap(id, lesStappen(id), 0); }; }
+  // kwaliteitsronde 14-12: de tip van de les wordt voorgelezen met Aoede
+  const tv = $('#tipVoor'); if (tv) tv.onclick = () => { try { aoedeOntgrendel(); aoedeStop(); aoedeLees([{ taal: 'nl', t: uitspraak(l.tip) }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); } catch (e) { } };
   $('#lesStart').onclick = () => plek ? lesStap(id, plek.stappen, plek.n) : lesStap(id, lesStappen(id), 0);
   if (l.id === 'l1') markeer(app(), 'f', true);
 }
@@ -2243,6 +2294,30 @@ function schOefen(lastig, terugLes) {
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Slim oefenen</span><h2>Lastige toetsen: ' + zwak.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
   knoppenTerug();
   typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('oefen'), () => go('oefen')); $('#tsVerder').textContent = 'Nog een rondje (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; $('#tsOpnieuw').onclick = () => go('home'); sterFeest(); checkMedailles(); }, stop: () => go('home') });
+}
+// ronde 13: opfrissen na een pauze. Na 7 dagen of meer zonder oefenen eerst een rondje van 2 minuten met je eigen lastige toetsen.
+// Overslaan wordt alleen voor deze sessie onthouden; er wordt niets extra's bewaard.
+function dagenNietGeoefend() {
+  const d = Object.keys(S.tijd || {}).filter(k => S.tijd[k] > 0 && k < vandaag()).sort().pop();
+  if (!d || (S.tijd || {})[vandaag()]) return 0;
+  const [j, m, dg] = d.split('-').map(Number), nu = new Date();
+  return Math.round((new Date(nu.getFullYear(), nu.getMonth(), nu.getDate()) - new Date(j, m - 1, dg)) / 864e5);
+}
+function opfrisKaart() {
+  let weg = false; try { weg = sessionStorage.getItem('typen-opfris-weg') === vandaag(); } catch (e) { }
+  if (weg || dagenNietGeoefend() < 7) return;
+  const w = document.querySelector('#app .wrap'); if (!w) return;
+  w.insertAdjacentHTML('afterbegin', '<div class="kaart opfris"><span class="eyebrow">Welkom terug</span><h2>Even opfrissen?</h2><p>Je hebt een tijdje niet getypt. Met 2 minuten oefenen op jouw lastige toetsen zitten je vingers weer goed.</p><div class="rij"><button class="knop oranje" id="opfrisStart">Opfrissen (2 minuten)</button><button class="knop zacht" id="opfrisWeg">Overslaan</button></div></div>');
+  $('#opfrisStart').onclick = () => go('opfris');
+  $('#opfrisWeg').onclick = () => { try { sessionStorage.setItem('typen-opfris-weg', vandaag()); } catch (e) { } const k = document.querySelector('.opfris'); if (k) k.remove(); };
+}
+function schOpfris() {
+  const { zwak, tekst } = slimTekst(400), vl = volgendeLes();
+  band('Welkom terug', 'Even opfrissen', 'Twee minuten met jouw lastige toetsen: ' + zwak.map(c => c === ' ' ? 'spatie' : c).join(' ') + '.');
+  document.body.dataset.scherm = 'typen';
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Opfrissen</span><h2>Twee minuten opwarmen</h2></div></div><p class="zacht">De klok start bij je eerste letter. Rustig aan: liever goed dan snel.</p><div id="typ"></div></div>';
+  knoppenTerug();
+  typSessie($('#typ'), tekst, { soort: 'slim', seconden: 120, klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => vl ? go('les', vl.id) : go('home'), () => go('opfris')); $('#tsVerder').textContent = vl ? 'Naar les ' + (vl.i + 1) + ' (Enter)' : 'Naar het overzicht (Enter)'; $('#tsOpnieuw').textContent = 'Nog een keer'; checkMedailles(); }, stop: () => go('home') });
 }
 function schOefenLastig(lastig, terugLes) {
   const tekst = mix(mijnTekens(), lastig.join(''), 80), terug = () => terugLes ? go('les', terugLes) : go('home');
@@ -2447,7 +2522,7 @@ function schOuder() {
   let h = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<h1>' + (S.naam ? 'Voortgang van ' + esc(S.naam) : 'Voortgang van uw kind') + '</h1></div>' + ouderStapHtml() +
     '<div class="kaart"><div class="cijfers links"><div><b>' + LESSEN.filter(l => lesKlaar(l.id)).length + '/' + LESSEN.length + '</b><span>lessen gehaald</span></div><div><b>' + (S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : '-') + '</b><span>beste snelheid (apm)</span></div><div><b>' + Math.round(totaal / 60) + '</b><span>minuten getypt</span></div><div><b>' + DIPLOMAS.filter(d => S.diplomas[d.id]).map(d => d.id).join(', ') + (DIPLOMAS.some(d => S.diplomas[d.id]) ? '' : '-') + '</b><span>diploma\'s</span></div></div></div>' +
     ogKaart(S.naam || 'uw kind') +
-    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Snelheid per test</span>' + grafiek(S.tests.slice(-20)) + '<p class="klein zacht" style="margin:8px 0 0">Aanslagen per minuut tellen alleen goed getypte tekens. Ter vergelijking: voor typdiploma A is 75 aanslagen per minuut nodig, voor B 120 en voor C 170 (de norm van Op Niveau).</p></div>' +
+    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Snelheid per test</span>' + grafiek(S.tests.slice(-20)) + '<p class="klein zacht" style="margin:8px 0 0">Aanslagen per minuut tellen alleen goed getypte tekens. Ter vergelijking: voor typdiploma A heb je 75 aanslagen per minuut nodig. Voor B is dat 120 en voor C 170 (de norm van Op Niveau).</p></div>' +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Lessen</span><table><thead><tr><th>Les</th><th>Gehaald</th><th>Beste apm</th><th>Beste % goed</th></tr></thead><tbody>' + LESSEN.filter(l => S.les[l.id]).map(l => '<tr><td>' + (l.i + 1) + '. ' + esc(l.naam) + '</td><td>' + (lesKlaar(l.id) ? drieSterren(lesSterren(l.id)) : 'nog niet') + '</td><td>' + (l.sneltoets ? '-' : S.les[l.id].apm) + '</td><td>' + S.les[l.id].nk + '%</td></tr>').join('') + '</tbody></table>' + (Object.keys(S.les).length ? '' : '<p class="zacht klein">Nog geen lessen gedaan.</p>') + '</div>' +
     (zwak.length ? '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Toetsen die nog lastig zijn</span><p class="klein" style="margin:8px 0 0">' + zwak.map(t => '<span class="kbd">' + esc(t) + '</span> ' + Math.round(100 * S.k[t].f / (S.k[t].g + S.k[t].f)) + '% fout').join(' · ') + '</p><p class="klein zacht" style="margin:6px 0 0">Met Slim oefenen komen deze toetsen vaker terug.</p></div>' : '') +
     ouderOefenKaart() + ouderTipsKaart() +
@@ -2678,7 +2753,7 @@ function schKopen() {
   const klaar = typeof lesKlaar === 'function' && lesKlaar(GRATIS_LES);
   band(tg('Je proefles', 'Proefles'), klaar ? tg('Goed gedaan! Les 1 zit erop', 'Les 1 afgerond') : 'De rest van de cursus', '');
   app().innerHTML = '<div class="wrap smal"><div class="kaart kopen"><span class="eyebrow">De hele typcursus</span><h2>' + tg('Wil je verder leren typen?', 'Verder met de cursus?') + '</h2>' +
-    '<p>' + tg('Les 1 is gratis. Met de hele cursus leer je alle toetsen in 37 lessen, race je tegen de haas en haal je je typdiploma.', 'Les 1 is gratis. De hele cursus heeft 37 lessen, niveautoetsen, trainingen en de typdiploma\'s A, B en C.') + '</p>' +
+    '<p>' + tg('Les 1 is gratis. Met de hele cursus leer je alle toetsen in 37 lessen. Je racet tegen de haas en haalt je typdiploma.', 'Les 1 is gratis. De hele cursus heeft 37 lessen, niveautoetsen, trainingen en de typdiploma\'s A, B en C.') + '</p>' +
     '<ul class="kooplijst"><li>Eén keer betalen, geen abonnement</li><li>Twee jaar toegang voor alle kinderen in het gezin</li><li>Geen e-mailadres of wachtwoord nodig voor ' + tg('jou', 'de leerling') + '</li><li>Alle prijzen vindt ' + tg('je', 'u') + ' op op-niveau.nl</li></ul>' +
     '<p class="zacht">' + tg('Vraag je ouder om de cursus te kopen op op-niveau.nl. Daarna krijg je een koppelcode, en ga je verder waar je gebleven was.', 'Koop de cursus op op-niveau.nl. Daarna krijgt u een koppelcode, en de voortgang van les 1 blijft bewaard.') + '</p>' +
     '<div class="rij" style="margin-top:14px;flex-wrap:wrap;gap:10px"><a class="knop oranje" href="https://op-niveau.nl/account.html?kopen=typen" target="_blank" rel="noopener">Naar op-niveau.nl</a><button class="knop zacht" id="kpKoppel">Ik heb een koppelcode</button><button class="knop zacht" id="kpLes1">' + (klaar ? 'Les 1 nog een keer' : 'Naar les 1') + '</button></div></div></div>';
@@ -2774,7 +2849,7 @@ function schGezinKoppel() {
       : '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? <a href="' + GEZIN.portaal + '">Log in op op-niveau.nl</a> om een koppelcode te maken. Nog geen cursus? <a href="' + GEZIN.portaal + '?kopen=typen">Koop de cursus</a>.</p></div></div>');
   const doe = async () => {
     const b = $('#gzStart'); b.disabled = true; $('#gzMelding').innerHTML = '';
-    try { await gezinKoppel($('#gzCode').value); if (opnNaKoppelen()) return; toast('Gekoppeld! Welkom, ' + S.naam + '.'); go('home'); }
+    try { await gezinKoppel($('#gzCode').value); if (opnNaKoppelen()) return; toast(S.naam ? 'Gekoppeld! Welkom, ' + S.naam + '.' : 'Gekoppeld! Welkom.'); go('home'); }
     catch (e) { if (navigator.onLine !== false) gezinKoekjeWeg(); $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze koppelcode klopt niet.') + '</div>'; b.disabled = false; }
   };
   $('#gzStart').onclick = doe; $('#gzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); });
@@ -3092,10 +3167,10 @@ const VP_VAKKEN = [
   ['topo', 'Topo op Niveau', 'Groep 4 tot en met de brugklas', 'Nederland, Europa en de wereld op een echte kaart.', 'https://topoopniveau.nl/'],
   ['engels', 'Engels op Niveau', 'Groep 3 tot en met 6 vwo', 'Woorden, grammatica, lezen en luisteren, met een Britse voorleesstem.', 'https://engelsopniveau.nl/'],
   ['lezen', 'Begrijpend Lezen op Niveau', 'Groep 3 tot en met 6 vwo', 'Teksten begrijpen met vaste leesstrategieën, stap voor stap.', 'https://op-niveau.nl/begrijpend-lezen/uitleg/'],
-  ['natuur', 'Natuur & Techniek op Niveau', 'Groep 3 tot en met klas 3', 'Planten, dieren, het lichaam, techniek en proefjes om zelf te doen.', 'https://natuurentechniekopniveau.nl/'],
-  ['burgerschap', 'Burgerschap op Niveau', 'Groep 3 tot en met 6 vwo', 'Samenleven, democratie, rechten en mediawijsheid.', 'https://burgerschapopniveau.nl/'],
-  ['geschiedenis', 'Geschiedenis op Niveau', 'Groep 5 tot en met klas 3', 'De tien tijdvakken en de canon, met tijdlijnen en bronnen.', 'https://geschiedenisopniveau.nl/'],
-  ['verkeer', 'Verkeer op Niveau', 'Groep 3 tot en met klas 4', 'Borden, voorrang en veilig fietsen, tot verkeersexamen en brommertheorie.', 'https://verkeeropniveau.nl/'],
+  ['natuur', 'Natuur & Techniek op Niveau', 'Groep 3 tot en met klas 3', 'Planten, dieren, het lichaam, techniek en proefjes om zelf te doen.', 'https://natuurentechniekopniveau.nl/uitleg/'],
+  ['burgerschap', 'Burgerschap op Niveau', 'Groep 3 tot en met 6 vwo', 'Samenleven, democratie, rechten en mediawijsheid.', 'https://burgerschapopniveau.nl/uitleg/'],
+  ['geschiedenis', 'Geschiedenis op Niveau', 'Groep 5 tot en met klas 3', 'De tien tijdvakken en de canon, met tijdlijnen en bronnen.', 'https://geschiedenisopniveau.nl/uitleg/'],
+  ['verkeer', 'Verkeer op Niveau', 'Groep 3 tot en met klas 4', 'Borden, voorrang en veilig fietsen, tot verkeersexamen en brommertheorie.', 'https://verkeeropniveau.nl/uitleg/'],
   ['typen', 'Typen op Niveau', 'Groep 5 tot volwassen', 'Blind typen met tien vingers, tot het typdiploma.', 'https://typenopniveau.nl/']
 ];
 // Vier vaste kaarten "Zo werkt het" (koppen en iconen zijn in elk vak gelijk)
@@ -3142,7 +3217,7 @@ function schVoorpagina() {
     '<p class="zacht vpnoot">Op school? Typen op Niveau is er ook voor hele klassen en scholen: een kwartier per dag in de klas en thuis extra oefenen. <a href="typen-op-school/">Meer voor scholen</a></p>' +
     '<nav class="vpmeer" aria-label="Meer weten over typen"><h3>Meer weten</h3><ul>' + VP_MEER.map(([u, t]) => '<li><a href="' + u + '/">' + esc(t) + '</a></li>').join('') + '</ul></nav></div></section>' +
     '<section class="vpblok vpgrijs" id="aan-de-slag"><div class="vpin"><div class="kaart vpstartblok"><div><span class="eyebrow">Aan de slag</span><h2>Probeer de eerste les gratis</h2>' +
-    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang voor al uw kinderen. Typen zit ook in het pakket Compleet, samen met Rekenen, Taal en Topo. Alle prijzen vindt u op op-niveau.nl. Na het inloggen koppelt u het apparaat van uw kind met een QR-code of link, en gaat het verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
+    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang voor al uw kinderen. Typen zit ook in het pakket Compleet, samen met alle andere vakken van Op Niveau. In Compleet gaat Typen open na de bedenktijd van 14 dagen. Alle prijzen vindt u op op-niveau.nl. Na het inloggen koppelt u het apparaat van uw kind met een QR-code of link, en gaat het verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
     '<div class="rij vprij"><button class="knop oranje" id="vpBegin2" type="button">Begin met typen</button><a class="knop zacht" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><a class="knop zacht" href="' + b + 'prijzen.html">Prijzen</a><a class="knop zacht" href="' + b + 'account.html">Inloggen</a></div>' + (typeof winkelKnoppen === 'function' && winkelKnoppen() ? '<p class="klein" style="margin:14px 0 6px">Of download de gratis app Op Niveau:</p>' + winkelKnoppen() : '') + '</div></div></section>' +
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Ook Op Niveau</span><h2>Combineer met een andere app</h2>' +
     '<div class="vpzussen">' + VP_VAKKEN.filter(v => v[0] !== VP.vak).map(([k, n, g, x, u]) => '<a class="kaart vpzuskaart" data-vak="' + k + '" href="' + u + '"><span class="eyebrow">' + esc(g) + '</span><h3>' + esc(n) + '</h3><p>' + esc(x) + '</p><b>Meer over ' + esc(n.replace(' op Niveau', '')) + ' →</b></a>').join('') + '</div>' +

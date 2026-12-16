@@ -306,7 +306,7 @@ function opWegNaarB() {
   const b = DIPLOMAS.find(d => d.id === 'B'), rec = S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : 0;
   const kn = (typeof echtOpen === 'function' && echtOpen() ? '<button class="knop zacht" id="wegEcht">Echt typen</button>' : '') + (typeof luisterOpen === 'function' && luisterOpen() ? '<button class="knop zacht" id="wegLuister">Luistertypen</button>' : '');
   setTimeout(() => { const e = document.getElementById('wegEcht'), l = document.getElementById('wegLuister'); if (e) e.onclick = () => go('echt'); if (l) l.onclick = () => go('luister'); }, 0);
-  return '<div class="kaart"><span class="eyebrow">' + tg('Op weg naar diploma B', 'Op weg naar certificaat B') + '</span><p style="margin:6px 0 8px">' + (rec ? 'Je record is <b>' + rec + '</b> aanslagen per minuut. ' : '') + 'Voor ' + tg('diploma', 'certificaat') + ' B typ je ' + dpApm(b) + ' aanslagen per minuut met ' + b.nk + '% goed. Doe naast je lessen elke week één keer Echt typen of luistertypen: zo oefen je typen zoals in het echt.</p>' + (kn ? '<div class="rij">' + kn + '</div>' : '') + '</div>';
+  return '<div class="kaart"><span class="eyebrow">' + tg('Op weg naar diploma B', 'Op weg naar certificaat B') + '</span><p style="margin:6px 0 8px">' + (rec ? 'Je record is <b>' + rec + '</b> aanslagen per minuut. ' : '') + 'Voor ' + tg('diploma', 'certificaat') + ' B typ je ' + dpApm(b) + ' aanslagen per minuut met ' + b.nk + '% goed. Doe naast je lessen elke week één keer Echt typen of luistertypen. Zo oefen je typen zoals in het echt.</p>' + (kn ? '<div class="rij">' + kn + '</div>' : '') + '</div>';
 }
 
 // ---------- verbeterronde 4 (11-12): dagdoel en "Echt typen" ----------

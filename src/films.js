@@ -16,7 +16,8 @@ function filmsLaden() {
     FILMS = eigen.length ? { lijst: eigen, perLes, perId } : false;
   }).catch(() => { FILMS = false; }).finally(() => {
     filmsLaden.bezig = false;
-    if (FILMS && (SCHERM === 'les' || SCHERM === 'home') && !document.querySelector('.typvak')) go(SCHERM, SCHERM === 'les' ? LES_NU : undefined);
+    // alleen opnieuw tekenen op het lesbegin of het overzicht, nooit tijdens een les of de tussenstand (14-12: kind sprong terug naar het lesbegin)
+    if (FILMS && !document.querySelector('#typ') && ((SCHERM === 'les' && document.querySelector('#lesStart')) || SCHERM === 'home')) go(SCHERM, SCHERM === 'les' ? LES_NU : undefined);
   });
 }
 let LES_NU = null;

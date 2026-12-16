@@ -5,7 +5,7 @@ function drieSterren(n) { return '<span class="drie">' + [0, 1, 2].map(i => ster
 function go(s, a, b) {
   s = gezinBlok(s, a); stopTyp(); SCHERM = s; document.querySelectorAll('.feest').forEach(f => f.remove()); try { aoedeStop(); } catch (e) { }
   window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.doelgroep = S.doelgroep || 'po'; profiel(); band('');
-  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, echt: schEcht, luister: schLuister, schrijf: schSchrijf, school: schSchool })[s](a, b); opnKnop(s);
+  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, opfris: schOpfris, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, echt: schEcht, luister: schLuister, schrijf: schSchrijf, school: schSchool })[s](a, b); opnKnop(s);
 }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
@@ -86,6 +86,7 @@ function schHome() {
     '<div class="kaart"><span class="eyebrow">Toetsenbord op het scherm</span><p class="klein zacht" style="margin:6px 0 8px">Hoe minder je kijkt, hoe beter je blind leert typen.</p><div class="kiezer" id="hulpkies">' + [['altijd', 'Altijd'], ['pauze', 'Als ik twijfel'], ['nooit', 'Nooit']].map(([k, n]) => '<button class="chip knopje' + (S.hulp === k ? ' aan' : '') + '" data-hulp="' + k + '">' + n + '</button>').join('') + '</div></div>' +
     '</aside></div></div>';
   app().innerHTML = h; filmKnoppen(); filmsLaden();
+  opfrisKaart();
   document.querySelectorAll('[data-les]').forEach(b => b.onclick = () => { piep('tik'); go('les', b.dataset.les); });
   document.querySelectorAll('[data-dipl]').forEach(b => b.onclick = () => go('diploma', b.dataset.dipl));
   document.querySelectorAll('[data-hulp]').forEach(b => b.onclick = () => { S.hulp = b.dataset.hulp; bewaar(); go('home'); });
@@ -108,7 +109,7 @@ function schLes(id) {
     return;
   }
   let h = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Niveau ' + nv.nr + ' · ' + esc(nv.naam) + ' · les ' + (l.i + 1) + '</span><h1>' + esc(l.naam) + '</h1></div></div>' +
-    '<div class="kaart lesintro"><p class="groot">' + esc(l.tip) + '</p>' +
+    '<div class="kaart lesintro"><p class="groot">' + esc(l.tip) + ' <button class="chip knopje leesvoor" id="tipVoor" aria-label="Lees de tip voor">🔊 Lees voor</button></p>' +
     (nieuw.length ? '<div class="nieuwe' + (nieuw.length > 4 ? ' veel' : '') + '">' + nieuw.map(c => '<div class="nt"><span class="toets groot ' + VKLEUR[vingerVan(c)] + '">' + (c === '\n' ? 'Enter' : esc(c)) + '</span>' + (nieuw.length > 4 ? '' : '<span class="klein">' + esc(VINGERS[vingerVan(c)]) + (shiftVoor(c) ? ' + Shift' : '') + '</span>') + '</div>').join('') + '</div>' : '') +
     (l.sneltoets ? '' : '<div class="typhulp">' + toetsenbordHTML(l.id === 'l1' ? ['f', 'j', ' '] : nieuw.map(c => TEKEN[c] ? TEKEN[c].k : c)) + handenSVG() + '</div>') +
     (l.id === 'l1' ? '<div class="melding" style="margin-top:12px">Leg je vingers op de thuisrij: links op <b>a s d f</b>, rechts op <b>j k l ;</b>. Je duimen rusten op de spatiebalk. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>' : '') +
@@ -117,6 +118,8 @@ function schLes(id) {
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
   const plek = lesPlek(id);
   if (plek) { const k = $('#lesStart'); k.textContent = 'Verder bij stap ' + (plek.n + 1); k.insertAdjacentHTML('afterend', '<button class="knop zacht" id="lesOpnieuw">Opnieuw beginnen</button>'); $('#lesOpnieuw').onclick = () => { lesPlekWeg(); lesStap(id, lesStappen(id), 0); }; }
+  // kwaliteitsronde 14-12: de tip van de les wordt voorgelezen met Aoede
+  const tv = $('#tipVoor'); if (tv) tv.onclick = () => { try { aoedeOntgrendel(); aoedeStop(); aoedeLees([{ taal: 'nl', t: uitspraak(l.tip) }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); } catch (e) { } };
   $('#lesStart').onclick = () => plek ? lesStap(id, plek.stappen, plek.n) : lesStap(id, lesStappen(id), 0);
   if (l.id === 'l1') markeer(app(), 'f', true);
 }
@@ -214,6 +217,30 @@ function schOefen(lastig, terugLes) {
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Slim oefenen</span><h2>Lastige toetsen: ' + zwak.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
   knoppenTerug();
   typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('oefen'), () => go('oefen')); $('#tsVerder').textContent = 'Nog een rondje (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; $('#tsOpnieuw').onclick = () => go('home'); sterFeest(); checkMedailles(); }, stop: () => go('home') });
+}
+// ronde 13: opfrissen na een pauze. Na 7 dagen of meer zonder oefenen eerst een rondje van 2 minuten met je eigen lastige toetsen.
+// Overslaan wordt alleen voor deze sessie onthouden; er wordt niets extra's bewaard.
+function dagenNietGeoefend() {
+  const d = Object.keys(S.tijd || {}).filter(k => S.tijd[k] > 0 && k < vandaag()).sort().pop();
+  if (!d || (S.tijd || {})[vandaag()]) return 0;
+  const [j, m, dg] = d.split('-').map(Number), nu = new Date();
+  return Math.round((new Date(nu.getFullYear(), nu.getMonth(), nu.getDate()) - new Date(j, m - 1, dg)) / 864e5);
+}
+function opfrisKaart() {
+  let weg = false; try { weg = sessionStorage.getItem('typen-opfris-weg') === vandaag(); } catch (e) { }
+  if (weg || dagenNietGeoefend() < 7) return;
+  const w = document.querySelector('#app .wrap'); if (!w) return;
+  w.insertAdjacentHTML('afterbegin', '<div class="kaart opfris"><span class="eyebrow">Welkom terug</span><h2>Even opfrissen?</h2><p>Je hebt een tijdje niet getypt. Met 2 minuten oefenen op jouw lastige toetsen zitten je vingers weer goed.</p><div class="rij"><button class="knop oranje" id="opfrisStart">Opfrissen (2 minuten)</button><button class="knop zacht" id="opfrisWeg">Overslaan</button></div></div>');
+  $('#opfrisStart').onclick = () => go('opfris');
+  $('#opfrisWeg').onclick = () => { try { sessionStorage.setItem('typen-opfris-weg', vandaag()); } catch (e) { } const k = document.querySelector('.opfris'); if (k) k.remove(); };
+}
+function schOpfris() {
+  const { zwak, tekst } = slimTekst(400), vl = volgendeLes();
+  band('Welkom terug', 'Even opfrissen', 'Twee minuten met jouw lastige toetsen: ' + zwak.map(c => c === ' ' ? 'spatie' : c).join(' ') + '.');
+  document.body.dataset.scherm = 'typen';
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Opfrissen</span><h2>Twee minuten opwarmen</h2></div></div><p class="zacht">De klok start bij je eerste letter. Rustig aan: liever goed dan snel.</p><div id="typ"></div></div>';
+  knoppenTerug();
+  typSessie($('#typ'), tekst, { soort: 'slim', seconden: 120, klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => vl ? go('les', vl.id) : go('home'), () => go('opfris')); $('#tsVerder').textContent = vl ? 'Naar les ' + (vl.i + 1) + ' (Enter)' : 'Naar het overzicht (Enter)'; $('#tsOpnieuw').textContent = 'Nog een keer'; checkMedailles(); }, stop: () => go('home') });
 }
 function schOefenLastig(lastig, terugLes) {
   const tekst = mix(mijnTekens(), lastig.join(''), 80), terug = () => terugLes ? go('les', terugLes) : go('home');
@@ -418,7 +445,7 @@ function schOuder() {
   let h = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<h1>' + (S.naam ? 'Voortgang van ' + esc(S.naam) : 'Voortgang van uw kind') + '</h1></div>' + ouderStapHtml() +
     '<div class="kaart"><div class="cijfers links"><div><b>' + LESSEN.filter(l => lesKlaar(l.id)).length + '/' + LESSEN.length + '</b><span>lessen gehaald</span></div><div><b>' + (S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : '-') + '</b><span>beste snelheid (apm)</span></div><div><b>' + Math.round(totaal / 60) + '</b><span>minuten getypt</span></div><div><b>' + DIPLOMAS.filter(d => S.diplomas[d.id]).map(d => d.id).join(', ') + (DIPLOMAS.some(d => S.diplomas[d.id]) ? '' : '-') + '</b><span>diploma\'s</span></div></div></div>' +
     ogKaart(S.naam || 'uw kind') +
-    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Snelheid per test</span>' + grafiek(S.tests.slice(-20)) + '<p class="klein zacht" style="margin:8px 0 0">Aanslagen per minuut tellen alleen goed getypte tekens. Ter vergelijking: voor typdiploma A is 75 aanslagen per minuut nodig, voor B 120 en voor C 170 (de norm van Op Niveau).</p></div>' +
+    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Snelheid per test</span>' + grafiek(S.tests.slice(-20)) + '<p class="klein zacht" style="margin:8px 0 0">Aanslagen per minuut tellen alleen goed getypte tekens. Ter vergelijking: voor typdiploma A heb je 75 aanslagen per minuut nodig. Voor B is dat 120 en voor C 170 (de norm van Op Niveau).</p></div>' +
     '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Lessen</span><table><thead><tr><th>Les</th><th>Gehaald</th><th>Beste apm</th><th>Beste % goed</th></tr></thead><tbody>' + LESSEN.filter(l => S.les[l.id]).map(l => '<tr><td>' + (l.i + 1) + '. ' + esc(l.naam) + '</td><td>' + (lesKlaar(l.id) ? drieSterren(lesSterren(l.id)) : 'nog niet') + '</td><td>' + (l.sneltoets ? '-' : S.les[l.id].apm) + '</td><td>' + S.les[l.id].nk + '%</td></tr>').join('') + '</tbody></table>' + (Object.keys(S.les).length ? '' : '<p class="zacht klein">Nog geen lessen gedaan.</p>') + '</div>' +
     (zwak.length ? '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Toetsen die nog lastig zijn</span><p class="klein" style="margin:8px 0 0">' + zwak.map(t => '<span class="kbd">' + esc(t) + '</span> ' + Math.round(100 * S.k[t].f / (S.k[t].g + S.k[t].f)) + '% fout').join(' · ') + '</p><p class="klein zacht" style="margin:6px 0 0">Met Slim oefenen komen deze toetsen vaker terug.</p></div>' : '') +
     ouderOefenKaart() + ouderTipsKaart() +

@@ -6,11 +6,14 @@
    en sturen hem nergens heen. We tellen alleen tekens en woorden. */
 const LUISTER_RONDE = 5, SCHRIJF_SEC = 120;
 // zinnen voor luistertypen: alle tekens moeten bekend zijn; zonder plaatjes (wordt ook in de motortest gecontroleerd)
+// alleen zinnen die je goed kunt horen (nachtcheck 14-12): geen cijfers (hoor je "drie" of "3"?),
+// geen dubbele punt, aanhalingstekens of haakjes (die hoor je niet). Een komma hoor je als korte pauze.
+const luisterHoorbaar = z => !/[0-9:"'()\/@#&]/.test(z);
 function luisterZinnen() {
   const l = laatsteKlaar(); if (!l) return [];
   const set = bekend(l.id), alle = ZINNEN.concat(typeof LUISTER_EXTRA !== 'undefined' ? LUISTER_EXTRA : []);
   const gezien = new Set();   // geen tweelingen (regel 12-12): dezelfde zin uit twee lijsten telt één keer
-  return alle.filter(z => { const k = zinSleutel(z); if (gezien.has(k) || ![...z].every(c => set.has(c))) return false; gezien.add(k); return true; });
+  return alle.filter(z => { const k = zinSleutel(z); if (gezien.has(k) || !luisterHoorbaar(z) || ![...z].every(c => set.has(c))) return false; gezien.add(k); return true; });
 }
 const luisterOpen = () => luisterZinnen().length >= 8;
 // vergelijken per woord; hoofdletters en leestekens tellen mee, dubbele spaties niet

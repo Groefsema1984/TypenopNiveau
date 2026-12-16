@@ -93,7 +93,7 @@ const SPECIAAL_A = ['mail naar juf@school.nl', 'mijn adres is sem@voorbeeld.nl',
 const SPECIAAL_B = ['3 + 4 = 7', '10 * 2 = 20', '50% korting', '9 + 1 = 10', 'mijn_werkstuk_v2', '100% zeker', '7 * 8 = 56', '25% van 80 = 20', '12 + 13 = 25', 'naam_klas_datum'];
 
 const MAILS = [
-  'Beste juf Ellen,\nIk ben morgen ziek en kan niet naar school komen. Wilt u mijn huiswerk naar mij mailen?\nMet vriendelijke groet,\nSem',
+  'Beste juf Ellen,\nIk ben ziek en kan vandaag niet naar school komen. Wilt u mijn huiswerk naar mij mailen?\nMet vriendelijke groet,\nSem',
   'Beste meneer De Vries,\nIn de bijlage stuur ik mijn werkstuk over de Tweede Wereldoorlog. Ik hoor graag wat u ervan vindt.\nMet vriendelijke groet,\nNoor Jansen',
   'Hallo Fleur,\nZullen we zaterdag samen naar de bibliotheek gaan? Ik kan om 2 uur bij jou zijn.\nGroetjes,\nLisa',
   'Beste mevrouw Bakker,\nIk wil graag meedoen met de schoolkrant. Ik schrijf graag verhalen en ik kan goed typen.\nMet vriendelijke groet,\nDaan',

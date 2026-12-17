@@ -22,7 +22,7 @@ const VP = {
     ]
   },
   onderdelen: [
-    ['Alle letters', 'Eerst de thuisrij, dan de bovenste en de onderste rij. Elke les komen er twee of drie toetsen bij, altijd vanuit de thuisrij.'],
+    ['Alle letters', 'Eerst de thuisrij, dan de bovenste en de onderste rij. Bij de meeste lessen komen er twee nieuwe toetsen bij, altijd vanuit de thuisrij.'],
     ['Hoofdletters, leestekens en cijfers', 'Shift met de andere hand, de punt, de komma, het vraagteken en de rij met cijfers. Daarna typt uw kind echte zinnen.'],
     ['Vlot typen voor school', 'Snelheid opbouwen met woorden en teksten, en aan het eind ook sneltoetsen, een nette e-mail en een samenvatting.']
   ],
@@ -72,7 +72,7 @@ function vpSlim() {
      <p>Met Slimme Start kiest de app zelf wat uw kind het beste kan oefenen. Uw kind oefent ${typen ? 'met de toetsen die nog lastig zijn' : 'met vragen die het bijna kan, en met vragen die het eerder fout had'}. Een klokje laat zien hoeveel minuten er nog over zijn.</p>
      <ul><li><b>Slimme Start bij ${esc(vak)}:</b> 15 minuten oefenen in dit vak.</li>
       <li><b>Slimme Start voor alle vakken:</b> 20 minuten. Eerst 10 minuten herhalen in het vak waar het meeste klaarstaat om te herhalen, daarna 10 minuten nieuwe stof in een ander vak.</li>
-      <li><b>Niveau en voortgang:</b> op het startscherm ziet uw kind per vak het niveau (van 1 tot 12), hoeveel procent het al op weg is naar het volgende niveau, en per onderdeel een cirkel die zich vult.</li></ul>
+      <li><b>Niveau en voortgang:</b> op het startscherm ziet uw kind per vak het niveau, hoeveel procent het al op weg is naar het volgende niveau, en per onderdeel een cirkel die zich vult.</li></ul>
      <p class="klein zacht">U vindt Slimme Start op het startscherm van Op Niveau: <a href="https://op-niveau.nl/app/">op-niveau.nl/app</a>.</p></div>`;
 }
 

@@ -4,7 +4,7 @@
 // Niveau op de schaal 1 t/m 12 van Op Niveau, via de groep van elk cursusniveau (NIVEAUS): groep 5 = 3, groep 5-6 = 4,
 // groep 6-7 = 5, groep 7-8 = 6, groep 8 en brugklas = 7. p = hoeveel lessen van dat niveau gehaald zijn.
 const OPN_VAK = {
-  id: 'typen', naam: 'Typen',
+  id: 'typen', naam: 'Typen', niveaus: 7,
   OP: { 1: 3, 2: 4, 3: 4, 4: 5, 5: 5, 6: 6, 7: 7 },
   voortgang() {
     if (typeof S === 'undefined' || !S || !begonnen() || !S.les) return null;

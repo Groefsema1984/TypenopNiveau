@@ -1,4 +1,4 @@
-const BOUW = 'df7e6bf46c';
+const BOUW = '6aceac3bc2';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -110,7 +110,7 @@ function opnTestDicht() {
   el.innerHTML = '<div style="max-width:560px;margin:28px auto 90px;padding:0 16px"><div style="background:#fff;border:1px solid rgba(12,29,72,.12);border-radius:18px;padding:24px 20px;text-align:center;box-shadow:0 6px 24px rgba(12,29,72,.08);color:#0C1D48">' +
     '<div style="font:700 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#C8651A">Gratis ' + wat + '</div>' +
     '<h2 style="margin:10px 0 14px">' + (u.t ? 'Je ' + wat + ' voor ' + esc2(naam) + ' is klaar!' : 'Je hebt de ' + wat + ' voor ' + esc2(naam) + ' al gedaan') + '</h2>' +
-    (u.n ? '<div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:50%;border:10px solid #F28C28;font:800 40px/1 system-ui,sans-serif">' + u.n + '</div><p style="margin:8px 0 0"><b>Jij zit op niveau ' + u.n + '</b> van de 12 niveaus.</p>' : '') +
+    (u.n ? '<div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:50%;border:10px solid #F28C28;font:800 40px/1 system-ui,sans-serif">' + u.n + '</div><p style="margin:8px 0 0"><b>Jij zit op niveau ' + u.n + '</b> van de ' + (OPN_VAK.niveaus || 12) + ' niveaus.</p>' : '') +
     (delen ? '<ul style="list-style:none;padding:0;margin:16px auto;max-width:340px;text-align:left">' + delen + '</ul>' : '') +
     '<p style="margin:16px 0 6px">Wil je verder oefenen op jouw niveau? Vraag je ouder of verzorger om ' + esc2(naam) + ' te koppelen.</p>' +
     (OPN_APP ? '' : '<p style="margin:0 0 6px;font-size:15px;color:#4A5578">Voor ouders: op <a href="https://op-niveau.nl/" style="color:#0C1D48;font-weight:700">op-niveau.nl</a> kunt u alle vakken 7 dagen gratis proberen.</p>') +
@@ -517,7 +517,7 @@ const TEKSTEN = [
   { nv: 6, titel: 'Een dag op de boerderij', tekst: 'Om zes uur in de ochtend worden de koeien gemolken. Daarna krijgen de kalfjes melk en lopen de kippen over het erf. Tijn helpt zijn vader met het voeren van de schapen. Het is hard werken, maar hij vindt het geweldig.' },
   { nv: 6, titel: 'De verdwenen fiets', tekst: 'Toen Yara uit de bibliotheek kwam, was haar fiets weg. Ze zocht overal, maar hij stond nergens. Had iemand hem meegenomen? Toen zag ze hem staan, aan de andere kant van het plein. Ze had hem zelf daar neergezet!' },
   { nv: 6, titel: 'Waarom vallen bladeren?', tekst: 'In de herfst worden de dagen korter en kouder. Een boom kan dan niet genoeg zonlicht krijgen om voedsel te maken. Daarom laat hij zijn bladeren vallen. Zo spaart hij water en energie tot het weer lente wordt.' },
-  { nv: 6, titel: 'Mijn hobby', tekst: 'Mijn hobby is tekenen. Ik teken het liefst dieren, vooral paarden en honden. Op woensdag ga ik naar tekenles. Daar leer ik hoe je schaduw maakt en hoe je een tekening echt laat lijken. Later wil ik strips maken.' },
+  { nv: 6, titel: 'Mijn hobby', tekst: 'Mijn hobby is tekenen. Ik teken het liefst dieren, vooral paarden en honden. Op woensdag ga ik naar tekenles. Daar leer ik hoe je schaduw maakt en hoe je een tekening net echt laat lijken. Later wil ik strips maken.' },
   { nv: 6, titel: 'Het schoolplein', tekst: 'Ons schoolplein is helemaal nieuw. Er staat een klimrek, een zandbak en een moestuin. In de moestuin groeien tomaten, radijsjes en sla. Elke klas zorgt een week voor de planten. Wie vergeet water te geven, krijgt slappe sla.' },
   { nv: 7, titel: 'Een spreekbeurt voorbereiden', tekst: 'Een goede spreekbeurt begint met een onderwerp dat je zelf leuk vindt. Zoek informatie in boeken en op betrouwbare websites. Schrijf de belangrijkste punten op kaartjes. Oefen thuis een paar keer hardop, en let op de tijd: 10 minuten is vaak genoeg.' },
   { nv: 7, titel: 'Water besparen', tekst: 'Een gemiddelde Nederlander gebruikt ongeveer 130 liter water per dag. Het meeste gaat op aan douchen en het doortrekken van de wc. Wie 2 minuten korter doucht, bespaart al snel 15 liter. Ook een volle wasmachine scheelt veel water en energie.' },
@@ -528,7 +528,7 @@ const TEKSTEN = [
   { nv: 6, vo: true, titel: 'Thuiswerken', tekst: 'Steeds meer mensen werken een paar dagen per week thuis. Dat scheelt reistijd, maar vraagt ook discipline. Een vaste werkplek helpt, net als een duidelijk begin en einde van de werkdag. Wie de hele dag typt, doet er goed aan om elk uur even op te staan.' },
   { nv: 6, vo: true, titel: 'Een goede samenvatting', tekst: 'Een samenvatting is korter dan de oorspronkelijke tekst, maar bevat wel alle hoofdzaken. Lees eerst de hele tekst. Markeer daarna per alinea de belangrijkste zin. Schrijf de samenvatting in je eigen woorden en laat voorbeelden en details weg.' },
   { nv: 7, vo: true, titel: 'Een zakelijke e-mail', tekst: 'Een zakelijke e-mail begint met een duidelijke onderwerpregel. Houd de tekst kort: wat wil je, en wanneer heb je het nodig? Sluit af met een groet en je naam. Lees de e-mail altijd nog een keer na voordat je op Verzenden klikt.' },
-  { nv: 7, vo: true, titel: 'Het stemrecht', tekst: 'In Nederland mag je stemmen vanaf je 18e. Je kiest dan wie er namens jou in de gemeenteraad, de Provinciale Staten of de Tweede Kamer komt. In 1919 kregen ook vrouwen kiesrecht. Sindsdien mag iedere volwassen Nederlander meebeslissen over de toekomst van het land.' },
+  { nv: 7, vo: true, titel: 'Het stemrecht', tekst: 'In Nederland mag je stemmen vanaf je 18e. Je kiest dan wie er namens jou in de gemeenteraad, de Provinciale Staten of de Tweede Kamer komt. In 1919 kregen ook vrouwen kiesrecht. Sindsdien mogen mannen en vrouwen allebei meebeslissen over de toekomst van het land.' },
 ];
 
 /* ===== Extra oefenteksten, luisterzinnen en schrijfonderwerpen (verbeterronde 2, 11-12) =====
@@ -545,9 +545,9 @@ TEKSTEN.push(
   { nv: 6, titel: 'Een hut in het bos', tekst: 'In het bos achter de school bouwen we een hut. We slepen takken aan en leggen ze tegen een dikke boom. Op de grond leggen we bladeren, zodat het zacht is. Er passen vier kinderen in. Als het regent, blijven we bijna droog.' },
   { nv: 6, titel: 'De bus gemist', tekst: 'Ik rende zo hard als ik kon, maar de bus reed net weg. De volgende kwam pas over een half uur. Ik belde mijn moeder en zei dat ik later zou zijn. Daarna ging ik op het bankje zitten en las een stuk in mijn boek. Zo ging de tijd toch snel.' },
   { nv: 6, titel: 'De bakker', tekst: 'De bakker in onze straat begint al om vier uur in de nacht. Dan kneedt hij het deeg voor brood en broodjes. Om zeven uur gaat de winkel open. Het ruikt er heerlijk. Op zaterdag koop ik daar altijd een krentenbol voor onderweg.' },
-  { nv: 6, titel: 'Mijn kamer', tekst: 'Mijn kamer is klein, maar ik vind hem fijn. Mijn bed staat onder het raam, zodat ik de sterren kan zien. Op de plank staan mijn boeken en een zelfgebouwd ruimteschip. Aan de muur zit een kaart van de wereld. Daarop prik ik elk land waar ik ben geweest.' },
+  { nv: 6, titel: 'Mijn kamer', tekst: 'Mijn kamer is klein, maar ik vind hem fijn. Mijn bed staat onder het raam, zodat ik de sterren kan zien. Op de plank staan mijn boeken en een zelfgebouwd ruimteschip. Aan de muur zit een kaart van de wereld. Daarop prik ik een speld in elk land waar ik ben geweest.' },
   { nv: 6, titel: 'Zwemles', tekst: 'Op dinsdag heb ik zwemles. Eerst oefenen we de borstcrawl, daarna mogen we van de hoge plank springen. Dat vond ik eerst eng. Nu durf ik het wel, maar ik hou mijn neus nog dicht. Na de les krijgen we soms een ijsje in de kantine.' },
-  { nv: 6, titel: 'Het verloren knuffeldier', tekst: 'Op de camping was mijn zusje haar knuffelbeer kwijt. Ze huilde de hele avond. De volgende ochtend zochten we overal: bij de speeltuin, bij de douches en in de tent. Uiteindelijk vond een jongen hem bij de receptie. Iemand had hem daar netjes neergezet.' },
+  { nv: 6, titel: 'Het verloren knuffeldier', tekst: 'Op de camping was de knuffelbeer van mijn zusje kwijt. Ze huilde de hele avond. De volgende ochtend zochten we overal: bij de speeltuin, bij de douches en in de tent. Uiteindelijk vond een jongen hem bij de receptie. Iemand had hem daar netjes neergezet.' },
   { nv: 6, titel: 'Wat doet een boswachter?', tekst: 'Een boswachter zorgt voor de natuur. Hij kijkt of de bomen gezond zijn en telt welke dieren er leven. Soms geeft hij een rondleiding aan een groep kinderen. Hij let er ook op dat bezoekers de paden niet verlaten en geen afval achterlaten.' },
   { nv: 6, titel: 'Een brief aan oma', tekst: 'Lieve oma, hoe gaat het met u? Met mij gaat het goed. Ik zit nu op hockey en ik heb al twee keer gescoord. Op school leren we breuken, dat vind ik best moeilijk. Komt u in de vakantie weer logeren? Dan bakken we samen appeltaart. Veel liefs van Noor.' },
   { nv: 6, titel: 'De vogelvoertafel', tekst: 'In de winter is het voor vogels lastig om eten te vinden. Daarom hebben wij een voertafel in de tuin. We leggen er zaadjes, pinda\'s en stukjes appel op. Vanuit de keuken kijken we wie er komt eten: mezen, merels en soms een roodborstje.' },
@@ -559,7 +559,7 @@ TEKSTEN.push(
   { nv: 7, titel: 'Hoe maak je een filmpje?', tekst: 'Een goed filmpje begint met een plan. Schrijf eerst op wat je wilt laten zien. Maak daarna een lijstje met de shots die je nodig hebt. Film rustig en houd je telefoon dwars. Monteer daarna de beste stukjes achter elkaar en kies er passende muziek bij.' },
   { nv: 7, titel: 'De bieb op het plein', tekst: 'In ons dorp staat een minibieb: een kastje vol boeken op een paal. Iedereen mag er een boek uit pakken of er een in zetten. Je hoeft je niet in te schrijven en niets te betalen. Zo krijgen oude boeken een tweede leven en lezen meer mensen.' },
   { nv: 7, titel: 'Een plan voor de vakantie', tekst: 'In de herfstvakantie wil ik drie dingen doen: een boek uitlezen, een taart bakken en een fietstocht maken. Op maandag zoek ik een route uit van ongeveer 25 kilometer. Op dinsdag ga ik naar de bibliotheek. De taart bewaar ik voor het weekend.' },
-  { nv: 7, titel: 'Onze klassenhuisdieren', tekst: 'In onze klas wonen twee cavia\'s: Pip en Pluis. Elke week zorgen twee kinderen voor ze. Ze geven vers water, hooi en groente en maken het hok schoon. In de vakantie gaan Pip en Pluis om de beurt mee naar huis. Iedereen wil ze graag een keer logeren.' },
+  { nv: 7, titel: 'Onze klassenhuisdieren', tekst: 'In onze klas wonen twee cavia\'s: Pip en Pluis. Elke week zorgen twee kinderen voor ze. Ze geven vers water, hooi en groente en maken het hok schoon. In de vakantie gaan Pip en Pluis om de beurt mee naar huis. Iedereen wil ze graag een keer laten logeren.' },
   { nv: 7, titel: 'Recycling', tekst: 'Veel afval kun je opnieuw gebruiken. Van oud papier wordt nieuw papier gemaakt, en van glas weer nieuwe potten en flessen. Daarom scheiden we thuis het afval: papier, glas, plastic en groente- en fruitafval apart. Wat overblijft, gaat bij het restafval.' },
   { nv: 7, titel: 'Het weerbericht maken', tekst: 'Een weerman kijkt naar metingen van temperatuur, wind en luchtdruk. Ook satellietbeelden helpen. Een computer rekent uit hoe het weer de komende dagen waarschijnlijk wordt. Voor morgen klopt de verwachting vaak, voor volgende week is het lastiger.' },
   { nv: 7, titel: 'Een verslag van het kamp', tekst: 'Groep 8 ging drie dagen op kamp in Drenthe. Op de eerste dag deden we een speurtocht door het bos. De tweede dag fietsten we naar een hunebed. Op de laatste avond was er een bonte avond met toneelstukjes. Bijna niemand heeft die nacht geslapen.' },
@@ -588,7 +588,7 @@ TEKSTEN.push(
   { nv: 7, vo: true, titel: 'Schermtijd', tekst: 'Veel jongeren zitten uren per dag op hun telefoon. Dat is niet altijd erg, maar het kan je slaap en concentratie verstoren. Zet meldingen uit tijdens je huiswerk en leg je telefoon \'s avonds buiten je slaapkamer. Je merkt vaak al snel dat je beter slaapt.' },
   { nv: 7, vo: true, titel: 'Een verslag van een proef', tekst: 'Een verslag van een proef heeft een vaste opbouw: onderzoeksvraag, hypothese, werkwijze, resultaten en conclusie. Schrijf de werkwijze zo op dat een ander de proef precies kan herhalen. Zet de resultaten in een tabel of grafiek. In de conclusie beantwoord je de onderzoeksvraag.' },
   { nv: 7, vo: true, titel: 'Samenwerken in een groep', tekst: 'Bij een groepsopdracht werkt het goed om meteen taken te verdelen. Spreek af wie wat doet en wanneer het af moet. Gebruik een gedeeld document, zodat iedereen kan zien hoe ver de anderen zijn. Gaat iets mis? Bespreek het op tijd met elkaar of met de docent.' },
-  { nv: 7, vo: true, titel: 'Een klacht indienen', tekst: 'Heb je iets gekocht dat al snel kapot ging? Dan mag je klagen bij de winkel. Neem de bon mee en leg rustig uit wat er mis is. Helpt de winkel je niet, stuur dan een e-mail met een duidelijke beschrijving en een foto. Bewaar een kopie van alles wat je verstuurt.' },
+  { nv: 7, vo: true, titel: 'Een klacht indienen', tekst: 'Heb je iets gekocht dat al snel kapotging? Dan mag je klagen bij de winkel. Neem de bon mee en leg rustig uit wat er mis is. Helpt de winkel je niet, stuur dan een e-mail met een duidelijke beschrijving en een foto. Bewaar een kopie van alles wat je verstuurt.' },
   { nv: 7, vo: true, titel: 'Duurzaam reizen', tekst: 'Wie op vakantie gaat, kan kiezen hoe hij reist. De trein stoot per persoon veel minder broeikasgas uit dan het vliegtuig. Voor korte afstanden is de fiets nog beter. Lukt het niet om vliegen te vermijden? Kies dan voor een rechtstreekse vlucht en blijf liever wat langer op je bestemming.' },
   { nv: 7, vo: true, titel: 'Een sollicitatiegesprek', tekst: 'Bereid een sollicitatiegesprek goed voor. Zoek op wat het bedrijf doet en bedenk waarom je daar wilt werken. Oefen antwoorden op vragen als: wat zijn je sterke punten? Kom op tijd, geef een stevige hand en kijk de ander aan. Stel aan het eind zelf ook een vraag.' },
 );
@@ -653,7 +653,7 @@ const EXAMENTEKSTEN = {
     { titel: 'Een e-mail aan de schoolkrant', tekst: 'Beste redactie, ik wil graag een stuk schrijven voor de schoolkrant (ongeveer 300 woorden). Het gaat over de sponsorloop van 12 april: we haalden samen 2.150 euro op! U kunt mij bereiken via schoolkrant@voorbeeldschool.nl. Met vriendelijke groet, Fleur uit groep 8.' },
     { titel: 'Rekenen met procenten', tekst: 'In de klas zitten 25 leerlingen. Van hen komt 40% met de fiets naar school, dat zijn er 10. Nog eens 12% komt lopend (3 leerlingen) en de rest komt met de bus of de auto. Reken maar na: 10 + 3 = 13, dus 25 - 13 = 12 leerlingen gebruiken de bus of de auto.' },
     { titel: 'De spelregels', tekst: 'Spelregels voor het bordspel (2 tot 4 spelers, vanaf 8 jaar): elke speler krijgt 5 kaarten. Gooi je een 6, dan mag je nog een keer. Kom je op een vakje met een * (sterretje), dan pak je een extra kaart. Wie als eerste het eindvak haalt, wint. Met 2 spelers duurt een spel ongeveer 30 minuten.' },
-    { titel: 'Een wachtwoord maken', tekst: 'Een sterk wachtwoord is lang en moeilijk te raden. Gebruik minstens 12 tekens, met hoofdletters, cijfers en tekens zoals # of &. Een voorbeeld: Fiets#Regen_Boek12. Gebruik nooit je naam of je geboortedatum. En deel je wachtwoord met niemand, ook niet met je beste vriend (of vriendin).' },
+    { titel: 'Een wachtwoord maken', tekst: 'Een sterk wachtwoord is lang en moeilijk te raden. Gebruik minstens 12 tekens, met hoofdletters, cijfers en tekens zoals # of &. Een goed patroon is Woord#Woord_Woord12, met je eigen woorden. Gebruik nooit je naam of je geboortedatum. Deel het met niemand, ook niet met je beste vriend.' },
     { titel: 'Het werkstuk', tekst: 'Mijn werkstuk gaat over walvissen. Het heeft 4 hoofdstukken: (1) soorten, (2) voedsel, (3) leefgebied en (4) bedreigingen. Ik gebruik minstens 3 bronnen, zoals boeken en betrouwbare websites. Op de laatste pagina komt mijn bronnenlijst. Inleveren mag tot en met vrijdag 16.00 uur.' },
     { titel: 'De klassenkas', tekst: 'Iedere leerling doet 2 euro in de klassenkas voor het eindfeest. Met 28 leerlingen is dat 28 x 2 = 56 euro. De versiering kost 18 euro en het drinken 24 euro. Er blijft dus 56 - 18 - 24 = 14 euro over. Daarvan kopen we een cadeau voor de juf (dat is een geheim!).' },
     { titel: 'Een korte handleiding', tekst: 'Zo maak je een nieuw document: open het programma, klik op Bestand en kies Nieuw. Geef het een duidelijke naam, bijvoorbeeld werkstuk_walvissen_v1. Sla je werk vaak op met Ctrl + S. Wil je een woord dikgedrukt maken? Selecteer het en druk op Ctrl + B. Handig, toch?' },
@@ -720,7 +720,7 @@ function uitlegToets(t) {
 const NIVEAUS = [
   { nr: 1, naam: 'De thuisrij', groep: 'vanaf groep 5', uitleg: 'Je vingers krijgen een vaste plek: de thuisrij. Vanaf hier gaan ze naar alle andere toetsen.' },
   { nr: 2, naam: 'De bovenste rij', groep: 'groep 5 en 6', uitleg: 'De letters boven de thuisrij. Na elke letter gaat je vinger terug naar huis.' },
-  { nr: 3, naam: 'De onderste rij', groep: 'groep 5 en 6', uitleg: 'Nu ken je straks alle letters van het alfabet.' },
+  { nr: 3, naam: 'De onderste rij', groep: 'groep 5 en 6', uitleg: 'Hierna ken je alle letters van het alfabet.' },
   { nr: 4, naam: 'Hoofdletters en leestekens', groep: 'groep 6 en 7', uitleg: 'Met Shift maak je hoofdletters en leestekens. Echte zinnen typen!' },
   { nr: 5, naam: 'De cijfers', groep: 'groep 6 en 7', uitleg: 'De bovenste rij met cijfers: voor data, tijden en bedragen.' },
   { nr: 6, naam: 'Vlot typen', groep: 'groep 7 en 8', uitleg: 'Je kent alle toetsen. Nu word je sneller en zekerder, met woorden, zinnen en teksten.' },
@@ -772,7 +772,7 @@ function heeftShift(set) { return [...set].some(c => /[A-Z]/.test(c)); }
 const DIPLOMAS = [
   { id: 'A', naam: 'Typdiploma A', na: 'l23', minuten: 2, apm: 75, nk: 90, uitleg: 'Alle letters, hoofdletters en leestekens. Past bij groep 6 en 7.', vo: 'Certificaat A', voUitleg: 'Alle letters, hoofdletters en leestekens, blind getypt.' },
   { id: 'B', naam: 'Typdiploma B', na: 'l32', minuten: 3, apm: 120, nk: 93, uitleg: 'Vlot en blind typen, ook met cijfers. Past bij groep 8.', vo: 'Certificaat B', voUitleg: 'Vlot en blind typen, ook met cijfers.' },
-  { id: 'C', naam: 'Typdiploma C', na: 'l37', minuten: 3, apm: 170, nk: 95, uitleg: 'Het eindexamen: snel en foutloos, met alle tekens. Klaar voor de middelbare school.', vo: 'Certificaat C: eindexamen', voUitleg: 'Het eindexamen: snel en nauwkeurig blind typen met alle tekens.' },
+  { id: 'C', naam: 'Typdiploma C', na: 'l37', minuten: 3, apm: 170, nk: 95, uitleg: 'Het eindexamen: snel en nauwkeurig, met alle tekens. Klaar voor de middelbare school.', vo: 'Certificaat C: eindexamen', voUitleg: 'Het eindexamen: snel en nauwkeurig blind typen met alle tekens.' },
 ];
 
 // ---------- toestand ----------
@@ -1422,7 +1422,7 @@ function schAccent() {
   const tekst = accentTekst(150); LAATSTE_TEKST = tekst;
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Accenten en trema</span><h2>é, ë en meer</h2></div></div>' +
     '<div class="kaart" style="margin-bottom:12px"><p style="margin-top:0"><b>Zo werkt het:</b> typ eerst het teken, dan de letter.</p><ul class="tips"><li>é: eerst <span class="kbd">\'</span>, dan <span class="kbd">e</span></li><li>ë, ï, ö en ü: eerst <span class="kbd">"</span> (Shift en \'), dan de letter</li><li>è: eerst <span class="kbd">`</span> (linksboven), dan <span class="kbd">e</span></li></ul>' +
-    '<p class="klein zacht" style="margin:0">Staat het teken meteen los op je scherm? Dat maakt hier niet uit: typ gewoon de letter erachter. Wil je echte accenten in Word of Google Docs? Kies dan in de instellingen van je computer het toetsenbord <b>US Internationaal</b>.</p></div><div id="typ"></div></div>';
+    '<p class="klein zacht" style="margin:0">Staat het teken meteen los op je scherm? Dat maakt hier niet uit: typ gewoon de letter erachter. Wil je echte accenten in Word of Google Docs? Kies dan in de instellingen van je computer het toetsenbord <b>Verenigde Staten (internationaal)</b>.</p></div><div id="typ"></div></div>';
   knoppenTerug();
   typSessie($('#typ'), tekst, { soort: 'accent', klaar: r => { S.accent = (S.accent || 0) + 1; punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('accent'), () => go('home')); $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); }, stop: () => go('home') });
 }
@@ -3139,7 +3139,7 @@ const VP = {
     ]
   },
   onderdelen: [
-    ['Alle letters', 'Eerst de thuisrij, dan de bovenste en de onderste rij. Elke les komen er twee of drie toetsen bij, altijd vanuit de thuisrij.'],
+    ['Alle letters', 'Eerst de thuisrij, dan de bovenste en de onderste rij. Bij de meeste lessen komen er twee nieuwe toetsen bij, altijd vanuit de thuisrij.'],
     ['Hoofdletters, leestekens en cijfers', 'Shift met de andere hand, de punt, de komma, het vraagteken en de rij met cijfers. Daarna typt uw kind echte zinnen.'],
     ['Vlot typen voor school', 'Snelheid opbouwen met woorden en teksten, en aan het eind ook sneltoetsen, een nette e-mail en een samenvatting.']
   ],
@@ -3189,7 +3189,7 @@ function vpSlim() {
      <p>Met Slimme Start kiest de app zelf wat uw kind het beste kan oefenen. Uw kind oefent ${typen ? 'met de toetsen die nog lastig zijn' : 'met vragen die het bijna kan, en met vragen die het eerder fout had'}. Een klokje laat zien hoeveel minuten er nog over zijn.</p>
      <ul><li><b>Slimme Start bij ${esc(vak)}:</b> 15 minuten oefenen in dit vak.</li>
       <li><b>Slimme Start voor alle vakken:</b> 20 minuten. Eerst 10 minuten herhalen in het vak waar het meeste klaarstaat om te herhalen, daarna 10 minuten nieuwe stof in een ander vak.</li>
-      <li><b>Niveau en voortgang:</b> op het startscherm ziet uw kind per vak het niveau (van 1 tot 12), hoeveel procent het al op weg is naar het volgende niveau, en per onderdeel een cirkel die zich vult.</li></ul>
+      <li><b>Niveau en voortgang:</b> op het startscherm ziet uw kind per vak het niveau, hoeveel procent het al op weg is naar het volgende niveau, en per onderdeel een cirkel die zich vult.</li></ul>
      <p class="klein zacht">U vindt Slimme Start op het startscherm van Op Niveau: <a href="https://op-niveau.nl/app/">op-niveau.nl/app</a>.</p></div>`;
 }
 
@@ -3234,7 +3234,7 @@ function schVoorpagina() {
 // Niveau op de schaal 1 t/m 12 van Op Niveau, via de groep van elk cursusniveau (NIVEAUS): groep 5 = 3, groep 5-6 = 4,
 // groep 6-7 = 5, groep 7-8 = 6, groep 8 en brugklas = 7. p = hoeveel lessen van dat niveau gehaald zijn.
 const OPN_VAK = {
-  id: 'typen', naam: 'Typen',
+  id: 'typen', naam: 'Typen', niveaus: 7,
   OP: { 1: 3, 2: 4, 3: 4, 4: 5, 5: 5, 6: 6, 7: 7 },
   voortgang() {
     if (typeof S === 'undefined' || !S || !begonnen() || !S.les) return null;

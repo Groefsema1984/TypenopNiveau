@@ -251,7 +251,7 @@ function schAccent() {
   const tekst = accentTekst(150); LAATSTE_TEKST = tekst;
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Accenten en trema</span><h2>é, ë en meer</h2></div></div>' +
     '<div class="kaart" style="margin-bottom:12px"><p style="margin-top:0"><b>Zo werkt het:</b> typ eerst het teken, dan de letter.</p><ul class="tips"><li>é: eerst <span class="kbd">\'</span>, dan <span class="kbd">e</span></li><li>ë, ï, ö en ü: eerst <span class="kbd">"</span> (Shift en \'), dan de letter</li><li>è: eerst <span class="kbd">`</span> (linksboven), dan <span class="kbd">e</span></li></ul>' +
-    '<p class="klein zacht" style="margin:0">Staat het teken meteen los op je scherm? Dat maakt hier niet uit: typ gewoon de letter erachter. Wil je echte accenten in Word of Google Docs? Kies dan in de instellingen van je computer het toetsenbord <b>US Internationaal</b>.</p></div><div id="typ"></div></div>';
+    '<p class="klein zacht" style="margin:0">Staat het teken meteen los op je scherm? Dat maakt hier niet uit: typ gewoon de letter erachter. Wil je echte accenten in Word of Google Docs? Kies dan in de instellingen van je computer het toetsenbord <b>Verenigde Staten (internationaal)</b>.</p></div><div id="typ"></div></div>';
   knoppenTerug();
   typSessie($('#typ'), tekst, { soort: 'accent', klaar: r => { S.accent = (S.accent || 0) + 1; punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('accent'), () => go('home')); $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); }, stop: () => go('home') });
 }

@@ -253,3 +253,24 @@ function regenSpel(houder, klaar) {
   TYP = { stop: () => { G.klaar = true; losAf(); cancelAnimationFrame(G.raf); }, verwerk: c => { if (!G.pauze) teken(c); }, G, pauze, verder, rustig };
   vang.focus(); G.raf = requestAnimationFrame(stap);
 }
+
+// ---------- toetsenbordindeling (grote ronde 22-12) ----------
+// De app gaat uit van QWERTY. Op AZERTY (België) of QWERTZ (Duitsland) klopt het teken wel, maar wijzen de vingerhint
+// en het toetsenbord op het scherm een andere toets aan. We vergelijken de plek van de toets (e.code) met het teken (e.key);
+// na drie keer verschil komt één melding. Er wordt niets bewaard of verstuurd.
+const INDELING = { mis: 0, gemeld: false };
+function indelingAnders(code, key) {
+  const m = /^Key([A-Z])$/.exec(code || ''); if (!m || !key || key.length !== 1 || !/[a-z]/i.test(key)) return false;
+  return m[1].toLowerCase() !== key.toLowerCase();
+}
+function indelingMeld() {
+  if (INDELING.gemeld || typeof document === 'undefined' || !document.body) return; INDELING.gemeld = true;
+  const d = document.createElement('div'); d.className = 'indelingmelding'; d.setAttribute('role', 'status');
+  d.innerHTML = '<p><b>Je toetsenbord is geen QWERTY.</b> Typen op Niveau gebruikt de indeling QWERTY. Op jouw toetsenbord liggen sommige letters ergens anders. De vingerhints kloppen daarom niet. Vraag een volwassene om het toetsenbord op "Verenigde Staten (internationaal)" te zetten.</p><button class="knop klein" type="button">Oké</button>';
+  d.querySelector('button').onclick = () => d.remove();
+  document.body.appendChild(d);
+}
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('keydown', e => {
+  if (INDELING.gemeld || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (indelingAnders(e.code, e.key)) { if (++INDELING.mis >= 3) indelingMeld(); }
+}, true);

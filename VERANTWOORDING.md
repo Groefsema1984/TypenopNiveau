@@ -19,7 +19,7 @@ QWERTY zoals op Chromebooks en de meeste schoolcomputers in Nederland (ook "US-I
 
 ## Teksten
 
-Alle woorden, zinnen, e-mails en teksten zijn eigen teksten van Op Niveau. Ze bevatten alleen tekens die op een gewoon toetsenbord zonder AltGr staan (geen é, ë, €); dat wordt getest. De woordenlijst bevat alledaagse woorden uit de leefwereld van kinderen (school, dieren, kleuren, dagen, maanden, sport, schoolvakken).
+Alle woorden, zinnen, e-mails en teksten zijn eigen teksten van Op Niveau. Ze bevatten alleen tekens die op een gewoon toetsenbord zonder AltGr staan (geen é, ë, €); dat wordt getest. De enige uitzondering is de aparte training "Accenten en trema" (vanaf les 23): daar oefen je é, ë, ï, ö en ü met een dode toets, en die teksten komen niet in de gewone lessen of diploma's. De woordenlijst bevat alledaagse woorden uit de leefwereld van kinderen (school, dieren, kleuren, dagen, maanden, sport, schoolvakken).
 
 ## Privacy
 
@@ -28,7 +28,7 @@ De app bewaart alles op het apparaat (localStorage). Alleen als een ouder de app
 
 ## Didactiek en onderzoek (3-12-2026)
 
-- **Kort en verspreid oefenen.** Baddeley & Longman (1978, *Ergonomics* 21(8)): 1 uur per dag leerde sneller en nauwkeuriger dan 2 uur per dag; massaal oefenen was het slechtst, al vonden deelnemers het prettiger. Daarom: korte rondes, dagmissie van 3 oefeningen, reeks dagen op rij.
+- **Kort en verspreid oefenen.** Baddeley & Longman (1978, *Ergonomics* 21(8)): 1 uur per dag leerde sneller en nauwkeuriger dan 2 uur per dag; massaal oefenen was het slechtst, al vonden deelnemers het prettiger. Daarom: korte lessen van hooguit 10 minuten, een pauzemelding na 20 minuten en een teller van oefendagen die nooit terug naar nul gaat (zie "Groei, geen doelen" verderop).
 - **Eerst de plek van de letters, dan nauwkeurigheid en snelheid.** Daarom per les 90% goed als eis, foutloos-training, en snelheidsdoelen die pas later oplopen.
 - **Blind typen toetsen.** Logan, Ulrich & Lindsey (2016, *JEP: HPP*): wie echt blind typt, blijft even snel als het toetsenbord verborgen is; wie kijkt, niet. Daarom niveautoetsen en diploma's zonder toetsenbord op het scherm.
 - **Adaptief en per toets.** Van den Bergh e.a. (2015, *Perceptual and Motor Skills* 121(3)): vingers per toets worden eerst snel beter, woorden later. Daarom beheersing per toets, lastige toetsen in elke les en woorden/zinnen pas na de losse toetsen.

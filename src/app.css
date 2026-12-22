@@ -520,3 +520,6 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .filmvak video{width:100%;border-radius:10px;background:#000}
 .opfris{margin-bottom:16px}.opfris h2{margin:4px 0 6px}
 .leesvoor{font-size:14px;vertical-align:middle;margin-left:6px}
+.indelingmelding{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;max-width:560px;width:calc(100% - 32px);background:#fff;border:2px solid var(--goud,#C8651A);border-radius:14px;padding:14px 16px;box-shadow:0 8px 24px rgba(12,29,72,.18)}
+.indelingmelding p{margin:0 0 10px}
+video:focus-visible{outline:3px solid #17213C;outline-offset:3px}

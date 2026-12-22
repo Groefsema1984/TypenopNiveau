@@ -134,7 +134,7 @@ function typSessie(houder, tekst, opt) {
     toonStats();
   };
   const terug = () => {   // Backspace in "Echt typen": één teken terug; was het rood, dan telt het als verbeterd
-    if (T.klaar || !T.i) return; T.i--; const s = spans[T.i];
+    if (T.klaar || !T.i) return; T.dood = false; T.i--; const s = spans[T.i];
     if (T.mis.delete(T.i)) T.verbeterd++; s.classList.remove('ok', 'fx', 'echtfout'); hint.textContent = ''; zetHuidig(); toonHulp(false); toonStats();
   };
   const haasStap = () => {

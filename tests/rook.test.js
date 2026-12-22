@@ -258,6 +258,13 @@ async function typAlles(p) {
       assert.ok(await p.evaluate(() => TYP.i === TYP.tekst.length - 40), 'diploma C: Backspace werkt na het eind');
       const nk = await p.evaluate(() => +document.querySelector('#tsNk').textContent);
       assert.ok(nk >= 0 && nk <= 100, 'diploma C: % goed tussen 0 en 100 (' + nk + ')');
+      // netto en dubbel (keuring 16, T10): 1 open fout op 100 tekens telt niet mee voor de snelheid en dubbel bij % goed
+      await p.evaluate(() => go('diploma', 'C')); await p.click('#dpStart'); await wacht(50);
+      const t2 = await p.evaluate(() => TYP.tekst.slice(0, 100)), f2 = t2[0] === 'q' ? 'w' : 'q';
+      await p.keyboard.type(f2 + t2.slice(1));
+      const nk2 = await p.evaluate(() => +document.querySelector('#tsNk').textContent);
+      assert.strictEqual(nk2, 98, 'diploma C: 1 open fout op 100 tekens geeft 98% goed');
+      assert.ok(await p.evaluate(() => TYP.mis.size === 1 && TYP.i === 100), 'diploma C: netto telt 99 goede tekens');
       await p.close();
     }
     // grote ronde 22-12: geen QWERTY (AZERTY) geeft één melding; na een test staat de snelheid ook in woorden per minuut

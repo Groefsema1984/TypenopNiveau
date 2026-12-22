@@ -235,6 +235,24 @@ async function typAlles(p) {
       assert.ok(await p.evaluate(() => document.querySelector('h2').textContent === 'Blindronde' && document.querySelector('#tsHulp').hidden), 'blindronde zonder toetsenbord');
       await p.close();
     }
+    // grote ronde 22-12 punt 5: diploma C met zelf verbeteren (Backspace) en netto snelheid
+    {
+      const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+      p.on('pageerror', e => fouten.push('diploma C: ' + e.message));
+      await p.route(/op-niveau\.nl\/uitleg\//, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '[]' }));
+      await p.addInitScript(() => { window.GEZIN_URL = ''; });
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      await p.evaluate(() => go('diploma', 'C'));
+      assert.ok(await p.evaluate(() => /Verbeter hem met/.test(document.body.textContent)), 'diploma C: uitleg Backspace');
+      await p.click('#dpStart'); await wacht(50);
+      const t = await p.evaluate(() => TYP.tekst);
+      const fout = t[0] === 'q' ? 'w' : 'q';
+      await p.keyboard.type(fout + t.slice(1, 20));
+      assert.ok(await p.$('.echtfout'), 'diploma C: foute letter blijft rood staan');
+      for (let i = 0; i < 20; i++) await p.keyboard.press('Backspace');
+      assert.ok(!(await p.$('.echtfout')), 'diploma C: na Backspace is de fout weg');
+      await p.close();
+    }
     // grote ronde 22-12: geen QWERTY (AZERTY) geeft één melding; na een test staat de snelheid ook in woorden per minuut
     {
       const p = await b.newPage({ viewport: { width: 1280, height: 900 } });

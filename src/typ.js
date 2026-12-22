@@ -70,7 +70,8 @@ function typSessie(houder, tekst, opt) {
   };
   const stats = () => {
     const nu = T.klaar ? T.laatste : Date.now(), ms = T.start ? nu - T.start : 0;
-    const apm = T.start && T.i > 2 ? apmVan(T.i, ms) : 0;
+    const netto = () => Math.max(0, T.i - (opt.netto ? T.mis.size : 0));   // netto: rode letters die je niet verbeterde tellen niet mee
+    const apm = T.start && T.i > 2 ? apmVan(netto(), ms) : 0;
     const gedaan = T.i + (T.fout.has(T.i) ? 1 : 0), nk = gedaan ? Math.round(100 * (gedaan - T.fout.size) / gedaan) : 100;
     return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice(), verbeterd: T.verbeterd, open: T.mis.size, lastig: lastigeToetsen(tekst, T.fout) };
   };
@@ -81,7 +82,7 @@ function typSessie(houder, tekst, opt) {
     if (opt.seconden && T.start) T.laatste = Math.min(T.laatste, T.start + opt.seconden * 1000);
     clearInterval(T.haasKlok);
     const s = stats();
-    if (opt.seconden && T.start) { s.ms = opt.seconden * 1000; s.apm = apmVan(T.i, s.ms); }
+    if (opt.seconden && T.start) { s.ms = opt.seconden * 1000; s.apm = apmVan(Math.max(0, T.i - (opt.netto ? T.mis.size : 0)), s.ms); }
     if (opt.haas) s.haasWint = !(T.i >= tekst.length && s.ms <= tekst.length / opt.haas * 60000);
     const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + Math.round(s.ms / 1000);
     // groeilijn voor ouders: de hoogste snelheid van vandaag (alleen een getal per dag)

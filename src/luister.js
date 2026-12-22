@@ -102,7 +102,7 @@ function schrijven(o) {
     const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + SCHRIJF_SEC; S.schrijf = (S.schrijf || 0) + 1; S.schrijfMax = Math.max(S.schrijfMax || 0, woorden);
     punten(Math.round(tekens / 8)); rondeKlaar(); bewaar();
     gezinEvent({ t: 'item', soort: 'schrijf', goed: true, sec: SCHRIJF_SEC, apm, nk: 100 });
-    app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Zelf schrijven · ' + esc(o.t) + '</span><h1>Tijd is om!</h1><div class="cijfers"><div><b>' + woorden + '</b><span>woorden</span></div><div><b>' + apm + '</b><span>aanslagen per minuut</span></div></div>' +
+    app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Zelf schrijven · ' + esc(o.t) + '</span><h1>Tijd is om!</h1><div class="cijfers"><div><b>' + woorden + '</b><span>woorden</span></div><div><b>' + apm + '</b><span>aanslagen per minuut' + wpmZin(apm) + '</span></div></div>' +
       '<p class="klein zacht">Zelf bedenken én typen gaat langzamer dan overtypen. Dat is normaal. Je tekst is niet bewaard.</p>' +
       '<div class="rij" style="justify-content:center"><button class="knop oranje groot" id="swNog">Nog een onderwerp</button><button class="knop zacht" id="swThuis">Naar het overzicht</button></div></div>' +
       (tekst.trim() ? zcHtml('schrijf', { vraag: 'Kijk je tekst zelf na', checklist: SCHRIJF_CHECK }) : '') + '</div>';

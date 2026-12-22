@@ -235,6 +235,20 @@ async function typAlles(p) {
       assert.ok(await p.evaluate(() => document.querySelector('h2').textContent === 'Blindronde' && document.querySelector('#tsHulp').hidden), 'blindronde zonder toetsenbord');
       await p.close();
     }
+    // grote ronde 22-12: geen QWERTY (AZERTY) geeft één melding; na een test staat de snelheid ook in woorden per minuut
+    {
+      const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+      p.on('pageerror', e => fouten.push('indeling: ' + e.message));
+      await p.route(/op-niveau\.nl\/uitleg\//, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '[]' }));
+      await p.addInitScript(() => { window.GEZIN_URL = ''; });
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      await p.evaluate(() => { for (const [c, k] of [['KeyQ', 'a'], ['KeyW', 'z'], ['KeyA', 'q']]) document.dispatchEvent(new KeyboardEvent('keydown', { code: c, key: k, bubbles: true })); });
+      await wacht(50);
+      assert.ok(await p.$('.indelingmelding'), 'indeling: melding bij AZERTY');
+      await p.evaluate(() => { app().innerHTML = '<div id="typ"></div>'; tussenstand({ apm: 100, nk: 96, kijk: 0, kijkKans: 0 }, () => {}, () => {}); }).catch(() => {});
+      assert.ok(await p.evaluate(() => /ongeveer 20 woorden per minuut/.test(document.body.textContent)), 'wpm naast apm');
+      await p.close();
+    }
     // verbeterslag 10-12: "Nee, nog niet" bij de instaptoets, accenten met een dode toets, pauzemelding na 20 minuten
     {
       const p = await b.newPage({ viewport: { width: 1280, height: 900 } });

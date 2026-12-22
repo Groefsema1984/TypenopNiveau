@@ -339,3 +339,4 @@ ul.onderwerpen span{display:block;font-weight:400;font-size:14px;color:#5B6478}
 /* Film op de uitlegpagina net zo groot als de afbeeldingen, tekst eronder (Sander 15-12) */
 .verhaal figure.film{display:block}
 .verhaal figure.film video{width:100%;box-shadow:var(--on-schaduw)}
+video:focus-visible{outline:3px solid #17213C;outline-offset:3px}

@@ -1,4 +1,4 @@
-const BOUW = '6d8aad66ae';
+const BOUW = '038201d3da';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1904,7 +1904,9 @@ function typSessie(houder, tekst, opt) {
     const nu = T.klaar ? T.laatste : Date.now(), ms = T.start ? nu - T.start : 0;
     const netto = () => Math.max(0, T.i - (opt.netto ? T.mis.size : 0));   // netto: rode letters die je niet verbeterde tellen niet mee
     const apm = T.start && T.i > 2 ? apmVan(netto(), ms) : 0;
-    const gedaan = T.i + (T.fout.has(T.i) ? 1 : 0), nk = gedaan ? Math.round(100 * (gedaan - T.fout.size) / gedaan) : 100;
+    const gedaan = Math.min(tekst.length, T.i + (T.fout.has(T.i) ? 1 : 0)), fouten = [...T.fout].filter(i => i < gedaan).length,
+      blijft = opt.netto ? [...T.mis].filter(i => i < gedaan).length : 0,   // netto: een fout die je laat staan telt dubbel
+      nk = gedaan ? Math.max(0, Math.round(100 * (gedaan - fouten - blijft) / gedaan)) : 100;
     return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice(), verbeterd: T.verbeterd, open: T.mis.size, lastig: lastigeToetsen(tekst, T.fout) };
   };
   const toonStats = () => { const s = stats(); houder.querySelector('#tsApm').textContent = s.apm; houder.querySelector('#tsNk').textContent = s.nk; const v = houder.querySelector('#tsVoort'); if (v) v.textContent = Math.round(100 * T.i / tekst.length) + '%'; };
@@ -1930,6 +1932,7 @@ function typSessie(houder, tekst, opt) {
     if (ch === '\r') ch = '\n'; if (ch === ' ') ch = ' ';
     if (ch === '‘' || ch === '’') ch = "'"; if (ch === '“' || ch === '”') ch = '"';
     const nu = Date.now(); if (!T.start) { T.start = nu; T.laatste = nu; if (opt.seconden) T.klok = setInterval(tik, 250); if (opt.haas) T.haasKlok = setInterval(haasStap, 100); }
+    if (T.i >= tekst.length) return;   // tekst is op (echt typen met rode letters): alleen Backspace werkt nog
     const verwacht = tekst[T.i];
     // dode toets (accenten): eerst ' " of `, dan de letter. Komt het teken los binnen, dan wachten we op de letter.
     const acc = TEKEN[verwacht] && TEKEN[verwacht].accent;
@@ -2389,7 +2392,7 @@ function schRegen() {
 function diplomaTekst(dp) { return examenTekst(dp.id, dp.minuten * dp.apm * 2); }
 function schDiploma(id, proef) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id], open_ = lesKlaar(dp.na);
-  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Diploma-examen</span><h1>' + dpNaam(dp) + '</h1></div></div><div class="kaart"><p>' + esc(dpUitleg(dp)) + '</p><ul class="eisen"><li>Je typt ' + dp.minuten + ' minuten een tekst over.</li><li>Het toetsenbord op het scherm is verborgen: je typt blind.</li>' + (dp.id === 'C' ? '<li>Typ je een fout? Dan wordt de letter rood en typ je door. Verbeter hem met <span class="kbd">Backspace</span>, net als in Word. Alleen goede letters tellen mee voor je snelheid.</li>' : '') + '<li>Je haalt het diploma met minstens <b>' + dpApm(dp) + ' aanslagen per minuut</b> en <b>' + dp.nk + '% goed</b>.</li><li class="zacht">' + (dpAangepast(dp) ? 'Dit is de aangepaste norm van Op Niveau (gewone norm: ' + dp.apm + '). Dat staat ook op je diploma.' : 'Dit is de norm van Op Niveau. Een landelijke norm voor typen bestaat niet.') + '</li></ul>' +
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Diploma-examen</span><h1>' + dpNaam(dp) + '</h1></div></div><div class="kaart"><p>' + esc(dpUitleg(dp)) + '</p><ul class="eisen"><li>Je typt ' + dp.minuten + ' minuten een tekst over.</li><li>Het toetsenbord op het scherm is verborgen: je typt blind.</li>' + (dp.id === 'C' ? '<li>Typ je een fout? Dan wordt de letter rood en typ je door. Verbeter hem met <span class="kbd">Backspace</span>, net als in Word. Een fout die je verbetert telt één keer mee bij % goed. Laat je hem staan, dan telt hij dubbel en niet mee voor je snelheid.</li>' : '') + '<li>Je haalt het diploma met minstens <b>' + dpApm(dp) + ' aanslagen per minuut</b> en <b>' + dp.nk + '% goed</b>.</li><li class="zacht">' + (dpAangepast(dp) ? 'Dit is de aangepaste norm van Op Niveau (gewone norm: ' + dp.apm + '). Dat staat ook op je diploma.' : 'Dit is de norm van Op Niveau. Een landelijke norm voor typen bestaat niet.') + '</li></ul>' +
     (open_ ? '' : '<div class="melding">We raden dit examen aan na les ' + (LES[dp.na].i + 1) + ' (' + esc(LES[dp.na].naam) + '). Je mag het wel al proberen.</div>') +
     '<div class="rij" style="margin-top:14px"><button class="knop oranje groot" id="dpStart">Start het examen</button><button class="knop zacht" id="dpProef">Proefexamen</button>' + (g ? '<button class="knop zacht" id="dpCert">Bekijk je diploma</button>' : '') + '</div>' +
     '<p class="klein zacht" style="margin:10px 0 0">Een proefexamen gaat precies zo, met een andere tekst. Het telt niet mee en niemand anders ziet de uitslag.</p></div><div id="typ"></div></div>';

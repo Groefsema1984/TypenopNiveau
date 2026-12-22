@@ -168,6 +168,9 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 
 ## Grote ronde 22-12: zelf verbeteren bij diploma C
 
-- Bij het eindexamen (diploma C) blijft een foute letter rood staan en typ je door, net als in Word. Je verbetert zelf met Backspace. Zo meet het examen wat je later echt nodig hebt: een tekst foutloos afmaken.
-- De snelheid is netto: rode letters die je niet verbeterde tellen niet mee. De norm (170 aanslagen per minuut en 95% goed) blijft hetzelfde. Diploma A en B blijven zoals ze waren: daar ga je pas verder als de letter goed is.
-- Bij het toetsenbord kijkt de app of de letters op de plek van QWERTY liggen (de plek van de toets tegenover het teken). Is dat drie keer niet zo, dan komt één melding. Er wordt niets bewaard.
+- Bij het eindexamen (diploma C) blijft een foute letter rood staan en typ je door, net als in Word. Je verbetert zelf met Backspace. Zo meet het examen ook of je je eigen fouten ziet en herstelt.
+- Snelheid is netto: rode letters die je niet verbeterde tellen niet mee. Bij % goed telt een verbeterde fout één keer, een fout die blijft staan dubbel. Verbeteren loont dus altijd. De norm (170 aanslagen per minuut en 95% goed) blijft hetzelfde. Diploma A en B blijven zoals ze waren: daar ga je pas verder als de letter goed is.
+
+## Grote ronde 22-12: toetsenbordindeling
+
+- De app kijkt of de letters op de plek van QWERTY liggen (de plek van de toets tegenover het teken). Is dat drie keer niet zo, dan komt één melding. Er wordt niets bewaard.

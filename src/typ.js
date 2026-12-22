@@ -72,7 +72,9 @@ function typSessie(houder, tekst, opt) {
     const nu = T.klaar ? T.laatste : Date.now(), ms = T.start ? nu - T.start : 0;
     const netto = () => Math.max(0, T.i - (opt.netto ? T.mis.size : 0));   // netto: rode letters die je niet verbeterde tellen niet mee
     const apm = T.start && T.i > 2 ? apmVan(netto(), ms) : 0;
-    const gedaan = T.i + (T.fout.has(T.i) ? 1 : 0), nk = gedaan ? Math.round(100 * (gedaan - T.fout.size) / gedaan) : 100;
+    const gedaan = Math.min(tekst.length, T.i + (T.fout.has(T.i) ? 1 : 0)), fouten = [...T.fout].filter(i => i < gedaan).length,
+      blijft = opt.netto ? [...T.mis].filter(i => i < gedaan).length : 0,   // netto: een fout die je laat staan telt dubbel
+      nk = gedaan ? Math.max(0, Math.round(100 * (gedaan - fouten - blijft) / gedaan)) : 100;
     return { apm, nk, ms, tekens: T.i, misslagen: T.misslagen, lengte: tekst.length, kijk: T.kijk, kijkKans: T.kijkKans, kijkToetsen: T.kijkT.slice(), verbeterd: T.verbeterd, open: T.mis.size, lastig: lastigeToetsen(tekst, T.fout) };
   };
   const toonStats = () => { const s = stats(); houder.querySelector('#tsApm').textContent = s.apm; houder.querySelector('#tsNk').textContent = s.nk; const v = houder.querySelector('#tsVoort'); if (v) v.textContent = Math.round(100 * T.i / tekst.length) + '%'; };
@@ -98,6 +100,7 @@ function typSessie(houder, tekst, opt) {
     if (ch === '\r') ch = '\n'; if (ch === ' ') ch = ' ';
     if (ch === '‘' || ch === '’') ch = "'"; if (ch === '“' || ch === '”') ch = '"';
     const nu = Date.now(); if (!T.start) { T.start = nu; T.laatste = nu; if (opt.seconden) T.klok = setInterval(tik, 250); if (opt.haas) T.haasKlok = setInterval(haasStap, 100); }
+    if (T.i >= tekst.length) return;   // tekst is op (echt typen met rode letters): alleen Backspace werkt nog
     const verwacht = tekst[T.i];
     // dode toets (accenten): eerst ' " of `, dan de letter. Komt het teken los binnen, dan wachten we op de letter.
     const acc = TEKEN[verwacht] && TEKEN[verwacht].accent;

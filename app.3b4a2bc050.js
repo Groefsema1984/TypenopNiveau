@@ -1,4 +1,4 @@
-const BOUW = '600c744498';
+const BOUW = '3b4a2bc050';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1004,7 +1004,7 @@ try { speechSynthesis.onvoiceschanged = kiesStem; kiesStem(); } catch (e) { }
 // alleenApparaat: tekst met iets persoonlijks (zoals de naam van het kind) gaat nooit naar de server.
 // uitspraak voor de stem (Sander 15-12): op het scherm staat de toetsnaam, de stem zegt het hele woord
 // Woorden per minuut = aanslagen per minuut / 5 (de gangbare maat). Onder de 10 woorden tonen we het niet.
-const wpmZin = apm => { const w = Math.round((+apm || 0) / 5); return w >= 10 ? '<small class="wpm">ongeveer ' + w + ' woorden per minuut</small>' : ''; };
+const wpmZin = apm => { const w = Math.round((+apm || 0) / 5); return w >= 10 ? ' <small class="wpm">ongeveer ' + w + ' woorden per minuut</small>' : ''; };
 const uitspraak = t => String(t).replace(/\bCtrl\b/g, 'Control').replace(/\bCmd\b/g, 'Command');
 function zeg(t, alleenApparaat) { if (!S.stem) return;
   if (!alleenApparaat && typeof aoedeLees === 'function') { aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); return; }

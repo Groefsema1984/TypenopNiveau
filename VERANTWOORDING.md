@@ -165,3 +165,12 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Leesnorm per zin: groep 3-4 hooguit 8 woorden, groep 5-6 hooguit 12, groep 7-8 en vo hooguit 15. Vijf lestips waren te lang (l5, l8, l14, l23, l24) en zijn in twee korte zinnen gesplitst. `tools/leesnorm.js` bewaakt dit in de automatische controle.
 - De tip van elke les heeft nu een knop "Lees voor" die de tip met de Aoede-stem voorleest.
 - Nakijkronde volgens KWALITEIT.md (14-12): alle lestips, 69 oefenteksten, 86 zinnen, e-mails, speciale tekens, 30 examenteksten, luisterzinnen, schrijfonderwerpen, accentzinnen en medailles nagelezen. Hersteld: de vingeruitleg bij n en m (onder de h en de j), "uitgaat" aaneen, "anderen maar eentje", een kromme zin over vliegen, een e-mail waarin het kind "morgen ziek" is, een rekenfout bij sparen (240 - 95 = 145 euro bij 20 euro per week is 8 weken, niet 7), "uiterlijk 14 juni" in plaats van het dubbelzinnige "voor 14 juni" en "bovenaan je blad". De vingeruitleg in de tips komt overeen met de vingerkaart van de app. Ook drie lange zinnen op schermen voor het kind (snelheidstest, Echt typen en het kopenscherm) zijn gesplitst. Een oefenstap is minstens 40 tekens, zodat de kijkmeter genoeg metingen heeft. Uitlegfilmpjes die laat binnenkomen, tekenen het lesbegin alleen opnieuw als het kind daar nog staat, en nooit tijdens een les of de tussenstand.
+
+## Grote ronde 22-12: zelf verbeteren bij diploma C
+
+- Bij het eindexamen (diploma C) blijft een foute letter rood staan en typ je door. Je verbetert zelf met Backspace. Zo meet het examen ook of je je eigen fouten ziet en herstelt.
+- Snelheid is netto: rode letters die je niet verbeterde tellen niet mee. Bij % goed telt een verbeterde fout één keer, een fout die blijft staan dubbel. Voor % goed loont verbeteren dus altijd. De norm (170 aanslagen per minuut en 95% goed) blijft hetzelfde. Diploma A en B blijven zoals ze waren: daar ga je pas verder als de letter goed is.
+
+## Grote ronde 22-12: toetsenbordindeling
+
+- De app kijkt of de letters op de plek van QWERTY liggen (de app vergelijkt de plek van de toets met het teken dat verschijnt). Is dat drie keer niet zo, dan komt één melding. Er wordt niets bewaard.

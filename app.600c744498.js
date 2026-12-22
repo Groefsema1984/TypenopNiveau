@@ -1,4 +1,4 @@
-const BOUW = '7428015bd4';
+const BOUW = '600c744498';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1003,6 +1003,8 @@ try { speechSynthesis.onvoiceschanged = kiesStem; kiesStem(); } catch (e) { }
 // voorlezen met de stem Aoede (aoede.js, via de server van Op Niveau); lukt dat niet, dan de stem van het apparaat.
 // alleenApparaat: tekst met iets persoonlijks (zoals de naam van het kind) gaat nooit naar de server.
 // uitspraak voor de stem (Sander 15-12): op het scherm staat de toetsnaam, de stem zegt het hele woord
+// Woorden per minuut = aanslagen per minuut / 5 (de gangbare maat). Onder de 10 woorden tonen we het niet.
+const wpmZin = apm => { const w = Math.round((+apm || 0) / 5); return w >= 10 ? '<small class="wpm">ongeveer ' + w + ' woorden per minuut</small>' : ''; };
 const uitspraak = t => String(t).replace(/\bCtrl\b/g, 'Control').replace(/\bCmd\b/g, 'Command');
 function zeg(t, alleenApparaat) { if (!S.stem) return;
   if (!alleenApparaat && typeof aoedeLees === 'function') { aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); return; }
@@ -1373,7 +1375,7 @@ function weekEinde(r) {
     : r.apm >= vorige.apm * 1.03 ? 'Sneller dan vorige keer (' + vorige.apm + '). Knap!'
     : r.apm >= vorige.apm * .95 ? 'Je snelheid blijft op peil. Zo houd je het vast.'
     : 'Iets langzamer dan vorige keer (' + vorige.apm + '). Doe deze week een extra ronde of een snelheidstest.';
-  app().innerHTML = '<div class="wrap smal"><div class="kaart einde gehaald"><span class="eyebrow">Weekronde</span><h1>Klaar voor deze week!</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut</span></div><div><b>' + r.nk + '%</b><span>goed</span></div></div><p>' + esc(oordeel) + '</p>' + kijkHtml(r) + '<div class="rij" style="justify-content:center"><button class="knop oranje" id="wkThuis">Naar het overzicht</button>' + (eigenOpen() ? '<button class="knop zacht" id="wkEigen">Oefen met een eigen tekst</button>' : '') + '</div></div></div>';
+  app().innerHTML = '<div class="wrap smal"><div class="kaart einde gehaald"><span class="eyebrow">Weekronde</span><h1>Klaar voor deze week!</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed</span></div></div><p>' + esc(oordeel) + '</p>' + kijkHtml(r) + '<div class="rij" style="justify-content:center"><button class="knop oranje" id="wkThuis">Naar het overzicht</button>' + (eigenOpen() ? '<button class="knop zacht" id="wkEigen">Oefen met een eigen tekst</button>' : '') + '</div></div></div>';
   piep('goed'); $('#wkThuis').onclick = () => go('home'); const e = $('#wkEigen'); if (e) e.onclick = () => go('eigen');
   sterFeest(); checkMedailles();
 }
@@ -1813,7 +1815,7 @@ function schrijven(o) {
     const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + SCHRIJF_SEC; S.schrijf = (S.schrijf || 0) + 1; S.schrijfMax = Math.max(S.schrijfMax || 0, woorden);
     punten(Math.round(tekens / 8)); rondeKlaar(); bewaar();
     gezinEvent({ t: 'item', soort: 'schrijf', goed: true, sec: SCHRIJF_SEC, apm, nk: 100 });
-    app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Zelf schrijven · ' + esc(o.t) + '</span><h1>Tijd is om!</h1><div class="cijfers"><div><b>' + woorden + '</b><span>woorden</span></div><div><b>' + apm + '</b><span>aanslagen per minuut</span></div></div>' +
+    app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Zelf schrijven · ' + esc(o.t) + '</span><h1>Tijd is om!</h1><div class="cijfers"><div><b>' + woorden + '</b><span>woorden</span></div><div><b>' + apm + '</b><span>aanslagen per minuut' + wpmZin(apm) + '</span></div></div>' +
       '<p class="klein zacht">Zelf bedenken én typen gaat langzamer dan overtypen. Dat is normaal. Je tekst is niet bewaard.</p>' +
       '<div class="rij" style="justify-content:center"><button class="knop oranje groot" id="swNog">Nog een onderwerp</button><button class="knop zacht" id="swThuis">Naar het overzicht</button></div></div>' +
       (tekst.trim() ? zcHtml('schrijf', { vraag: 'Kijk je tekst zelf na', checklist: SCHRIJF_CHECK }) : '') + '</div>';
@@ -2096,7 +2098,7 @@ function indelingAnders(code, key) {
 function indelingMeld() {
   if (INDELING.gemeld || typeof document === 'undefined' || !document.body) return; INDELING.gemeld = true;
   const d = document.createElement('div'); d.className = 'indelingmelding'; d.setAttribute('role', 'status');
-  d.innerHTML = '<p><b>Je toetsenbord is geen QWERTY.</b> Typen op Niveau gebruikt de indeling QWERTY. Op jouw toetsenbord liggen sommige letters ergens anders. De vingerhints kloppen daarom niet. Vraag een volwassene om het toetsenbord op "Verenigde Staten (internationaal)" te zetten.</p><button class="knop klein" type="button">Oké</button>';
+  d.innerHTML = '<p><b>Je toetsenbord is geen QWERTY.</b> Typen op Niveau gebruikt de indeling QWERTY. Op jouw toetsenbord liggen sommige letters ergens anders. De vingerhints kloppen daarom niet. ' + tg('Vraag een volwassene om het toetsenbord op "Verenigde Staten (internationaal)" te zetten.', 'Zet het toetsenbord in de instellingen op "Verenigde Staten (internationaal)".') + '</p><button class="knop klein" type="button">Oké</button>';
   d.querySelector('button').onclick = () => d.remove();
   document.body.appendChild(d);
 }
@@ -2259,7 +2261,7 @@ function lesStap(id, stappen, n) {
 }
 function tussenstand(r, verder, opnieuw) {
   const vak = document.createElement('div'); vak.className = 'tussen kaart';
-  vak.innerHTML = '<div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut</span></div><div><b>' + r.nk + '%</b><span>goed</span></div></div><p class="zacht klein wpm" style="margin:0 0 4px">Dat is ongeveer ' + Math.round(r.apm / 5) + ' woorden per minuut.</p><p class="zacht klein" style="margin:0">' + (r.nk >= 95 ? 'Heel netjes!' : r.nk >= 90 ? 'Goed zo.' : 'Rustig aan: liever goed dan snel.') + '</p>' + kijkHtml(r) + '<div class="rij"><button class="knop" id="tsVerder">Verder (Enter)</button><button class="knop zacht" id="tsOpnieuw">Nog een keer</button></div>';
+  vak.innerHTML = '<div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed</span></div></div><p class="zacht klein" style="margin:0">' + (r.nk >= 95 ? 'Heel netjes!' : r.nk >= 90 ? 'Goed zo.' : 'Rustig aan: liever goed dan snel.') + '</p>' + kijkHtml(r) + '<div class="rij"><button class="knop" id="tsVerder">Verder (Enter)</button><button class="knop zacht" id="tsOpnieuw">Nog een keer</button></div>';
   $('#typ').appendChild(vak);
   let weg = false;
   const af = () => { weg = true; document.removeEventListener('keydown', kb); };
@@ -2278,7 +2280,7 @@ function lesEinde(id, r) {
   const vl = LESSEN[l.i + 1], rem = noodremLes(id, uit.gehaald);
   const reden = uit.gehaald ? '' : r.nk < 90 ? 'Je had ' + r.nk + '% goed. Probeer rustiger te typen, dan maak je minder fouten.' : 'Je typte ' + r.apm + ' aanslagen per minuut. Het doel is ' + l.doel + '. Oefen nog een keer, je komt er bijna!';
   app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (uit.gehaald ? 'gehaald' : '') + '"><span class="eyebrow">Les ' + (l.i + 1) + ' · ' + esc(l.naam) + '</span><h1>' + (uit.gehaald ? 'Les gehaald!' : 'Bijna!') + '</h1>' + (uit.gehaald ? drieSterren(uit.st) : '') +
-    '<div class="cijfers">' + (l.sneltoets ? '' : '<div><b>' + r.apm + '</b><span>aanslagen per minuut</span></div>') + '<div><b>' + r.nk + '%</b><span>goed</span></div></div>' +
+    '<div class="cijfers">' + (l.sneltoets ? '' : '<div><b>' + r.apm + '</b><span>aanslagen per minuut' + wpmZin(r.apm) + '</span></div>') + '<div><b>' + r.nk + '%</b><span>goed</span></div></div>' +
     (rem ? rem.html : reden ? '<p>' + esc(reden) + '</p>' : '<p class="zacht">' + (uit.st < 3 ? (l.sneltoets ? 'Alles in één keer goed geeft drie sterren.' : leesSteun() ? 'Drie sterren? Typ 98% goed.' : 'Drie sterren? Typ 98% goed en ' + Math.round(l.doel * 1.3) + ' aanslagen per minuut.') : 'Perfect, drie sterren!') + '</p>') +
     (l.sneltoets ? '' : lastigHtml(r)) + (l.sneltoets ? '' : kijkHtml(r)) + '<div class="rij" style="justify-content:center">' + (uit.gehaald && vl ? '<button class="knop oranje groot" id="volg">Naar les ' + (vl.i + 1) + '</button>' : '') + (rem ? rem.knop : '') + '<button class="knop ' + (uit.gehaald || rem ? 'zacht' : 'oranje groot') + '" id="nog">Les opnieuw</button><button class="knop zacht" id="thuis">Naar het overzicht</button></div></div></div>';
   if (uit.gehaald) { piep('goed'); zeg(uit.nieuw ? 'Les gehaald. Goed gedaan!' : 'Goed gedaan!'); }
@@ -2400,7 +2402,7 @@ function schDiploma(id, proef) {
       gezinEvent({ t: 'diploma', id, apm: r.apm, nk: r.nk, ok });
       if (ok && (!g || r.apm > g.apm)) { S.diplomas[id] = { t: Date.now(), apm: r.apm, nk: r.nk, naam: S.naam }; if (dpAangepast(dp)) S.diplomas[id].norm = dpApm(dp); punten(100); bewaar(); }
       rondeKlaar();
-      app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (ok ? 'gehaald' : '') + '"><span class="eyebrow">' + dpNaam(dp) + '</span><h1>' + (ok ? 'Geslaagd!' : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dpApm(dp) + ')</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' +
+      app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (ok ? 'gehaald' : '') + '"><span class="eyebrow">' + dpNaam(dp) + '</span><h1>' + (ok ? 'Geslaagd!' : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dpApm(dp) + ')' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' +
         (ok ? '' : '<p>' + (r.nk < dp.nk ? 'Je maakte nog te veel fouten. Typ iets rustiger.' : 'Je bent nog niet snel genoeg. Oefen met de snelheidstest en Slim oefenen.') + '</p>') +
         '<div class="rij" style="justify-content:center">' + (ok ? '<button class="knop oranje groot" id="dpCert2">Bekijk je diploma</button>' : '<button class="knop oranje groot" id="dpNog">Opnieuw proberen</button>') + '<button class="knop zacht" id="dpThuis">Naar het overzicht</button></div></div></div>';
       if (ok) { piep('ster'); zeg('Gefeliciteerd! Je hebt je diploma.'); $('#dpCert2').onclick = () => go('certificaat', id); } else $('#dpNog').onclick = () => go('diploma', id);
@@ -2413,7 +2415,7 @@ function schDiploma(id, proef) {
 // proefexamen: alleen de uitslag op het scherm; niets bewaard, niets verstuurd (geen extra toetsdruk)
 function proefUitslag(dp, r, ok) {
   rondeKlaar();
-  app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Proefexamen · ' + dpNaam(dp) + '</span><h1>' + (ok ? 'Je zou geslaagd zijn!' : 'Nog even oefenen') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dpApm(dp) + ')</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' +
+  app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Proefexamen · ' + dpNaam(dp) + '</span><h1>' + (ok ? 'Je zou geslaagd zijn!' : 'Nog even oefenen') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dpApm(dp) + ')' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' +
     '<p>' + (ok ? 'Je bent klaar voor het echte examen. Dat krijgt weer een andere tekst.' : r.nk < dp.nk ? 'Typ iets rustiger: zo maak je minder fouten.' : 'Oefen nog wat met Slim oefenen en de snelheidstest.') + '</p><p class="klein zacht">Een proefexamen telt niet mee en wordt niet bewaard.</p>' +
     '<div class="rij" style="justify-content:center">' + (ok ? '<button class="knop oranje groot" id="pfEcht">Naar het echte examen</button>' : '') + '<button class="knop zacht" id="pfNog">Nog een proefexamen</button><button class="knop zacht" id="pfThuis">Naar het overzicht</button></div></div></div>';
   const e = $('#pfEcht'); if (e) e.onclick = () => go('diploma', dp.id);
@@ -2423,7 +2425,7 @@ function schCertificaat(id) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id]; if (!g) { go('diploma', id); return; }
   document.body.dataset.scherm = 'certificaat';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop geenprint">' + terugKnop() + '<span class="sp"></span><button class="knop" id="print">Afdrukken of opslaan als pdf</button></div>' +
-    '<div class="certificaat"><img class="cwm" src="huisstijl/logo/woordmerk-typen-donker.svg" alt="Typen op Niveau"><div class="cdraad"></div><span class="eyebrow">' + tg('Diploma', 'Certificaat') + '</span><h1>' + dpNaam(dp) + '</h1><p>Hierbij verklaren wij dat</p><div class="cnaam">' + (g.naam || S.naam ? esc(g.naam || S.naam) : '<span class="cleeg" aria-label="Schrijf hier je naam"></span>') + '</div><p>blind kan typen met tien vingers, met</p><div class="cijfers"><div><b>' + g.apm + '</b><span>aanslagen per minuut</span></div><div><b>' + g.nk + '%</b><span>goed</span></div></div><p class="zacht">' + esc(dpUitleg(dp)) + '</p><p class="klein zacht">' + (g.norm ? 'Aangepaste norm van Op Niveau: ' + g.norm : 'Eigen norm van Op Niveau: ' + dp.apm) + ' aanslagen per minuut en ' + dp.nk + '% goed. Thuis gemaakt, zonder toezicht.</p><p class="cdatum">' + new Date(g.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) + '</p><img class="cwm2" src="huisstijl/logo/woordmerk-algemeen-donker.svg" alt="Op Niveau"></div></div>';
+    '<div class="certificaat"><img class="cwm" src="huisstijl/logo/woordmerk-typen-donker.svg" alt="Typen op Niveau"><div class="cdraad"></div><span class="eyebrow">' + tg('Diploma', 'Certificaat') + '</span><h1>' + dpNaam(dp) + '</h1><p>Hierbij verklaren wij dat</p><div class="cnaam">' + (g.naam || S.naam ? esc(g.naam || S.naam) : '<span class="cleeg" aria-label="Schrijf hier je naam"></span>') + '</div><p>blind kan typen met tien vingers, met</p><div class="cijfers"><div><b>' + g.apm + '</b><span>aanslagen per minuut' + wpmZin(g.apm) + '</span></div><div><b>' + g.nk + '%</b><span>goed</span></div></div><p class="zacht">' + esc(dpUitleg(dp)) + '</p><p class="klein zacht">' + (g.norm ? 'Aangepaste norm van Op Niveau: ' + g.norm : 'Eigen norm van Op Niveau: ' + dp.apm) + ' aanslagen per minuut en ' + dp.nk + '% goed. Gemaakt zonder officieel toezicht.</p><p class="cdatum">' + new Date(g.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) + '</p><img class="cwm2" src="huisstijl/logo/woordmerk-algemeen-donker.svg" alt="Op Niveau"></div></div>';
   knoppenTerug(); $('#print').onclick = () => window.print();
 }
 
@@ -2470,7 +2472,7 @@ function schNiveautoets(nv) {
     typSessie($('#typ'), tekst, { soort: 'niveautoets', hulp: t.hulp, stop: () => go('niveautoets', nv), klaar: r => {
       const u = ntResultaat(nv, r); punten(u.ok ? 50 : 5); rondeKlaar();
       const volg = eersteVanNiveau(nv + 1);
-      app().innerHTML = '<div class="wrap smal"><div class="kaart einde' + (u.ok ? ' gehaald' : '') + '"><span class="eyebrow">Niveautoets ' + nv + '</span><h1>' + (u.ok ? (u.nieuw ? tg('Niveau ' + (nv + 1) + ' vrijgespeeld!', 'Deel ' + (nv + 1) + ' is open') : 'Weer gehaald!') : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + t.apm + ')</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + t.nk + '%)</span></div></div>' +
+      app().innerHTML = '<div class="wrap smal"><div class="kaart einde' + (u.ok ? ' gehaald' : '') + '"><span class="eyebrow">Niveautoets ' + nv + '</span><h1>' + (u.ok ? (u.nieuw ? tg('Niveau ' + (nv + 1) + ' vrijgespeeld!', 'Deel ' + (nv + 1) + ' is open') : 'Weer gehaald!') : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + t.apm + ')' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + t.nk + '%)</span></div></div>' +
         (u.ok ? '' : '<p>' + (r.nk < t.nk ? 'Je maakte nog te veel fouten. Typ rustiger: eerst goed, dan snel.' : 'Je bent er bijna. Oefen met Slim oefenen of de snelheidstrainer en probeer het opnieuw.') + '</p>' + lastigHtml(r)) +
         '<div class="rij" style="justify-content:center">' + (u.ok ? '<button class="knop oranje groot" id="ntVolg">Naar les ' + (volg.i + 1) + '</button>' : '<button class="knop oranje groot" id="ntNog">Opnieuw</button><button class="knop zacht" id="ntSlim">Slim oefenen</button>') + '<button class="knop zacht" id="ntThuis">Naar het overzicht</button></div></div></div>';
       if (u.ok) { piep('ster'); zeg(u.nieuw ? tg('Gefeliciteerd! Je hebt niveau ' + (nv + 1) + ' vrijgespeeld.', 'Gehaald.') : 'Goed gedaan!'); $('#ntVolg').onclick = () => go('les', volg.id); }

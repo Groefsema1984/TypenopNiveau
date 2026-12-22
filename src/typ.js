@@ -266,7 +266,7 @@ function indelingAnders(code, key) {
 function indelingMeld() {
   if (INDELING.gemeld || typeof document === 'undefined' || !document.body) return; INDELING.gemeld = true;
   const d = document.createElement('div'); d.className = 'indelingmelding'; d.setAttribute('role', 'status');
-  d.innerHTML = '<p><b>Je toetsenbord is geen QWERTY.</b> Typen op Niveau gebruikt de indeling QWERTY. Op jouw toetsenbord liggen sommige letters ergens anders. De vingerhints kloppen daarom niet. Vraag een volwassene om het toetsenbord op "Verenigde Staten (internationaal)" te zetten.</p><button class="knop klein" type="button">Oké</button>';
+  d.innerHTML = '<p><b>Je toetsenbord is geen QWERTY.</b> Typen op Niveau gebruikt de indeling QWERTY. Op jouw toetsenbord liggen sommige letters ergens anders. De vingerhints kloppen daarom niet. ' + tg('Vraag een volwassene om het toetsenbord op "Verenigde Staten (internationaal)" te zetten.', 'Zet het toetsenbord in de instellingen op "Verenigde Staten (internationaal)".') + '</p><button class="knop klein" type="button">Oké</button>';
   d.querySelector('button').onclick = () => d.remove();
   document.body.appendChild(d);
 }

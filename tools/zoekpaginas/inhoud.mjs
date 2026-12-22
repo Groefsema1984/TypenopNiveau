@@ -127,7 +127,7 @@ export const PAGINAS = [
     ],
     voorbeeldNa: 2,
     vragen: [
-      ['Is het een erkend diploma?', 'Typdiploma\'s worden in Nederland uitgegeven door de aanbieder van de cursus, en dat geldt ook voor dit diploma. Het is geen officieel of erkend diploma: de norm is een eigen norm van Op Niveau, en het examen wordt thuis gemaakt, zonder toezicht. Op het diploma staan de snelheid en het percentage goed, zodat u kunt zien wat uw kind kan.'],
+      ['Is het een erkend diploma?', 'Typdiploma\'s worden in Nederland uitgegeven door de aanbieder van de cursus, en dat geldt ook voor dit diploma. Het is geen officieel of erkend diploma: de norm is een eigen norm van Op Niveau, en het examen wordt gemaakt zonder officieel toezicht. Op het diploma staan de snelheid en het percentage goed, zodat u kunt zien wat uw kind kan.'],
       ['Wanneer mag mijn kind examen doen?', 'Diploma A komt vrij als uw kind alle letters, hoofdletters en leestekens heeft geleerd. Diploma B en C komen later in de cursus, na de cijfers en het vlot typen.'],
       ['Wie bepaalt de normen?', 'In Nederland bestaat geen landelijke norm voor typen. De normen van diploma A, B en C zijn de normen van Op Niveau. Ze staan ook op het diploma, zodat iedereen kan zien wat uw kind kan.'],
       ['Wat als het examen niet lukt?', 'Dan oefent uw kind gewoon verder en probeert het later opnieuw. De app laat zien welke toetsen nog lastig zijn, en die komen vaker terug.']

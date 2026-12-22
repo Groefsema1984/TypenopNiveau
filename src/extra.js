@@ -193,7 +193,7 @@ function weekEinde(r) {
     : r.apm >= vorige.apm * 1.03 ? 'Sneller dan vorige keer (' + vorige.apm + '). Knap!'
     : r.apm >= vorige.apm * .95 ? 'Je snelheid blijft op peil. Zo houd je het vast.'
     : 'Iets langzamer dan vorige keer (' + vorige.apm + '). Doe deze week een extra ronde of een snelheidstest.';
-  app().innerHTML = '<div class="wrap smal"><div class="kaart einde gehaald"><span class="eyebrow">Weekronde</span><h1>Klaar voor deze week!</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut</span></div><div><b>' + r.nk + '%</b><span>goed</span></div></div><p>' + esc(oordeel) + '</p>' + kijkHtml(r) + '<div class="rij" style="justify-content:center"><button class="knop oranje" id="wkThuis">Naar het overzicht</button>' + (eigenOpen() ? '<button class="knop zacht" id="wkEigen">Oefen met een eigen tekst</button>' : '') + '</div></div></div>';
+  app().innerHTML = '<div class="wrap smal"><div class="kaart einde gehaald"><span class="eyebrow">Weekronde</span><h1>Klaar voor deze week!</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed</span></div></div><p>' + esc(oordeel) + '</p>' + kijkHtml(r) + '<div class="rij" style="justify-content:center"><button class="knop oranje" id="wkThuis">Naar het overzicht</button>' + (eigenOpen() ? '<button class="knop zacht" id="wkEigen">Oefen met een eigen tekst</button>' : '') + '</div></div></div>';
   piep('goed'); $('#wkThuis').onclick = () => go('home'); const e = $('#wkEigen'); if (e) e.onclick = () => go('eigen');
   sterFeest(); checkMedailles();
 }

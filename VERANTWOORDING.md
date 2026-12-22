@@ -19,7 +19,7 @@ QWERTY zoals op Chromebooks en de meeste schoolcomputers in Nederland (ook "US-I
 
 ## Teksten
 
-Alle woorden, zinnen, e-mails en teksten zijn eigen teksten van Op Niveau. Ze bevatten alleen tekens die op een gewoon toetsenbord zonder AltGr staan (geen é, ë, €); dat wordt getest. De woordenlijst bevat alledaagse woorden uit de leefwereld van kinderen (school, dieren, kleuren, dagen, maanden, sport, schoolvakken).
+Alle woorden, zinnen, e-mails en teksten zijn eigen teksten van Op Niveau. Ze bevatten alleen tekens die op een gewoon toetsenbord zonder AltGr staan (geen é, ë, €); dat wordt getest. De enige uitzondering is de aparte training "Accenten en trema" (na les 23): daar oefen je é, ë, ï, ö en ü met een dode toets, en die teksten komen niet in de gewone lessen of diploma's. De woordenlijst bevat alledaagse woorden uit de leefwereld van kinderen (school, dieren, kleuren, dagen, maanden, sport, schoolvakken).
 
 ## Privacy
 
@@ -28,7 +28,7 @@ De app bewaart alles op het apparaat (localStorage). Alleen als een ouder de app
 
 ## Didactiek en onderzoek (3-12-2026)
 
-- **Kort en verspreid oefenen.** Baddeley & Longman (1978, *Ergonomics* 21(8)): 1 uur per dag leerde sneller en nauwkeuriger dan 2 uur per dag; massaal oefenen was het slechtst, al vonden deelnemers het prettiger. Daarom: korte rondes, dagmissie van 3 oefeningen, reeks dagen op rij.
+- **Kort en verspreid oefenen.** Baddeley & Longman (1978, *Ergonomics* 21(8)): 1 uur per dag leerde sneller en nauwkeuriger dan 2 uur per dag; massaal oefenen was het slechtst, al vonden deelnemers het prettiger. Daarom: korte lessen van hooguit 10 minuten, een pauzemelding na 20 minuten en een teller van oefendagen die nooit terug naar nul gaat (zie "Groei boven doelen" verderop).
 - **Eerst de plek van de letters, dan nauwkeurigheid en snelheid.** Daarom per les 90% goed als eis, foutloos-training, en snelheidsdoelen die pas later oplopen.
 - **Blind typen toetsen.** Logan, Ulrich & Lindsey (2016, *JEP: HPP*): wie echt blind typt, blijft even snel als het toetsenbord verborgen is; wie kijkt, niet. Daarom niveautoetsen en diploma's zonder toetsenbord op het scherm.
 - **Adaptief en per toets.** Van den Bergh e.a. (2015, *Perceptual and Motor Skills* 121(3)): vingers per toets worden eerst snel beter, woorden later. Daarom beheersing per toets, lastige toetsen in elke les en woorden/zinnen pas na de losse toetsen.
@@ -49,7 +49,7 @@ Uitgevoerd na de analyse van didacticus, inspectie, vakexpert en literatuur (Cla
 - **Instaptoets strenger.** Een niveau telt pas als overgeslagen bij minstens 95% goed (en de snelheid van de niveautoets). Wie nog niet blind typt, kiest "Nee, nog niet" en begint bij les 1. Overgeslagen niveaus leveren geen medailles op; daarvoor is er de medaille "Ingestapt". Maakt de leerling de niveautoets later echt, dan telt die medaille wel.
 - **Kijkmeter persoonlijk.** Een aarzeling telt pas boven drie keer de eigen gewone tijd voor die toets (minstens 0,8 seconde, in de dyslexiemodus 1,2 seconde). Het begin van een woord telt niet mee, want daar lees je het volgende woord. De laatste tien uitslagen worden als getal bewaard.
 - **Pauzemelding.** Na 20 minuten typen vraagt de app om even op te staan en ver weg te kijken (richtlijn beeldschermwerk: regelmatig korte pauzes).
-- **Accenten en trema.** Nieuwe training vanaf les 23 voor é, è, ë, ï, ö en ü met de dode toets (eerst ' " of `, dan de letter). Werkt ook als het toetsenbord geen dode toetsen heeft. Eigen tekst houdt deze tekens vanaf nu.
+- **Accenten en trema.** Nieuwe training na les 23 voor é, è, ë, ï, ö en ü met de dode toets (eerst ' " of `, dan de letter). Werkt ook als het toetsenbord geen dode toetsen heeft. Eigen tekst houdt deze tekens vanaf nu.
 - **Diploma.** Op het diploma en op de pagina Typdiploma halen staat dat de normen de normen van Op Niveau zijn; een landelijke typnorm bestaat niet.
 - **Schoolpagina.** Argument uit onderzoek (Australië, tijdschrift Reading and Writing, doi 10.1007/s11145-024-10543-6, 544 leerlingen van ongeveer zeven jaar: typvaardigheid voorspelt de kwaliteit van teksten op de computer sterker dan spelling), gegevens voor Google (VideoObject, Course) en het menu Voor scholen gaat naar /typen-op-school/.
 - **Op school (staat uit).** Leerlingen loggen in met de inlogcode van hun kaartje (`src/school.js`, functie `school` op het platform). De bijnaam blijft op het apparaat; naar de school gaan alleen getallen (niveau, lessen, beste snelheid, minuten, diploma, kijkmeter) en het leerlingdossier (`opnDossierVak`). Een eigen leerkrachtoverzicht komt er niet: dat loopt via het dossier en docentendashboard van Op Niveau. Aanzetten = `SCHOOL_AAN` op true, samen met de schoolversie.

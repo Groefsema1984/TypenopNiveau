@@ -25,7 +25,7 @@ Blind typen met tien vingers, van groep 5 tot en met volwassen. Onderdeel van **
 - **Vaardigheid per toets** (0-100%, nauwkeurigheid + vlotheid, recente aanslagen wegen zwaarder): een toetsenbord dat volloopt en een vaardigheidsbalk per niveau. Lastige oude toetsen krijgen in elke les een eigen stap (**adaptief**).
 - **Gespreide herhaling**: hoe beter je een toets kent, hoe langer hij mag rusten (1 tot 8 dagen); daarna komt hij terug in de **herhalingsronde**.
 - **Trainingen**: slim oefenen, herhalingsronde, **foutloos typen** (5 regels zonder fout, één fout = opnieuw), **snelheidstrainer** (race tegen de haas, iets sneller dan jij), snelheidstest, woordenregen.
-- **Medailles** (19) voor lessen, niveautoetsen, trainingen, snelheid, dagen op rij en diploma's; reeks dagen op rij.
+- **Medailles** (23) voor lessen, niveautoetsen, trainingen, snelheid, oefendagen en diploma's. Oefendagen tellen dagen met minstens 5 minuten typen; die teller gaat nooit terug naar nul (geen reeks "dagen op rij").
 - **Twee doelgroepen**: basisschool (speels) of middelbare school en volwassenen (rustiger, "certificaat", eigen teksten). Keuze bij de start en in de ouderhoek.
 - **Klopt er iets niet in deze tekst?**: knop na een les of toets (alleen als de app gekoppeld is aan de ouderomgeving; geen vrije tekst).
 - **Typdiploma A, B en C** (2 of 3 minuten, blind): A 75 apm en 90% goed, B 120 apm en 93%, C 170 apm en 95%. Diploma om af te drukken of als pdf op te slaan. Dit zijn eigen normen van Op Niveau; er is geen landelijke norm.

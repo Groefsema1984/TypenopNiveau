@@ -359,7 +359,7 @@ function ouderTipsKaart() {
 
 // ---------- grote ronde 22-12: korte zelfcheck houding, één keer per dag vóór een les (alleen op dit apparaat) ----------
 function ergoKaart() {
-  return '<div class="melding ergo" id="ergo" style="margin-top:12px"><b>Zit je goed?</b><ul class="ergolijst"><li>Je voeten staan plat op de grond.</li><li>Je polsen zijn recht.</li><li>Het scherm staat op ooghoogte.</li></ul>' +
+  return '<div class="melding ergo" id="ergo" style="margin-top:12px"><b>Zit je goed?</b><ul class="ergolijst"><li>Je voeten staan plat op de grond.</li><li>Je polsen zijn recht.</li><li>De bovenkant van het scherm is op ooghoogte.</li></ul>' +
     '<div class="rij"><button class="knop klein" id="ergoOk">Ik zit goed</button><button class="terug" id="ergoHoe">Hoe zit ik goed? →</button></div></div>';
 }
 function ergoKnoppen() {

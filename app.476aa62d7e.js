@@ -1,4 +1,4 @@
-const BOUW = 'a2cce5af3a';
+const BOUW = '476aa62d7e';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1635,6 +1635,23 @@ function ouderTipsKaart() {
     '<li><b>Kort en vaak.</b> Een kwartier op een vast moment van de dag werkt beter dan een lange keer per week.</li></ul></div>';
 }
 
+// ---------- grote ronde 22-12: korte zelfcheck houding, één keer per dag vóór een les (alleen op dit apparaat) ----------
+function ergoKaart() {
+  return '<div class="melding ergo" id="ergo" style="margin-top:12px"><b>Zit je goed?</b><ul class="ergolijst"><li>Je voeten staan plat op de grond.</li><li>Je polsen zijn recht.</li><li>Het scherm staat op ooghoogte.</li></ul>' +
+    '<div class="rij"><button class="knop klein" id="ergoOk">Ik zit goed</button><button class="terug" id="ergoHoe">Hoe zit ik goed? →</button></div></div>';
+}
+function ergoKnoppen() {
+  const ok = $('#ergoOk'); if (ok) ok.onclick = () => { S.ergo = vandaag(); bewaar(); const e = $('#ergo'); if (e) e.remove(); };
+  const hoe = $('#ergoHoe'); if (hoe) hoe.onclick = () => go('houding');
+}
+// ---------- grote ronde 22-12: sneltoetsen op iPad (toetsenbordhoes) en Chromebook ----------
+function sneltoetsApparaat() {
+  const ua = navigator.userAgent || '', ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), cros = /CrOS/.test(ua);
+  if (ipad) return 'Op een iPad met toetsenbord gebruik je ⌘ Cmd, net als op een Mac.';
+  if (cros) return 'Op een Chromebook gebruik je Ctrl, net als op een Windows-computer.';
+  return '';
+}
+
 // ===== Uitlegfilmpjes (14-12, samen met 17 Uitlegfilmpjes) =====
 // De filmpjes staan op op-niveau.nl/uitleg/films (één plek voor alle vakken): films.json geeft {id,vak,groep,titel},
 // koppeling.json per vak: film-id -> lijst les-id's (Typen: ty5-thuisrij = l1-l6, ty6-bovenrij = l7-l12).
@@ -2116,7 +2133,7 @@ function sneltoetsSessie(houder, items, klaar) {
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
   let i = 0, goed = 0, fout = 0, eerst = true; const start = Date.now();
   houder.innerHTML = '<div class="typvak"><div class="typstat"><span><b id="snN">0</b> van ' + items.length + '</span><span class="zacht">Houd ' + (mac ? 'Cmd (⌘)' : 'Ctrl') + ' ingedrukt en tik de letter</span></div>' +
-    '<div class="snelvraag" id="snV"></div><div class="typhint" id="snH"></div><div class="typhulp">' + toetsenbordHTML() + '</div></div>';
+    '<div class="snelvraag" id="snV"></div><div class="typhint" id="snH"></div>' + (sneltoetsApparaat() ? '<p class="klein zacht snelapparaat">' + esc(sneltoetsApparaat()) + '</p>' : '') + '<div class="typhulp">' + toetsenbordHTML() + '</div></div>';
   const vak = houder.querySelector('.typhulp');
   const toon = () => {
     const it = items[i]; houder.querySelector('#snN').textContent = i;
@@ -2322,9 +2339,11 @@ function schLes(id) {
     (nieuw.length ? '<div class="nieuwe' + (nieuw.length > 4 ? ' veel' : '') + '">' + nieuw.map(c => '<div class="nt"><span class="toets groot ' + VKLEUR[vingerVan(c)] + '">' + (c === '\n' ? 'Enter' : esc(c)) + '</span>' + (nieuw.length > 4 ? '' : '<span class="klein">' + esc(VINGERS[vingerVan(c)]) + (shiftVoor(c) ? ' + Shift' : '') + '</span>') + '</div>').join('') + '</div>' : '') +
     (l.sneltoets ? '' : '<div class="typhulp">' + toetsenbordHTML(l.id === 'l1' ? ['f', 'j', ' '] : nieuw.map(c => TEKEN[c] ? TEKEN[c].k : c)) + handenSVG() + '</div>') +
     (l.id === 'l1' ? '<div class="melding" style="margin-top:12px">Leg je vingers op de thuisrij: links op <b>a s d f</b>, rechts op <b>j k l ;</b>. Je duimen rusten op de spatiebalk. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>' : '') +
+    (l.id !== 'l1' && S.ergo !== vandaag() ? ergoKaart() : '') +
     filmBijLes(id) + '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
   app().innerHTML = h; knoppenTerug(); filmKnoppen(); filmsLaden();
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
+  ergoKnoppen();
   const plek = lesPlek(id);
   if (plek) { const k = $('#lesStart'); k.textContent = 'Verder bij stap ' + (plek.n + 1); k.insertAdjacentHTML('afterend', '<button class="knop zacht" id="lesOpnieuw">Opnieuw beginnen</button>'); $('#lesOpnieuw').onclick = () => { lesPlekWeg(); lesStap(id, lesStappen(id), 0); }; }
   // kwaliteitsronde 14-12: de tip van de les wordt voorgelezen met Aoede
@@ -2490,17 +2509,18 @@ function schDiploma(id, proef) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id], open_ = lesKlaar(dp.na);
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Diploma-examen</span><h1>' + dpNaam(dp) + '</h1></div></div><div class="kaart"><p>' + esc(dpUitleg(dp)) + '</p><ul class="eisen"><li>Je typt ' + dp.minuten + ' minuten een tekst over.</li><li>Het toetsenbord op het scherm is verborgen: je typt blind.</li>' + (dp.id === 'C' ? '<li>Typ je een fout? Dan wordt de letter rood en typ je door. Verbeter hem met <span class="kbd">Backspace</span> (⌫). Een fout die je verbetert, telt één keer mee bij % goed. Laat je hem staan, dan telt hij dubbel en niet mee voor je snelheid.</li>' : '') + '<li>Je haalt het diploma met minstens <b>' + dpApm(dp) + ' aanslagen per minuut</b> en <b>' + dp.nk + '% goed</b>.</li><li class="zacht">' + (dpAangepast(dp) ? 'Dit is de aangepaste norm van Op Niveau (gewone norm: ' + dp.apm + '). Dat staat ook op je diploma.' : 'Dit is de norm van Op Niveau. Een landelijke norm voor typen bestaat niet.') + '</li></ul>' +
     (open_ ? '' : '<div class="melding">We raden dit examen aan na les ' + (LES[dp.na].i + 1) + ' (' + esc(LES[dp.na].naam) + '). Je mag het wel al proberen.</div>') +
-    '<div class="rij" style="margin-top:14px"><button class="knop oranje groot" id="dpStart">Start het examen</button><button class="knop zacht" id="dpProef">Proefexamen</button>' + (g ? '<button class="knop zacht" id="dpCert">Bekijk je diploma</button>' : '') + '</div>' +
+    '<div class="rij" style="margin-top:14px"><button class="knop oranje groot" id="dpStart">Start het examen</button><button class="knop zacht" id="dpProef">Proefexamen</button>' + (schoolAfnameKan() ? '<button class="knop zacht" id="dpKlas">Examen in de klas</button>' : '') + (g ? '<button class="knop zacht" id="dpCert">Bekijk je diploma</button>' : '') + '</div>' +
     '<p class="klein zacht" style="margin:10px 0 0">Een proefexamen gaat precies zo, met een andere tekst. Het telt niet mee en niemand anders ziet de uitslag.</p></div><div id="typ"></div></div>';
   knoppenTerug();
   const c = $('#dpCert'); if (c) c.onclick = () => go('certificaat', id);
+  let toezicht = false;
   const start = proef => {
-    document.body.dataset.scherm = 'typen'; $('.kaart').hidden = true;
+    document.body.dataset.scherm = 'typen'; $('.kaart').hidden = true; const tz = $('#dpTz'); if (tz) tz.remove();
     typSessie($('#typ'), diplomaTekst(dp), { soort: proef ? 'proefexamen' : 'diploma', seconden: dp.minuten * 60, hulp: 'nooit', echt: dp.id === 'C', netto: dp.id === 'C', stop: () => go('diploma', id), klaar: r => {
       const ok = r.apm >= dpApm(dp) && r.nk >= dp.nk;
       if (proef) { proefUitslag(dp, r, ok); return; }
       gezinEvent({ t: 'diploma', id, apm: r.apm, nk: r.nk, ok });
-      if (ok && (!g || r.apm > g.apm)) { S.diplomas[id] = { t: Date.now(), apm: r.apm, nk: r.nk, naam: S.naam }; if (dpAangepast(dp)) S.diplomas[id].norm = dpApm(dp); punten(100); bewaar(); }
+      if (ok && (!g || r.apm > g.apm || (toezicht && !g.toezicht))) { S.diplomas[id] = { t: Date.now(), apm: r.apm, nk: r.nk, naam: S.naam }; if (toezicht) S.diplomas[id].toezicht = true; if (dpAangepast(dp)) S.diplomas[id].norm = dpApm(dp); punten(100); bewaar(); }
       rondeKlaar();
       app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (ok ? 'gehaald' : '') + '"><span class="eyebrow">' + dpNaam(dp) + '</span><h1>' + (ok ? 'Geslaagd!' : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dpApm(dp) + ')' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' + openZin(r) +
         (ok ? '' : '<p>' + (r.nk < dp.nk ? 'Je maakte nog te veel fouten. Typ iets rustiger.' : 'Je bent nog niet snel genoeg. Oefen met de snelheidstest en Slim oefenen.') + '</p>') +
@@ -2510,6 +2530,19 @@ function schDiploma(id, proef) {
     } });
   };
   $('#dpStart').onclick = () => start(false); $('#dpProef').onclick = () => start(true);
+  // grote ronde 22-12 punt 4: examen in de klas. De leerkracht typt de eigen docentcode op het apparaat van het kind;
+  // de server controleert alleen of het een leerkracht van dezelfde school is. De code wordt niet bewaard, er gaat geen naam heen.
+  const kl = $('#dpKlas'); if (kl) kl.onclick = () => {
+    if ($('#dpTz')) return;
+    $('.kaart').insertAdjacentHTML('afterend', '<div class="kaart" id="dpTz"><span class="eyebrow">Examen in de klas</span><p>Laat je leerkracht hier de docentcode typen. Dan maak je het examen onder toezicht. Op je diploma staat daarna: afgenomen op school, onder toezicht.</p>' +
+      '<input class="invoer" id="tzCode" type="password" autocomplete="off" spellcheck="false" aria-label="Docentcode" placeholder="Docentcode"><div class="rij" style="margin-top:10px"><button class="knop" id="tzStart">Start onder toezicht</button></div><div id="tzMelding"></div></div>');
+    const doe = async () => {
+      const b = $('#tzStart'); b.disabled = true; $('#tzMelding').innerHTML = '';
+      try { await schoolToezicht($('#tzCode').value); toezicht = true; start(false); }
+      catch (e) { $('#tzMelding').innerHTML = '<div class="melding fout">' + esc(e.message || 'Deze code klopt niet.') + '</div>'; b.disabled = false; }
+    };
+    $('#tzStart').onclick = doe; $('#tzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); }); $('#tzCode').focus();
+  };
   if (proef) start(true);
 }
 // proefexamen: alleen de uitslag op het scherm; niets bewaard, niets verstuurd (geen extra toetsdruk)
@@ -2527,7 +2560,7 @@ function schCertificaat(id) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id]; if (!g) { go('diploma', id); return; }
   document.body.dataset.scherm = 'certificaat';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop geenprint">' + terugKnop() + '<span class="sp"></span><button class="knop" id="print">Afdrukken of opslaan als pdf</button></div>' +
-    '<div class="certificaat"><img class="cwm" src="huisstijl/logo/woordmerk-typen-donker.svg" alt="Typen op Niveau"><div class="cdraad"></div><span class="eyebrow">' + tg('Diploma', 'Certificaat') + '</span><h1>' + dpNaam(dp) + '</h1><p>Hierbij verklaren wij dat</p><div class="cnaam">' + (g.naam || S.naam ? esc(g.naam || S.naam) : '<span class="cleeg" aria-label="Schrijf hier je naam"></span>') + '</div><p>blind kan typen met tien vingers, met</p><div class="cijfers"><div><b>' + g.apm + '</b><span>aanslagen per minuut' + wpmZin(g.apm) + '</span></div><div><b>' + g.nk + '%</b><span>goed</span></div></div><p class="zacht">' + esc(dpUitleg(dp)) + '</p><p class="klein zacht">' + (g.norm ? 'Aangepaste norm van Op Niveau: ' + g.norm : 'Eigen norm van Op Niveau: ' + dp.apm) + ' aanslagen per minuut en ' + dp.nk + '% goed. Gemaakt zonder officieel toezicht.</p><p class="cdatum">' + new Date(g.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) + '</p><img class="cwm2" src="huisstijl/logo/woordmerk-algemeen-donker.svg" alt="Op Niveau"></div></div>';
+    '<div class="certificaat"><img class="cwm" src="huisstijl/logo/woordmerk-typen-donker.svg" alt="Typen op Niveau"><div class="cdraad"></div><span class="eyebrow">' + tg('Diploma', 'Certificaat') + '</span><h1>' + dpNaam(dp) + '</h1><p>Hierbij verklaren wij dat</p><div class="cnaam">' + (g.naam || S.naam ? esc(g.naam || S.naam) : '<span class="cleeg" aria-label="Schrijf hier je naam"></span>') + '</div><p>blind kan typen met tien vingers, met</p><div class="cijfers"><div><b>' + g.apm + '</b><span>aanslagen per minuut' + wpmZin(g.apm) + '</span></div><div><b>' + g.nk + '%</b><span>goed</span></div></div><p class="zacht">' + esc(dpUitleg(dp)) + '</p><p class="klein zacht">' + (g.norm ? 'Aangepaste norm van Op Niveau: ' + g.norm : 'Eigen norm van Op Niveau: ' + dp.apm) + ' aanslagen per minuut en ' + dp.nk + '% goed. ' + (g.toezicht ? 'Afgenomen op school, onder toezicht van de leerkracht.' : 'Gemaakt zonder officieel toezicht.') + '</p><p class="cdatum">' + new Date(g.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) + '</p><img class="cwm2" src="huisstijl/logo/woordmerk-algemeen-donker.svg" alt="Op Niveau"></div></div>';
   knoppenTerug(); $('#print').onclick = () => window.print();
 }
 
@@ -3155,6 +3188,19 @@ function schoolAccountKaart() {
   if (!S.school) return '';
   return '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Op school</span><p class="klein">' + esc([S.school.naam, S.school.klas, S.school.nr ? 'nummer ' + S.school.nr : ''].filter(Boolean).join(' · ')) +
     '. Je voortgang wordt bewaard bij je school' + (syncStatus === 'fout' ? '; nu even niet: ' + esc(syncFout) : '') + '. Op een ander apparaat log je in met de code van je kaartje.</p></div>';
+}
+
+// grote ronde 22-12 punt 4: examen in de klas (alleen als de schoolversie aan staat en het kind met de schoolcode is ingelogd)
+const schoolAfnameKan = () => schoolAan() && schoolActief();
+async function schoolToezicht(ruw) {
+  const code = String(ruw || '').trim();
+  if (code.length < 6) { const f = new Error('Typ de docentcode van je leerkracht.'); f.status = 400; throw f; }
+  let j;
+  try { j = await schoolPost({ actie: 'ik', docentcode: code }); }
+  catch (e) { if (e.status === 429) e.message = 'Te vaak geprobeerd. Wacht een kwartiertje.'; else if (e.status !== 0) e.message = 'Deze docentcode klopt niet.'; throw e; }
+  const naam = j && j.school && j.school.naam;
+  if (!naam || naam !== S.school.naam) { const f = new Error('Deze docentcode hoort niet bij jouw school.'); f.status = 403; throw f; }
+  return true;
 }
 
 /* ===== Dyslexiemodus (extra leessteun) =====

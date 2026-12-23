@@ -524,3 +524,4 @@ body.leessteun .band p,body.leessteun .kaart p,body.leessteun .tip{letter-spacin
 .indelingmelding p{margin:0 0 10px}
 video:focus-visible{outline:3px solid #17213C;outline-offset:3px}
 .cijfers .wpm{display:block;font-size:.8em;opacity:.8;margin-top:2px}
+.ergolijst{margin:6px 0 10px;padding-left:20px}

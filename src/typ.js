@@ -188,7 +188,7 @@ function sneltoetsSessie(houder, items, klaar) {
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
   let i = 0, goed = 0, fout = 0, eerst = true; const start = Date.now();
   houder.innerHTML = '<div class="typvak"><div class="typstat"><span><b id="snN">0</b> van ' + items.length + '</span><span class="zacht">Houd ' + (mac ? 'Cmd (⌘)' : 'Ctrl') + ' ingedrukt en tik de letter</span></div>' +
-    '<div class="snelvraag" id="snV"></div><div class="typhint" id="snH"></div><div class="typhulp">' + toetsenbordHTML() + '</div></div>';
+    '<div class="snelvraag" id="snV"></div><div class="typhint" id="snH"></div>' + (sneltoetsApparaat() ? '<p class="klein zacht snelapparaat">' + esc(sneltoetsApparaat()) + '</p>' : '') + '<div class="typhulp">' + toetsenbordHTML() + '</div></div>';
   const vak = houder.querySelector('.typhulp');
   const toon = () => {
     const it = items[i]; houder.querySelector('#snN').textContent = i;

@@ -87,3 +87,16 @@ function schoolAccountKaart() {
   return '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Op school</span><p class="klein">' + esc([S.school.naam, S.school.klas, S.school.nr ? 'nummer ' + S.school.nr : ''].filter(Boolean).join(' · ')) +
     '. Je voortgang wordt bewaard bij je school' + (syncStatus === 'fout' ? '; nu even niet: ' + esc(syncFout) : '') + '. Op een ander apparaat log je in met de code van je kaartje.</p></div>';
 }
+
+// grote ronde 22-12 punt 4: examen in de klas (alleen als de schoolversie aan staat en het kind met de schoolcode is ingelogd)
+const schoolAfnameKan = () => schoolAan() && schoolActief();
+async function schoolToezicht(ruw) {
+  const code = String(ruw || '').trim();
+  if (code.length < 6) { const f = new Error('Typ de docentcode van je leerkracht.'); f.status = 400; throw f; }
+  let j;
+  try { j = await schoolPost({ actie: 'ik', docentcode: code }); }
+  catch (e) { if (e.status === 429) e.message = 'Te vaak geprobeerd. Wacht een kwartiertje.'; else if (e.status !== 0) e.message = 'Deze docentcode klopt niet.'; throw e; }
+  const naam = j && j.school && j.school.naam;
+  if (!naam || naam !== S.school.naam) { const f = new Error('Deze docentcode hoort niet bij jouw school.'); f.status = 403; throw f; }
+  return true;
+}

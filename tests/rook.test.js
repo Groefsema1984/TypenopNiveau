@@ -267,6 +267,21 @@ async function typAlles(p) {
       assert.ok(await p.evaluate(() => TYP.mis.size === 1 && TYP.i === 100), 'diploma C: netto telt 99 goede tekens');
       await p.close();
     }
+    // grote ronde 22-12: zelfcheck houding één keer per dag, sneltoetsen op iPad
+    {
+      const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, userAgent: 'Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1' });
+      const p = await ctx.newPage(); p.on('pageerror', e => fouten.push('ergo: ' + e.message));
+      await p.route(/op-niveau\.nl\/uitleg\//, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '[]' }));
+      await p.addInitScript(() => { window.GEZIN_URL = ''; });
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      await p.evaluate(() => { S.gestart = true; S.naam = 'Test'; S.les = { l1: { ok: true }, l2: { ok: true } }; go('les', 'l2'); }); assert.ok(await p.$('#ergo'), 'ergo: zelfcheck bij les 2 (' + await p.evaluate(() => SCHERM) + ')');
+      await p.click('#ergoOk'); assert.ok(!(await p.$('#ergo')), 'ergo: weg na Ik zit goed');
+      await p.evaluate(() => go('les', 'l3')); assert.ok(!(await p.$('#ergo')), 'ergo: maar één keer per dag');
+      await p.evaluate(() => go('les', 'l1')); assert.ok(!(await p.$('#ergo')), 'ergo: niet in de proefles (die heeft al een houdingstip)');
+      await p.evaluate(() => { sneltoetsSessie(document.querySelector('#app'), SNELTOETSEN.slice(0, 2), () => {}); });
+      assert.ok((await p.textContent('.snelapparaat')).includes('iPad'), 'sneltoetsen: tip voor de iPad');
+      await ctx.close();
+    }
     // grote ronde 22-12: geen QWERTY (AZERTY) geeft één melding; na een test staat de snelheid ook in woorden per minuut
     {
       const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
@@ -360,6 +375,9 @@ async function typAlles(p) {
       await ctx.route('https://pgdnappzbdlukhtjpkhk.supabase.co/**', async r => {
         const u = r.request().url(), d = JSON.parse(r.request().postData() || '{}'); posts.push(Object.assign({ pad: u.includes('/school?app=typen') ? 'school' : 'anders' }, d));
         if (d.actie === 'aanmelden') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(String(d.code).replace(/-/g, '') === 'ABCDEFGHJK' ? { id: 'L1', code: 'tok', naam: '7', nr: 7, klas: 6, klasnaam: '6B', school: 'De Testschool', staat: null, klasinst: {} } : { fout: 'Deze inlogcode klopt niet.' }) });
+        if (d.actie === 'ik') return d.docentcode === 'DOCENT-GOED' ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ school: { id: 's1', naam: 'De Testschool' }, rol: 'docent' }) })
+          : d.docentcode === 'DOCENT-ANDER' ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ school: { id: 's2', naam: 'Andere school' }, rol: 'docent' }) })
+          : r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ fout: 'Onbekende code' }) });
         if (d.actie === 'sync2' && stand.uit) return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ fout: 'Je bent uitgelogd. Log opnieuw in met je inlogcode.' }) });
         r.fulfill({ contentType: 'application/json', body: JSON.stringify({ staat: null, verwerkt: (d.events || []).map(e => e.eid) }) });
       });
@@ -374,6 +392,18 @@ async function typAlles(p) {
       const s2 = posts.filter(x => x.actie === 'sync2').pop();
       assert.ok(s2 && s2.pad === 'school' && s2.code === 'tok' && s2.staat && !('naam' in s2.staat) && !('school' in s2.staat) && s2.samenvatting['Lessen totaal'] === 37, 'school: opslaan bij de school zonder naam ' + JSON.stringify(s2 && s2.samenvatting));
       await p.evaluate(() => go('account')); assert.ok((await p.textContent('#app')).includes('De Testschool'), 'school: schoolkaart in het account');
+      // grote ronde 22-12 punt 4: examen in de klas met de docentcode; de code wordt niet bewaard, het diploma vermeldt toezicht
+      await p.evaluate(() => go('diploma', 'A')); await p.click('#dpKlas'); await wacht(50);
+      await p.fill('#tzCode', 'DOCENT-ANDER'); await p.click('#tzStart'); await wacht(200);
+      assert.ok((await p.textContent('#tzMelding')).includes('niet bij jouw school'), 'school: docentcode van een andere school geweigerd');
+      await p.fill('#tzCode', 'FOUT-CODE'); await p.click('#tzStart'); await wacht(200);
+      assert.ok((await p.textContent('#tzMelding')).includes('klopt niet'), 'school: foute docentcode geweigerd');
+      await p.fill('#tzCode', 'DOCENT-GOED'); await p.click('#tzStart'); await wacht(200);
+      { const t = await p.evaluate(() => TYP.tekst.slice(0, 400)); await p.keyboard.type(t); await p.evaluate(() => { TYP.start = Date.now() - 119900; }); await wacht(500); }
+      assert.ok(await p.evaluate(() => S.diplomas.A && S.diplomas.A.toezicht === true && !JSON.stringify(S).includes('DOCENT-GOED')), 'school: diploma onder toezicht, code niet bewaard');
+      await p.evaluate(() => go('certificaat', 'A'));
+      assert.ok((await p.textContent('#app')).includes('onder toezicht van de leerkracht'), 'school: certificaat vermeldt toezicht');
+      assert.ok(!posts.some(x => x.actie === 'ik' && Object.keys(x).some(k => !['pad', 'actie', 'docentcode'].includes(k))), 'school: alleen de docentcode gaat naar de server');
       stand.uit = true; await p.evaluate(() => sync()); await wacht(200);
       assert.ok(await p.evaluate(() => SCHERM === 'school' && document.querySelector('.melding').textContent.includes('uitgelogd')), 'school: uitgelogd, opnieuw inloggen');
       await p.screenshot({ path: path.join(MAP, 'typen-school.png') });

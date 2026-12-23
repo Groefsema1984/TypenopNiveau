@@ -174,3 +174,9 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 ## Grote ronde 22-12: toetsenbordindeling
 
 - De app kijkt of de letters op de plek van QWERTY liggen (de app vergelijkt de plek van de toets met het teken dat verschijnt). Is dat drie keer niet zo, dan komt één melding. Er wordt niets bewaard.
+
+## Grote ronde 22-12: examen in de klas, zelfcheck houding, sneltoetsen op tablet en Chromebook
+
+- Examen in de klas (alleen als de schoolversie aan staat en het kind met de inlogcode van school is ingelogd): de leerkracht typt de eigen docentcode op het apparaat van het kind. De server kijkt alleen of het een leerkracht van dezelfde school is. De code wordt niet bewaard en er gaat geen naam naar de server. Op het diploma staat dan "Afgenomen op school, onder toezicht van de leerkracht". De naam op het diploma blijft de bijnaam op het apparaat.
+- Vóór een les komt één keer per dag een korte zelfcheck: voeten plat, polsen recht, scherm op ooghoogte. Alleen op dit apparaat; er wordt alleen de datum onthouden.
+- Bij de sneltoetsen krijgt een iPad met toetsenbord de tip om ⌘ Cmd te gebruiken, en een Chromebook de tip om Ctrl te gebruiken.

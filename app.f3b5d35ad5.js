@@ -1,4 +1,4 @@
-const BOUW = '867f21da25';
+const BOUW = 'f3b5d35ad5';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -723,6 +723,18 @@ const SCHRIJF_ONDERWERPEN = [
   { t: 'Telefoon op school: wel of niet?', hulp: 'Wat vind jij, en waarom?', vo: true },
   { t: 'Je ideale weekend', hulp: 'Wat doe je, en met wie?', vo: true },
   { t: 'Een tip voor nieuwe brugklassers', hulp: 'Wat had jij graag eerder geweten?', vo: true },
+];
+
+// Typen in de vakken (grote ronde 22-12): korte teksten uit de andere vakken van Op Niveau. Gekeurd door thread 16 (keuring/typen-pr91-r2-23-12.tsv). Alleen tekens van het gewone toetsenbord; niet in lessen of diploma's.
+const VAKTEKSTEN = [
+  { vak: 'Rekenen', tekst: 'Een kwart is hetzelfde als 25 procent. Een half is 50 procent. Wil je 25 procent van 80 weten? Deel 80 dan door 4. Dat is 20. En 50 procent van 80? Deel 80 door 2. Dat is 40.' },
+  { vak: 'Taal', tekst: 'Een werkwoord zegt wat iemand doet. Lopen, lezen en typen zijn werkwoorden. Een zelfstandig naamwoord is een mens, dier of ding. Je kunt er de of het voor zetten, zoals de fiets of het huis.' },
+  { vak: 'Topo', tekst: 'Nederland heeft twaalf provincies. De hoofdstad is Amsterdam, maar de regering zit in Den Haag. Het hoogste punt van Europees Nederland is de Vaalserberg in Limburg.' },
+  { vak: 'Geschiedenis', tekst: 'In 1953 braken in Zeeland, Zuid-Holland en Noord-Brabant veel dijken door. Dat gebeurde in de nacht van 31 januari op 1 februari, tijdens een zware storm. Dat heet de Watersnoodramp. Daarna bouwde Nederland de Deltawerken.' },
+  { vak: 'Natuur en techniek', tekst: 'Water kookt bij 100 graden en bevriest bij 0 graden. Als water verdampt, wordt het waterdamp. Die zie je niet. Hoog in de lucht koelt de waterdamp af. Dan ontstaan kleine druppeltjes. Samen vormen ze een wolk.' },
+  { vak: 'Engels', tekst: 'In het Engels zeg je hello als je iemand begroet. Thank you betekent dank je wel. Het woord please gebruik je als je iets vraagt. Ga je weg? Dan zeg je goodbye of bye.' },
+  { vak: 'Burgerschap', tekst: 'De Tweede Kamer heeft 150 leden. Zij maken samen met de regering de wetten. Ook controleren zij de regering. De Eerste Kamer heeft 75 leden. Die kijkt de wetten nog een keer na.' },
+  { vak: 'Verkeer', tekst: 'Bij een rood verkeerslicht moet je stoppen, ook op de fiets. Wacht tot het licht groen is. Steek je over zonder verkeerslicht? Kijk dan eerst links, dan rechts en dan weer links.' },
 ];
 
 // ===== Examenteksten voor typdiploma A, B en C (verbeterronde 3, 11-12) =====
@@ -1652,6 +1664,28 @@ function sneltoetsApparaat() {
   return '';
 }
 
+// ---------- grote ronde 22-12: typen in de vakken (vanaf les 23) ----------
+// Korte zakelijke teksten uit de andere vakken van Op Niveau. Het kind kiest een vak; er wordt alleen de gewone oefentelling bewaard.
+const vakOpen = () => lesKlaar('l23');
+function schVakken(vak) {
+  band('Training', 'Typen in de vakken', 'Typ een korte tekst uit een ander vak.');
+  const v = VAKTEKSTEN.find(x => x.vak === vak);
+  if (!v) {
+    app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Training</span><h2>Typen in de vakken</h2></div></div>' +
+      '<div class="kaart"><p style="margin-top:0">Kies een vak. Je typt een korte tekst over iets uit dat vak.</p><div class="vakkeuze">' +
+      VAKTEKSTEN.map((x, i) => '<button class="knop zacht" data-vak="' + i + '">' + esc(x.vak) + '</button>').join('') + '</div></div></div>';
+    knoppenTerug();
+    document.querySelectorAll('.vakkeuze [data-vak]').forEach(b => b.onclick = () => go('vakken', VAKTEKSTEN[+b.dataset.vak].vak));
+    return;
+  }
+  document.body.dataset.scherm = 'typen'; LAATSTE_TEKST = v.tekst;
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Typen in de vakken</span><h2>' + esc(v.vak) + '</h2></div></div><div id="typ"></div></div>';
+  knoppenTerug();
+  typSessie($('#typ'), v.tekst, { soort: 'vakken', stop: () => go('vakken'), klaar: r => {
+    punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('vakken'), () => go('home'));
+    $('#tsVerder').textContent = 'Ander vak (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); } });
+}
+
 // ===== Uitlegfilmpjes (14-12, samen met 17 Uitlegfilmpjes) =====
 // De filmpjes staan op op-niveau.nl/uitleg/films (één plek voor alle vakken): films.json geeft {id,vak,groep,titel},
 // koppeling.json per vak: film-id -> lijst les-id's (Typen: ty5-thuisrij = l1-l6, ty6-bovenrij = l7-l12).
@@ -2234,7 +2268,7 @@ function drieSterren(n) { return '<span class="drie">' + [0, 1, 2].map(i => ster
 function go(s, a, b) {
   s = gezinBlok(s, a); stopTyp(); SCHERM = s; document.querySelectorAll('.feest').forEach(f => f.remove()); try { aoedeStop(); } catch (e) { }
   window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.doelgroep = S.doelgroep || 'po'; profiel(); band('');
-  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, opfris: schOpfris, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, echt: schEcht, luister: schLuister, schrijf: schSchrijf, school: schSchool })[s](a, b); opnKnop(s);
+  ({ kopen: schKopen, voorpagina: schVoorpagina, niveautoets: schNiveautoets, niveaus: schNiveaus, account: schAccount, docent: schDocent, herhaal: schHerhaal, foutloos: schFoutloos, haas: schHaas, medailles: schMedailles, welkom: schWelkom, home: schHome, les: schLes, oefen: schOefen, opfris: schOpfris, snel: schSnel, regen: schRegen, diploma: schDiploma, certificaat: schCertificaat, houding: schHouding, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren, instap: schInstap, paren: schParen, onderhoud: schOnderhoud, eigen: schEigen, accent: schAccent, echt: schEcht, vakken: schVakken, luister: schLuister, schrijf: schSchrijf, school: schSchool })[s](a, b); opnKnop(s);
 }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
@@ -2304,6 +2338,7 @@ function schHome() {
       (lpBekend().length >= 3 ? '<button class="spel" id="naarParen2"><b>Letterparen</b><span>ij, ui, oe, sch en meer</span></button>' : '') +
       (luisterOpen() ? '<button class="spel" id="naarLuister"><b>Luistertypen</b><span>Hoor een zin en typ hem</span></button>' : '') +
       (schrijfOpen() ? '<button class="spel" id="naarSchrijf"><b>Zelf schrijven</b><span>Twee minuten over een onderwerp</span></button>' : '') +
+      (vakOpen() ? '<button class="spel" id="naarVakken"><b>Typen in de vakken</b><span>Teksten uit rekenen, taal, topo en meer</span></button>' : '') +
       (echtOpen() ? '<button class="spel" id="naarEcht"><b>Echt typen</b><span>Fouten zelf verbeteren</span></button>' : '') +
       (accentOpen() ? '<button class="spel" id="naarAccent"><b>Accenten en trema</b><span>één, café, België</span></button>' : '') +
       (eigenOpen() ? '<button class="spel" id="naarEigen"><b>Eigen tekst</b><span>' + tg('Je spreekbeurt of werkstuk', 'Een tekst van jezelf') + '</span></button>' : '') + '</div></div>' +
@@ -2324,7 +2359,7 @@ function schHome() {
   $('#naarHerhaal').onclick = () => go('herhaal'); $('#naarFoutloos').onclick = () => go('foutloos'); $('#naarHaas').onclick = () => go('haas'); $('#naarMed').onclick = () => go('medailles');
   $('#naarSlim').onclick = () => go('oefen'); $('#naarSnel').onclick = () => go('snel'); $('#naarRegen').onclick = () => go('regen');
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
-  for (const [id, sch] of [['naarInstap', 'instap'], ['naarParen', 'paren'], ['naarParen2', 'paren'], ['naarWeek', 'onderhoud'], ['naarEigen', 'eigen'], ['naarAccent', 'accent'], ['naarEcht', 'echt'], ['naarLuister', 'luister'], ['naarSchrijf', 'schrijf']]) { const b = document.getElementById(id); if (b) b.onclick = () => go(sch); }
+  for (const [id, sch] of [['naarInstap', 'instap'], ['naarParen', 'paren'], ['naarParen2', 'paren'], ['naarWeek', 'onderhoud'], ['naarEigen', 'eigen'], ['naarAccent', 'accent'], ['naarEcht', 'echt'], ['naarVakken', 'vakken'], ['naarLuister', 'luister'], ['naarSchrijf', 'schrijf']]) { const b = document.getElementById(id); if (b) b.onclick = () => go(sch); }
 }
 
 // ---------- les ----------

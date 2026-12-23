@@ -16,6 +16,13 @@ const ok = (v, t) => { assert.ok(v, t); n++; };
 for (const [naam, lijst] of Object.entries({ TEKSTEN: X.TEKSTEN.map(t => t.tekst), ZINNEN: X.ZINNEN, WOORDEN: X.WOORDEN, VAAK: X.VAAK, MAILS: X.MAILS, SPECIAAL_A: X.SPECIAAL_A, SPECIAAL_B: X.SPECIAAL_B, NAMEN: X.NAMEN }))
   for (const s of lijst) for (const c of s) ok(X.TEKEN[c], naam + ': teken "' + c + '" staat niet op het toetsenbord (in "' + s + '")');
 ok(X.WOORDEN.every(w => w === w.toLowerCase()), 'woordenlijst is in kleine letters');
+// typen in de vakken (grote ronde 22-12): alle tekens op het toetsenbord, 150-250 tekens, zinnen van hooguit 15 woorden, niet in lessen
+{ const V = vm.runInNewContext(src('vakteksten.js') + ';VAKTEKSTEN');
+  ok(V.length === 8 && new Set(V.map(v => v.vak)).size === 8, 'vakteksten: 8 vakken');
+  for (const v of V) { for (const c of v.tekst) ok(X.TEKEN[c], 'vaktekst ' + v.vak + ': teken "' + c + '" staat niet op het toetsenbord');
+    ok(v.tekst.length >= 150 && v.tekst.length <= 250, 'vaktekst ' + v.vak + ': ' + v.tekst.length + ' tekens');
+    for (const z of v.tekst.split(/(?<=[.?!])\s+/)) ok(z.split(/\s+/).length <= 15, 'vaktekst ' + v.vak + ': zin te lang: ' + z);
+    ok(!/hang/i.test(v.tekst), 'vaktekst ' + v.vak + ': verboden woord'); } }
 // alle letters a-z, cijfers en leestekens komen in de lessen voor
 const alles = X.bekend('l37');
 for (const c of 'abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.,;:?!\'"-/@#&()%+=*_ \n') ok(alles.has(c), 'teken ' + JSON.stringify(c) + ' wordt in geen enkele les geleerd');

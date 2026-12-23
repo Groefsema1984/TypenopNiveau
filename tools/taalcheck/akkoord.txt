@@ -12,6 +12,7 @@ MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | > Dyslexiemodus (extra leessteun)
 MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | Dyslexiemodus staat
 MORFOLOGIK_RULE_NL_NL | Esc | Pauze (Esc)
 MORFOLOGIK_RULE_NL_NL | Letterparenij | Letterparenij, ui, oe, sch en meer
+MORFOLOGIK_RULE_NL_NL | Thank | In het Engels zeg je hello als je iemand begroet. Thank you betekent dank je wel. Het woord please gebruik je als je iets vraagt. Ga je weg? Dan zeg je goodbye 
 MORFOLOGIK_RULE_NL_NL | Topo-overhoring | Topo-overhoring oefenen
 MORFOLOGIK_RULE_NL_NL | any-pointer | (any-pointer: fine)
 MORFOLOGIK_RULE_NL_NL | apm | Beste apm
@@ -28,6 +29,8 @@ MORFOLOGIK_RULE_NL_NL | dyslexiemodus | Wat de dyslexiemodus doet
 MORFOLOGIK_RULE_NL_NL | dyslexiemodus | Wordt er iets over dyslexie bewaard? Nee. Alleen of de dyslexiemodus aan of uit staat.
 MORFOLOGIK_RULE_NL_NL | fff | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
 MORFOLOGIK_RULE_NL_NL | fjf | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
+MORFOLOGIK_RULE_NL_NL | goodbye | In het Engels zeg je hello als je iemand begroet. Thank you betekent dank je wel. Het woord please gebruik je als je iets vraagt. Ga je weg? Dan zeg je goodbye 
+MORFOLOGIK_RULE_NL_NL | hello | In het Engels zeg je hello als je iemand begroet. Thank you betekent dank je wel. Het woord please gebruik je als je iets vraagt. Ga je weg? Dan zeg je goodbye 
 MORFOLOGIK_RULE_NL_NL | is-gelijk | Plus en is-gelijk zitten rechtsboven, procent boven de 5 en het sterretje boven de 8.
 MORFOLOGIK_RULE_NL_NL | jfj | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
 MORFOLOGIK_RULE_NL_NL | jjj | Hoe werkt het? Uw kind typt rijtjes als "fff jjj fjf jfj". De goede vinger licht op.
@@ -46,6 +49,7 @@ MORFOLOGIK_RULE_NL_NL | sch | Snelheid zit ook in vaste rijtjes, zoals ij, ui, o
 MORFOLOGIK_RULE_NL_NL | startles | De startles (ongeveer 30 minuten)
 MORFOLOGIK_RULE_NL_NL | startles | Zo gebruikt u Typen op Niveau in de klas: een startles, een kwartier per dag, een planning per week en samen het typdiploma halen. Voor groep 5 tot en met 8 en 
 MORFOLOGIK_RULE_NL_NL | tremaéén | Accenten en tremaéén, café, België
+MORFOLOGIK_RULE_NL_NL | you | In het Engels zeg je hello als je iemand begroet. Thank you betekent dank je wel. Het woord please gebruik je als je iets vraagt. Ga je weg? Dan zeg je goodbye 
 MORFOLOGIK_RULE_NL_NL | ♥♥♥Typ | Punten 0Levens ♥♥♥Typ het woord voordat het de grond raakt
 NL_SIMPLE_REPLACE_DONDERDAG_VRIJDAG_ZATERDAG_ZONDAG | donderdag vrijdag zaterdag zondag | maandag dinsdag woensdag donderdag vrijdag zaterdag zondag
 NL_SIMPLE_REPLACE_FIETSEN_LOPEN | fietsen lopen | kind kinderen school klasgenoot meester lezen rekenen schrijven tekenen spelen fietsen lopen rennen springen

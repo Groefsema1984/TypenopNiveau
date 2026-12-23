@@ -181,3 +181,7 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Bij de sneltoetsen krijgt een iPad met toetsenbord de tip om ⌘ Cmd te gebruiken, en een Chromebook de tip om Ctrl te gebruiken. Op een Mac en iPad is opnieuw doen ⌘ Shift Z, op een Chromebook Ctrl Shift Z.
 - Op school gaat de bijnaam niet naar de server, ook niet via een diploma.
 - Examen in de klas onder toezicht volgt later: daarvoor is een aparte examencode van de server nodig, zodat er geen docentcode op een leerlingapparaat getypt hoeft te worden.
+
+## Grote ronde 22-12: typen in de vakken
+
+- Vanaf les 23 kan het kind een korte tekst uit een ander vak typen (rekenen, taal, topo, geschiedenis, natuur en techniek, Engels, burgerschap, verkeer). Acht eigen teksten van 150 tot 250 tekens, zinnen van hooguit 15 woorden, alleen tekens van het gewone toetsenbord. Elk feit is gekeurd door thread 16 (keuring/typen-pr91-r2-23-12.tsv). De teksten komen niet in de lessen of diploma's.

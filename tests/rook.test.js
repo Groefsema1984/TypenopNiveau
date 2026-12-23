@@ -294,6 +294,24 @@ async function typAlles(p) {
       assert.ok((await p2.textContent('#snV')).includes('Ctrl + Shift + Z'), 'sneltoetsen: op een Chromebook is opnieuw doen Ctrl Shift Z');
       await ctx2.close();
     }
+    // grote ronde 22-12: typen in de vakken (vanaf les 23)
+    {
+      const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+      p.on('pageerror', e => fouten.push('vakken: ' + e.message));
+      await p.route(/op-niveau\.nl\/uitleg\//, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '[]' }));
+      await p.addInitScript(() => { window.GEZIN_URL = ''; });
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      await p.evaluate(() => { S.gestart = true; S.naam = 'Test'; S.les = {}; go('home'); });
+      assert.ok(!(await p.$('#naarVakken')), 'vakken: dicht voor les 23');
+      await p.evaluate(() => { S.les.l23 = { ok: true }; go('home'); });
+      await p.click('#naarVakken'); await wacht(50);
+      assert.strictEqual(await p.$$eval('.vakkeuze [data-vak]', x => x.length), 8, 'vakken: 8 vakken om uit te kiezen');
+      await p.click('.vakkeuze [data-vak="2"]'); await wacht(50);
+      const t = await p.evaluate(() => TYP.tekst); assert.ok(/Vaalserberg/.test(t), 'vakken: tekst van topo');
+      await p.keyboard.type(t); await wacht(300);
+      assert.ok(await p.$('#tsVerder'), 'vakken: uitslag na de tekst');
+      await p.close();
+    }
     // grote ronde 22-12: geen QWERTY (AZERTY) geeft één melding; na een test staat de snelheid ook in woorden per minuut
     {
       const p = await b.newPage({ viewport: { width: 1280, height: 900 } });

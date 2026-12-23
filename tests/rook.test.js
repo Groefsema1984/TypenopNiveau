@@ -290,6 +290,8 @@ async function typAlles(p) {
       await p2.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
       await p2.evaluate(() => { sneltoetsSessie(document.querySelector('#app'), SNELTOETSEN.slice(0, 2), () => {}); });
       assert.ok((await p2.textContent('.snelapparaat')).includes('Chromebook'), 'sneltoetsen: tip voor de Chromebook');
+      await p2.evaluate(() => { sneltoetsSessie(document.querySelector('#app'), [{ k: 'y', wat: 'Opnieuw doen' }], () => {}); });
+      assert.ok((await p2.textContent('#snV')).includes('Ctrl + Shift + Z'), 'sneltoetsen: op een Chromebook is opnieuw doen Ctrl Shift Z');
       await ctx2.close();
     }
     // grote ronde 22-12: geen QWERTY (AZERTY) geeft één melding; na een test staat de snelheid ook in woorden per minuut

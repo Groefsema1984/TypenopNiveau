@@ -1,4 +1,4 @@
-const BOUW = '2608eeec0a';
+const BOUW = '867f21da25';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -2131,8 +2131,8 @@ function klokTekst(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStar
 function sneltoetsSessie(houder, items, klaar) {
   stopTyp();
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
-  // op een Mac en iPad is opnieuw doen ⌘ Shift Z (niet ⌘ Y)
-  if (mac) items = items.map(it => it.k === 'y' ? { k: 'z', shift: true, wat: it.wat } : it);
+  // op een Mac, iPad en Chromebook is opnieuw doen Cmd/Ctrl + Shift + Z (niet + Y)
+  if (mac || /CrOS/.test(navigator.userAgent || '')) items = items.map(it => it.k === 'y' ? { k: 'z', shift: true, wat: it.wat } : it);
   const combi = it => (mac ? '⌘ Cmd' : 'Ctrl') + (it.shift ? ' + Shift' : '') + ' + ' + it.k.toUpperCase();
   let i = 0, goed = 0, fout = 0, eerst = true; const start = Date.now();
   houder.innerHTML = '<div class="typvak"><div class="typstat"><span><b id="snN">0</b> van ' + items.length + '</span><span class="zacht">Houd ' + (mac ? 'Cmd (⌘)' : 'Ctrl') + ' ingedrukt en tik de letter</span></div>' +

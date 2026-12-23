@@ -1,4 +1,4 @@
-const BOUW = 'f3b5d35ad5';
+const BOUW = '05267b7d5c';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -730,7 +730,7 @@ const VAKTEKSTEN = [
   { vak: 'Rekenen', tekst: 'Een kwart is hetzelfde als 25 procent. Een half is 50 procent. Wil je 25 procent van 80 weten? Deel 80 dan door 4. Dat is 20. En 50 procent van 80? Deel 80 door 2. Dat is 40.' },
   { vak: 'Taal', tekst: 'Een werkwoord zegt wat iemand doet. Lopen, lezen en typen zijn werkwoorden. Een zelfstandig naamwoord is een mens, dier of ding. Je kunt er de of het voor zetten, zoals de fiets of het huis.' },
   { vak: 'Topo', tekst: 'Nederland heeft twaalf provincies. De hoofdstad is Amsterdam, maar de regering zit in Den Haag. Het hoogste punt van Europees Nederland is de Vaalserberg in Limburg.' },
-  { vak: 'Geschiedenis', tekst: 'In 1953 braken in Zeeland, Zuid-Holland en Noord-Brabant veel dijken door. Dat gebeurde in de nacht van 31 januari op 1 februari, tijdens een zware storm. Dat heet de Watersnoodramp. Daarna bouwde Nederland de Deltawerken.' },
+  { vak: 'Geschiedenis', tekst: 'In 1953 braken in Zeeland, Zuid-Holland en Noord-Brabant veel dijken door. Dat gebeurde in de nacht van 31 januari op 1 februari, tijdens een zware storm. Dat heet de watersnoodramp. Daarna bouwde Nederland de Deltawerken.' },
   { vak: 'Natuur en techniek', tekst: 'Water kookt bij 100 graden en bevriest bij 0 graden. Als water verdampt, wordt het waterdamp. Die zie je niet. Hoog in de lucht koelt de waterdamp af. Dan ontstaan kleine druppeltjes. Samen vormen ze een wolk.' },
   { vak: 'Engels', tekst: 'In het Engels zeg je hello als je iemand begroet. Thank you betekent dank je wel. Het woord please gebruik je als je iets vraagt. Ga je weg? Dan zeg je goodbye of bye.' },
   { vak: 'Burgerschap', tekst: 'De Tweede Kamer heeft 150 leden. Zij maken samen met de regering de wetten. Ook controleren zij de regering. De Eerste Kamer heeft 75 leden. Die kijkt de wetten nog een keer na.' },

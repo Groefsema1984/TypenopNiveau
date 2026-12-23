@@ -20,6 +20,7 @@ ok(X.WOORDEN.every(w => w === w.toLowerCase()), 'woordenlijst is in kleine lette
 { const V = vm.runInNewContext(src('vakteksten.js') + ';VAKTEKSTEN');
   ok(V.length === 8 && new Set(V.map(v => v.vak)).size === 8, 'vakteksten: 8 vakken');
   for (const v of V) { for (const c of v.tekst) ok(X.TEKEN[c], 'vaktekst ' + v.vak + ': teken "' + c + '" staat niet op het toetsenbord');
+    ok(/^[\x20-\x7e]+$/.test(v.tekst), 'vaktekst ' + v.vak + ': alleen tekens zonder accent (geen é, ë)');
     ok(v.tekst.length >= 150 && v.tekst.length <= 250, 'vaktekst ' + v.vak + ': ' + v.tekst.length + ' tekens');
     for (const z of v.tekst.split(/(?<=[.?!])\s+/)) ok(z.split(/\s+/).length <= 15, 'vaktekst ' + v.vak + ': zin te lang: ' + z);
     ok(!/hang/i.test(v.tekst), 'vaktekst ' + v.vak + ': verboden woord'); } }

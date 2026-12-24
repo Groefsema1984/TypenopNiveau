@@ -424,7 +424,7 @@ async function typAlles(p) {
       assert.ok(await p.evaluate(() => (go('les', 'l2'), SCHERM) === 'les'), 'school: geen kopen-scherm');
       await p.evaluate(() => { go('home'); return sync(); }); await wacht(100);
       const s2 = posts.filter(x => x.actie === 'sync2').pop();
-      assert.ok(s2 && s2.pad === 'school' && s2.code === 'tok' && s2.staat && !('naam' in s2.staat) && !('school' in s2.staat) && s2.samenvatting['Lessen totaal'] === 37, 'school: opslaan bij de school zonder naam ' + JSON.stringify(s2 && s2.samenvatting));
+      assert.ok(s2 && s2.pad === 'school' && s2.code === 'tok' && s2.staat && !('naam' in s2.staat) && !('school' in s2.staat) && s2.samenvatting['Lessen totaal'] === 37 && !('Diploma in de klas' in s2.samenvatting), 'school: opslaan bij de school zonder naam ' + JSON.stringify(s2 && s2.samenvatting));
       await p.evaluate(() => go('account')); assert.ok((await p.textContent('#app')).includes('De Testschool'), 'school: schoolkaart in het account');
       // keuring 16 (P2): op school gaat de bijnaam ook niet via een diploma mee, en de houdingcheck (ergo) blijft op het apparaat
       await p.evaluate(() => { S.naam = 'Bijnaam'; S.diplomas.A = { t: Date.now(), apm: 80, nk: 92, naam: 'Bijnaam' }; S.ergo = vandaag(); return sync(); }); await wacht(100);
@@ -459,6 +459,8 @@ async function typAlles(p) {
       await p.evaluate(() => { S.toezicht = { A: { t: Date.now(), apm: 220, nk: 92 }, B: { t: Date.now(), apm: 300, nk: 99 } }; return sync(); }); await wacht(150);
       assert.ok(await p.evaluate(() => S.toezicht.A.apm === 200 && S.toezicht.A.nk === 100 && !S.toezicht.B), 'school: klasscore van de server wint bij de sync ' + JSON.stringify(await p.evaluate(() => S.toezicht)));
       stand.tz = null;
+      await p.evaluate(() => sync()); await wacht(100);
+      { const s5 = posts.filter(x => x.actie === 'sync2').pop(); assert.ok(s5 && Object.keys(s5.samenvatting)[0] === 'Diploma in de klas' && s5.samenvatting['Diploma in de klas'] === 1 && s5.samenvatting['Diploma in de klas (apm)'] === 200, 'school: samenvatting voor de leerkracht met het diploma in de klas ' + JSON.stringify(s5 && s5.samenvatting)); }
       await p.evaluate(() => sync()); await wacht(100);
       { const s4 = posts.filter(x => x.actie === 'sync2').pop(); assert.ok(s4 && !('toezicht' in s4.staat), 'school: app stuurt toezicht nooit zelf mee'); }
       stand.uit = true; await p.evaluate(() => sync()); await wacht(200);

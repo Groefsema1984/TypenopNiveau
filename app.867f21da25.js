@@ -1,4 +1,4 @@
-const BOUW = 'a2cce5af3a';
+const BOUW = '867f21da25';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1635,6 +1635,23 @@ function ouderTipsKaart() {
     '<li><b>Kort en vaak.</b> Een kwartier op een vast moment van de dag werkt beter dan een lange keer per week.</li></ul></div>';
 }
 
+// ---------- grote ronde 22-12: korte zelfcheck houding, één keer per dag vóór een les (alleen op dit apparaat) ----------
+function ergoKaart() {
+  return '<div class="melding ergo" id="ergo" style="margin-top:12px"><b>Zit je goed?</b><ul class="ergolijst"><li>Je voeten staan plat op de grond.</li><li>Je polsen zijn recht.</li><li>De bovenkant van het scherm is op ooghoogte.</li></ul>' +
+    '<div class="rij"><button class="knop klein" id="ergoOk">Ik zit goed</button><button class="terug" id="ergoHoe">Hoe zit ik goed? →</button></div></div>';
+}
+function ergoKnoppen() {
+  const ok = $('#ergoOk'); if (ok) ok.onclick = () => { S.ergo = vandaag(); bewaar(); const e = $('#ergo'); if (e) e.remove(); };
+  const hoe = $('#ergoHoe'); if (hoe) hoe.onclick = () => go('houding');
+}
+// ---------- grote ronde 22-12: sneltoetsen op iPad (toetsenbordhoes) en Chromebook ----------
+function sneltoetsApparaat() {
+  const ua = navigator.userAgent || '', ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), cros = /CrOS/.test(ua);
+  if (ipad) return 'Op een iPad met toetsenbord gebruik je ⌘ Cmd, net als op een Mac.';
+  if (cros) return 'Op een Chromebook gebruik je Ctrl, net als op een Windows-computer.';
+  return '';
+}
+
 // ===== Uitlegfilmpjes (14-12, samen met 17 Uitlegfilmpjes) =====
 // De filmpjes staan op op-niveau.nl/uitleg/films (één plek voor alle vakken): films.json geeft {id,vak,groep,titel},
 // koppeling.json per vak: film-id -> lijst les-id's (Typen: ty5-thuisrij = l1-l6, ty6-bovenrij = l7-l12).
@@ -2114,24 +2131,27 @@ function klokTekst(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStar
 function sneltoetsSessie(houder, items, klaar) {
   stopTyp();
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  // op een Mac, iPad en Chromebook is opnieuw doen Cmd/Ctrl + Shift + Z (niet + Y)
+  if (mac || /CrOS/.test(navigator.userAgent || '')) items = items.map(it => it.k === 'y' ? { k: 'z', shift: true, wat: it.wat } : it);
+  const combi = it => (mac ? '⌘ Cmd' : 'Ctrl') + (it.shift ? ' + Shift' : '') + ' + ' + it.k.toUpperCase();
   let i = 0, goed = 0, fout = 0, eerst = true; const start = Date.now();
   houder.innerHTML = '<div class="typvak"><div class="typstat"><span><b id="snN">0</b> van ' + items.length + '</span><span class="zacht">Houd ' + (mac ? 'Cmd (⌘)' : 'Ctrl') + ' ingedrukt en tik de letter</span></div>' +
-    '<div class="snelvraag" id="snV"></div><div class="typhint" id="snH"></div><div class="typhulp">' + toetsenbordHTML() + '</div></div>';
+    '<div class="snelvraag" id="snV"></div><div class="typhint" id="snH"></div>' + (sneltoetsApparaat() ? '<p class="klein zacht snelapparaat">' + esc(sneltoetsApparaat()) + '</p>' : '') + '<div class="typhulp">' + toetsenbordHTML() + '</div></div>';
   const vak = houder.querySelector('.typhulp');
   const toon = () => {
     const it = items[i]; houder.querySelector('#snN').textContent = i;
-    houder.querySelector('#snV').innerHTML = '<b>' + esc(it.wat) + '</b><span>' + (mac ? '⌘ Cmd' : 'Ctrl') + ' + ' + it.k.toUpperCase() + '</span>';
+    houder.querySelector('#snV').innerHTML = '<b>' + esc(it.wat) + '</b><span>' + combi(it) + '</span>';
     vak.querySelectorAll('.doel').forEach(x => x.classList.remove('doel'));
     if (S.hulp !== 'nooit') { vak.querySelector('[data-k="CtrlL"]').classList.add('doel'); vak.querySelector('[data-k="' + it.k + '"]').classList.add('doel'); }
   };
   const luister = e => {
     if (!(e.ctrlKey || e.metaKey) || ['Control', 'Meta', 'Shift', 'Alt'].includes(e.key)) return;
     e.preventDefault(); const it = items[i];
-    if ((e.key || '').toLowerCase() === it.k) {
+    if ((e.key || '').toLowerCase() === it.k && (it.k !== 'z' || !!it.shift === e.shiftKey)) {
       if (eerst) goed++; i++; eerst = true; piep('tik'); houder.querySelector('#snH').textContent = '';
       if (i >= items.length) { document.removeEventListener('keydown', luister, true); TYP = null; klaar({ apm: 0, nk: Math.round(100 * goed / items.length), ms: Date.now() - start, tekens: items.length }); return; }
       toon();
-    } else { if (eerst) fout++; eerst = false; piep('fout'); houder.querySelector('#snH').textContent = 'Dat was ' + (mac ? 'Cmd' : 'Ctrl') + ' + ' + (e.key || '').toUpperCase() + '. Voor ' + it.wat.toLowerCase() + ' is het ' + it.k.toUpperCase() + '.'; vak.querySelector('[data-k="' + it.k + '"]').classList.add('doel'); }
+    } else { if (eerst) fout++; eerst = false; piep('fout'); houder.querySelector('#snH').textContent = 'Dat was ' + (mac ? 'Cmd' : 'Ctrl') + ' + ' + (e.key || '').toUpperCase() + '. Voor ' + it.wat.toLowerCase() + ' is het ' + combi(it) + '.'; vak.querySelector('[data-k="' + it.k + '"]').classList.add('doel'); }
   };
   document.addEventListener('keydown', luister, true);
   TYP = { stop: () => document.removeEventListener('keydown', luister, true), verwerk: () => { } };
@@ -2322,9 +2342,11 @@ function schLes(id) {
     (nieuw.length ? '<div class="nieuwe' + (nieuw.length > 4 ? ' veel' : '') + '">' + nieuw.map(c => '<div class="nt"><span class="toets groot ' + VKLEUR[vingerVan(c)] + '">' + (c === '\n' ? 'Enter' : esc(c)) + '</span>' + (nieuw.length > 4 ? '' : '<span class="klein">' + esc(VINGERS[vingerVan(c)]) + (shiftVoor(c) ? ' + Shift' : '') + '</span>') + '</div>').join('') + '</div>' : '') +
     (l.sneltoets ? '' : '<div class="typhulp">' + toetsenbordHTML(l.id === 'l1' ? ['f', 'j', ' '] : nieuw.map(c => TEKEN[c] ? TEKEN[c].k : c)) + handenSVG() + '</div>') +
     (l.id === 'l1' ? '<div class="melding" style="margin-top:12px">Leg je vingers op de thuisrij: links op <b>a s d f</b>, rechts op <b>j k l ;</b>. Je duimen rusten op de spatiebalk. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>' : '') +
+    (l.id !== 'l1' && S.ergo !== vandaag() ? ergoKaart() : '') +
     filmBijLes(id) + '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
   app().innerHTML = h; knoppenTerug(); filmKnoppen(); filmsLaden();
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
+  ergoKnoppen();
   const plek = lesPlek(id);
   if (plek) { const k = $('#lesStart'); k.textContent = 'Verder bij stap ' + (plek.n + 1); k.insertAdjacentHTML('afterend', '<button class="knop zacht" id="lesOpnieuw">Opnieuw beginnen</button>'); $('#lesOpnieuw').onclick = () => { lesPlekWeg(); lesStap(id, lesStappen(id), 0); }; }
   // kwaliteitsronde 14-12: de tip van de les wordt voorgelezen met Aoede
@@ -2927,7 +2949,11 @@ function gezinNeemOver(staat) {
   S = Object.assign(nieuweToestand(), m, eigen, { naam: staat.naam || S.naam });
   try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { }
 }
-function teVersturen() { const o = Object.assign({}, S); for (const k of ['pin', 'gezin', 'toegang', 'stem', 'school']) delete o[k]; if (S.school) delete o.naam;   // op school gaat de bijnaam niet mee
+function teVersturen() { const o = Object.assign({}, S); for (const k of ['pin', 'gezin', 'toegang', 'stem', 'school', 'ergo']) delete o[k];
+  if (S.school) {   // op school gaat de bijnaam niet mee, ook niet op een diploma
+    delete o.naam;
+    if (S.diplomas) { o.diplomas = {}; for (const [k, v] of Object.entries(S.diplomas)) { const c = Object.assign({}, v); delete c.naam; o.diplomas[k] = c; } }
+  }
   return o; }
 
 async function gezinPost(d) {

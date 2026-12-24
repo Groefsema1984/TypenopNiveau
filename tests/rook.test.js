@@ -267,6 +267,33 @@ async function typAlles(p) {
       assert.ok(await p.evaluate(() => TYP.mis.size === 1 && TYP.i === 100), 'diploma C: netto telt 99 goede tekens');
       await p.close();
     }
+    // grote ronde 22-12: zelfcheck houding één keer per dag, sneltoetsen op iPad
+    {
+      const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, userAgent: 'Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1' });
+      const p = await ctx.newPage(); p.on('pageerror', e => fouten.push('ergo: ' + e.message));
+      await p.addInitScript(() => { Object.defineProperty(navigator, 'platform', { get: () => 'iPad' }); });
+      await p.route(/op-niveau\.nl\/uitleg\//, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '[]' }));
+      await p.addInitScript(() => { window.GEZIN_URL = ''; });
+      await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      await p.evaluate(() => { S.gestart = true; S.naam = 'Test'; S.les = { l1: { ok: true }, l2: { ok: true } }; go('les', 'l2'); }); assert.ok(await p.$('#ergo'), 'ergo: zelfcheck bij les 2 (' + await p.evaluate(() => SCHERM) + ')');
+      await p.click('#ergoOk'); assert.ok(!(await p.$('#ergo')), 'ergo: weg na Ik zit goed');
+      await p.evaluate(() => go('les', 'l3')); assert.ok(!(await p.$('#ergo')), 'ergo: maar één keer per dag');
+      await p.evaluate(() => go('les', 'l1')); assert.ok(!(await p.$('#ergo')), 'ergo: niet in de proefles (die heeft al een houdingstip)');
+      await p.evaluate(() => { sneltoetsSessie(document.querySelector('#app'), SNELTOETSEN.slice(0, 2), () => {}); });
+      assert.ok((await p.textContent('.snelapparaat')).includes('iPad'), 'sneltoetsen: tip voor de iPad');
+      await p.evaluate(() => { sneltoetsSessie(document.querySelector('#app'), [{ k: 'y', wat: 'Opnieuw doen' }], () => { window._snelKlaar = 1; }); });
+      assert.ok((await p.textContent('#snV')).includes('Shift + Z'), 'sneltoetsen: op een Mac/iPad is opnieuw doen Cmd Shift Z');
+      await ctx.close();
+      const ctx2 = await b.newContext({ viewport: { width: 1280, height: 800 }, userAgent: 'Mozilla/5.0 (X11; CrOS x86_64 15917.71.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' });
+      const p2 = await ctx2.newPage(); p2.on('pageerror', e => fouten.push('chromebook: ' + e.message));
+      await p2.addInitScript(() => { window.GEZIN_URL = ''; });
+      await p2.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
+      await p2.evaluate(() => { sneltoetsSessie(document.querySelector('#app'), SNELTOETSEN.slice(0, 2), () => {}); });
+      assert.ok((await p2.textContent('.snelapparaat')).includes('Chromebook'), 'sneltoetsen: tip voor de Chromebook');
+      await p2.evaluate(() => { sneltoetsSessie(document.querySelector('#app'), [{ k: 'y', wat: 'Opnieuw doen' }], () => {}); });
+      assert.ok((await p2.textContent('#snV')).includes('Ctrl + Shift + Z'), 'sneltoetsen: op een Chromebook is opnieuw doen Ctrl Shift Z');
+      await ctx2.close();
+    }
     // grote ronde 22-12: geen QWERTY (AZERTY) geeft één melding; na een test staat de snelheid ook in woorden per minuut
     {
       const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
@@ -374,6 +401,9 @@ async function typAlles(p) {
       const s2 = posts.filter(x => x.actie === 'sync2').pop();
       assert.ok(s2 && s2.pad === 'school' && s2.code === 'tok' && s2.staat && !('naam' in s2.staat) && !('school' in s2.staat) && s2.samenvatting['Lessen totaal'] === 37, 'school: opslaan bij de school zonder naam ' + JSON.stringify(s2 && s2.samenvatting));
       await p.evaluate(() => go('account')); assert.ok((await p.textContent('#app')).includes('De Testschool'), 'school: schoolkaart in het account');
+      // keuring 16 (P2): op school gaat de bijnaam ook niet via een diploma mee, en de houdingcheck (ergo) blijft op het apparaat
+      await p.evaluate(() => { S.naam = 'Bijnaam'; S.diplomas.A = { t: Date.now(), apm: 80, nk: 92, naam: 'Bijnaam' }; S.ergo = vandaag(); return sync(); }); await wacht(100);
+      { const s3 = posts.filter(x => x.actie === 'sync2').pop(); assert.ok(s3 && !JSON.stringify(s3).includes('Bijnaam') && !('ergo' in s3.staat), 'school: geen bijnaam en geen ergo naar de school'); }
       stand.uit = true; await p.evaluate(() => sync()); await wacht(200);
       assert.ok(await p.evaluate(() => SCHERM === 'school' && document.querySelector('.melding').textContent.includes('uitgelogd')), 'school: uitgelogd, opnieuw inloggen');
       await p.screenshot({ path: path.join(MAP, 'typen-school.png') });

@@ -186,24 +186,27 @@ function klokTekst(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStar
 function sneltoetsSessie(houder, items, klaar) {
   stopTyp();
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  // op een Mac, iPad en Chromebook is opnieuw doen Cmd/Ctrl + Shift + Z (niet + Y)
+  if (mac || /CrOS/.test(navigator.userAgent || '')) items = items.map(it => it.k === 'y' ? { k: 'z', shift: true, wat: it.wat } : it);
+  const combi = it => (mac ? '⌘ Cmd' : 'Ctrl') + (it.shift ? ' + Shift' : '') + ' + ' + it.k.toUpperCase();
   let i = 0, goed = 0, fout = 0, eerst = true; const start = Date.now();
   houder.innerHTML = '<div class="typvak"><div class="typstat"><span><b id="snN">0</b> van ' + items.length + '</span><span class="zacht">Houd ' + (mac ? 'Cmd (⌘)' : 'Ctrl') + ' ingedrukt en tik de letter</span></div>' +
-    '<div class="snelvraag" id="snV"></div><div class="typhint" id="snH"></div><div class="typhulp">' + toetsenbordHTML() + '</div></div>';
+    '<div class="snelvraag" id="snV"></div><div class="typhint" id="snH"></div>' + (sneltoetsApparaat() ? '<p class="klein zacht snelapparaat">' + esc(sneltoetsApparaat()) + '</p>' : '') + '<div class="typhulp">' + toetsenbordHTML() + '</div></div>';
   const vak = houder.querySelector('.typhulp');
   const toon = () => {
     const it = items[i]; houder.querySelector('#snN').textContent = i;
-    houder.querySelector('#snV').innerHTML = '<b>' + esc(it.wat) + '</b><span>' + (mac ? '⌘ Cmd' : 'Ctrl') + ' + ' + it.k.toUpperCase() + '</span>';
+    houder.querySelector('#snV').innerHTML = '<b>' + esc(it.wat) + '</b><span>' + combi(it) + '</span>';
     vak.querySelectorAll('.doel').forEach(x => x.classList.remove('doel'));
     if (S.hulp !== 'nooit') { vak.querySelector('[data-k="CtrlL"]').classList.add('doel'); vak.querySelector('[data-k="' + it.k + '"]').classList.add('doel'); }
   };
   const luister = e => {
     if (!(e.ctrlKey || e.metaKey) || ['Control', 'Meta', 'Shift', 'Alt'].includes(e.key)) return;
     e.preventDefault(); const it = items[i];
-    if ((e.key || '').toLowerCase() === it.k) {
+    if ((e.key || '').toLowerCase() === it.k && (it.k !== 'z' || !!it.shift === e.shiftKey)) {
       if (eerst) goed++; i++; eerst = true; piep('tik'); houder.querySelector('#snH').textContent = '';
       if (i >= items.length) { document.removeEventListener('keydown', luister, true); TYP = null; klaar({ apm: 0, nk: Math.round(100 * goed / items.length), ms: Date.now() - start, tekens: items.length }); return; }
       toon();
-    } else { if (eerst) fout++; eerst = false; piep('fout'); houder.querySelector('#snH').textContent = 'Dat was ' + (mac ? 'Cmd' : 'Ctrl') + ' + ' + (e.key || '').toUpperCase() + '. Voor ' + it.wat.toLowerCase() + ' is het ' + it.k.toUpperCase() + '.'; vak.querySelector('[data-k="' + it.k + '"]').classList.add('doel'); }
+    } else { if (eerst) fout++; eerst = false; piep('fout'); houder.querySelector('#snH').textContent = 'Dat was ' + (mac ? 'Cmd' : 'Ctrl') + ' + ' + (e.key || '').toUpperCase() + '. Voor ' + it.wat.toLowerCase() + ' is het ' + combi(it) + '.'; vak.querySelector('[data-k="' + it.k + '"]').classList.add('doel'); }
   };
   document.addEventListener('keydown', luister, true);
   TYP = { stop: () => document.removeEventListener('keydown', luister, true), verwerk: () => { } };

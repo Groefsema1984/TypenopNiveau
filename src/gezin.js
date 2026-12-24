@@ -98,7 +98,11 @@ function gezinNeemOver(staat) {
   S = Object.assign(nieuweToestand(), m, eigen, { naam: staat.naam || S.naam });
   try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { }
 }
-function teVersturen() { const o = Object.assign({}, S); for (const k of ['pin', 'gezin', 'toegang', 'stem', 'school']) delete o[k]; if (S.school) delete o.naam;   // op school gaat de bijnaam niet mee
+function teVersturen() { const o = Object.assign({}, S); for (const k of ['pin', 'gezin', 'toegang', 'stem', 'school', 'ergo']) delete o[k];
+  if (S.school) {   // op school gaat de bijnaam niet mee, ook niet op een diploma
+    delete o.naam;
+    if (S.diplomas) { o.diplomas = {}; for (const [k, v] of Object.entries(S.diplomas)) { const c = Object.assign({}, v); delete c.naam; o.diplomas[k] = c; } }
+  }
   return o; }
 
 async function gezinPost(d) {

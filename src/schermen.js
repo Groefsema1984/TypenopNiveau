@@ -284,18 +284,20 @@ function schDiploma(id, proef) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id], open_ = lesKlaar(dp.na);
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Diploma-examen</span><h1>' + dpNaam(dp) + '</h1></div></div><div class="kaart"><p>' + esc(dpUitleg(dp)) + '</p><ul class="eisen"><li>Je typt ' + dp.minuten + ' minuten een tekst over.</li><li>Het toetsenbord op het scherm is verborgen: je typt blind.</li>' + (dp.id === 'C' ? '<li>Typ je een fout? Dan wordt de letter rood en typ je door. Verbeter hem met <span class="kbd">Backspace</span> (⌫). Een fout die je verbetert, telt één keer mee bij % goed. Laat je hem staan, dan telt hij dubbel en niet mee voor je snelheid.</li>' : '') + '<li>Je haalt het diploma met minstens <b>' + dpApm(dp) + ' aanslagen per minuut</b> en <b>' + dp.nk + '% goed</b>.</li><li class="zacht">' + (dpAangepast(dp) ? 'Dit is de aangepaste norm van Op Niveau (gewone norm: ' + dp.apm + '). Dat staat ook op je diploma.' : 'Dit is de norm van Op Niveau. Een landelijke norm voor typen bestaat niet.') + '</li></ul>' +
     (open_ ? '' : '<div class="melding">We raden dit examen aan na les ' + (LES[dp.na].i + 1) + ' (' + esc(LES[dp.na].naam) + '). Je mag het wel al proberen.</div>') +
-    '<div class="rij" style="margin-top:14px"><button class="knop oranje groot" id="dpStart">Start het examen</button><button class="knop zacht" id="dpProef">Proefexamen</button>' + (g ? '<button class="knop zacht" id="dpCert">Bekijk je diploma</button>' : '') + '</div>' +
+    '<div class="rij" style="margin-top:14px"><button class="knop oranje groot" id="dpStart">Start het examen</button><button class="knop zacht" id="dpProef">Proefexamen</button>' + (schoolAfnameKan() ? '<button class="knop zacht" id="dpKlas">Examen in de klas</button>' : '') + (g ? '<button class="knop zacht" id="dpCert">Bekijk je diploma</button>' : '') + '</div>' +
     '<p class="klein zacht" style="margin:10px 0 0">Een proefexamen gaat precies zo, met een andere tekst. Het telt niet mee en niemand anders ziet de uitslag.</p></div><div id="typ"></div></div>';
   knoppenTerug();
   const c = $('#dpCert'); if (c) c.onclick = () => go('certificaat', id);
+  let examencode = '';
   const start = proef => {
-    document.body.dataset.scherm = 'typen'; $('.kaart').hidden = true;
+    document.body.dataset.scherm = 'typen'; $('.kaart').hidden = true; const tz = $('#dpTz'); if (tz) tz.remove();
     typSessie($('#typ'), diplomaTekst(dp), { soort: proef ? 'proefexamen' : 'diploma', seconden: dp.minuten * 60, hulp: 'nooit', echt: dp.id === 'C', netto: dp.id === 'C', stop: () => go('diploma', id), klaar: r => {
       const ok = r.apm >= dpApm(dp) && r.nk >= dp.nk;
       if (proef) { proefUitslag(dp, r, ok); return; }
       gezinEvent({ t: 'diploma', id, apm: r.apm, nk: r.nk, ok });
       if (ok && (!g || r.apm > g.apm)) { S.diplomas[id] = { t: Date.now(), apm: r.apm, nk: r.nk, naam: S.naam }; if (dpAangepast(dp)) S.diplomas[id].norm = dpApm(dp); punten(100); bewaar(); }
       rondeKlaar();
+      if (ok && examencode) schoolToezicht(examencode, id, r);
       app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (ok ? 'gehaald' : '') + '"><span class="eyebrow">' + dpNaam(dp) + '</span><h1>' + (ok ? 'Geslaagd!' : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + dpApm(dp) + ')' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + dp.nk + '%)</span></div></div>' + openZin(r) +
         (ok ? '' : '<p>' + (r.nk < dp.nk ? 'Je maakte nog te veel fouten. Typ iets rustiger.' : 'Je bent nog niet snel genoeg. Oefen met de snelheidstest en Slim oefenen.') + '</p>') +
         '<div class="rij" style="justify-content:center">' + (ok ? '<button class="knop oranje groot" id="dpCert2">Bekijk je diploma</button>' : '<button class="knop oranje groot" id="dpNog">Opnieuw proberen</button>') + '<button class="knop zacht" id="dpThuis">Naar het overzicht</button></div></div></div>';
@@ -304,6 +306,20 @@ function schDiploma(id, proef) {
     } });
   };
   $('#dpStart').onclick = () => start(false); $('#dpProef').onclick = () => start(true);
+  // grote ronde 22-12 punt 4: examen in de klas. De leerkracht geeft een examencode van 6 tekens (2 uur geldig, alleen voor de eigen klas).
+  // De server controleert de code en schrijft het diploma zelf als "onder toezicht" (staat.toezicht); de app vult S.toezicht alleen uit dat antwoord.
+  const kl = $('#dpKlas'); if (kl) kl.onclick = () => {
+    if ($('#dpTz')) return;
+    $('.kaart').insertAdjacentHTML('afterend', '<div class="kaart" id="dpTz"><span class="eyebrow">Examen in de klas</span><p>Je leerkracht geeft je een examencode. Typ die hier. Haal je het examen? Dan staat op je diploma dat je het op school hebt gemaakt.</p>' +
+      '<input class="invoer" id="tzCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" aria-label="Examencode" placeholder="ABC123" style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.15em">' +
+      '<div class="rij" style="margin-top:10px"><button class="knop" id="tzStart">Start het examen</button></div><div id="tzMelding"></div></div>');
+    const doe = () => {
+      const c = $('#tzCode').value.replace(/[^0-9a-z]/gi, '').toUpperCase();
+      if (c.length !== 6) { $('#tzMelding').innerHTML = '<div class="melding fout">Een examencode heeft 6 tekens.</div>'; return; }
+      examencode = c; start(false);
+    };
+    $('#tzStart').onclick = doe; $('#tzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); }); $('#tzCode').focus();
+  };
   if (proef) start(true);
 }
 // proefexamen: alleen de uitslag op het scherm; niets bewaard, niets verstuurd (geen extra toetsdruk)
@@ -321,7 +337,7 @@ function schCertificaat(id) {
   const dp = DIPLOMAS.find(x => x.id === id), g = S.diplomas[id]; if (!g) { go('diploma', id); return; }
   document.body.dataset.scherm = 'certificaat';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop geenprint">' + terugKnop() + '<span class="sp"></span><button class="knop" id="print">Afdrukken of opslaan als pdf</button></div>' +
-    '<div class="certificaat"><img class="cwm" src="huisstijl/logo/woordmerk-typen-donker.svg" alt="Typen op Niveau"><div class="cdraad"></div><span class="eyebrow">' + tg('Diploma', 'Certificaat') + '</span><h1>' + dpNaam(dp) + '</h1><p>Hierbij verklaren wij dat</p><div class="cnaam">' + (g.naam || S.naam ? esc(g.naam || S.naam) : '<span class="cleeg" aria-label="Schrijf hier je naam"></span>') + '</div><p>blind kan typen met tien vingers, met</p><div class="cijfers"><div><b>' + g.apm + '</b><span>aanslagen per minuut' + wpmZin(g.apm) + '</span></div><div><b>' + g.nk + '%</b><span>goed</span></div></div><p class="zacht">' + esc(dpUitleg(dp)) + '</p><p class="klein zacht">' + (g.norm ? 'Aangepaste norm van Op Niveau: ' + g.norm : 'Eigen norm van Op Niveau: ' + dp.apm) + ' aanslagen per minuut en ' + dp.nk + '% goed. Gemaakt zonder officieel toezicht.</p><p class="cdatum">' + new Date(g.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) + '</p><img class="cwm2" src="huisstijl/logo/woordmerk-algemeen-donker.svg" alt="Op Niveau"></div></div>';
+    '<div class="certificaat"><img class="cwm" src="huisstijl/logo/woordmerk-typen-donker.svg" alt="Typen op Niveau"><div class="cdraad"></div><span class="eyebrow">' + tg('Diploma', 'Certificaat') + '</span><h1>' + dpNaam(dp) + '</h1><p>Hierbij verklaren wij dat</p><div class="cnaam">' + (g.naam || S.naam ? esc(g.naam || S.naam) : '<span class="cleeg" aria-label="Schrijf hier je naam"></span>') + '</div><p>blind kan typen met tien vingers, met</p><div class="cijfers"><div><b>' + g.apm + '</b><span>aanslagen per minuut' + wpmZin(g.apm) + '</span></div><div><b>' + g.nk + '%</b><span>goed</span></div></div><p class="zacht">' + esc(dpUitleg(dp)) + '</p><p class="klein zacht">' + (g.norm ? 'Aangepaste norm van Op Niveau: ' + g.norm : 'Eigen norm van Op Niveau: ' + dp.apm) + ' aanslagen per minuut en ' + dp.nk + '% goed. ' + (S.toezicht && S.toezicht[id] ? 'Gemaakt op school, onder toezicht van de leerkracht.' : 'Gemaakt zonder officieel toezicht.') + '</p><p class="cdatum">' + new Date(g.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) + '</p><img class="cwm2" src="huisstijl/logo/woordmerk-algemeen-donker.svg" alt="Op Niveau"></div></div>';
   knoppenTerug(); $('#print').onclick = () => window.print();
 }
 

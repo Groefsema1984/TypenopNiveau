@@ -185,3 +185,8 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 ## Grote ronde 22-12: typen in de vakken
 
 - Vanaf les 23 kan het kind een korte tekst uit een ander vak typen (rekenen, taal, topo, geschiedenis, natuur en techniek, Engels, burgerschap, verkeer). Acht eigen teksten van 150 tot 250 tekens, zinnen van hooguit 15 woorden, alleen tekens van het gewone toetsenbord. Elk feit is gekeurd door thread 16 (keuring/typen-pr91-r2-23-12.tsv). De teksten komen niet in de lessen of diploma's.
+
+## Grote ronde 22-12: examen in de klas onder toezicht
+
+- Alleen als de schoolversie aan staat en het kind met de inlogcode van school is ingelogd. De leerkracht maakt in het dashboard een examencode (6 tekens, 2 uur geldig, alleen voor de eigen klas) en geeft die aan de klas. Haalt het kind het examen, dan stuurt de app de uitslag met die code naar de schoolserver. De server controleert de code en schrijft zelf dat het diploma onder toezicht is gemaakt. De app neemt dat alleen uit het antwoord van de server over en stuurt het nooit zelf mee. Er gaat geen naam mee.
+- Op het diploma staat dan "Gemaakt op school, onder toezicht van de leerkracht". Klopt de code niet of is hij verlopen, dan telt het diploma gewoon, zonder die vermelding.

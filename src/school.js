@@ -87,3 +87,17 @@ function schoolAccountKaart() {
   return '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Op school</span><p class="klein">' + esc([S.school.naam, S.school.klas, S.school.nr ? 'nummer ' + S.school.nr : ''].filter(Boolean).join(' · ')) +
     '. Je voortgang wordt bewaard bij je school' + (syncStatus === 'fout' ? '; nu even niet: ' + esc(syncFout) : '') + '. Op een ander apparaat log je in met de code van je kaartje.</p></div>';
 }
+
+// grote ronde 22-12 punt 4: examen in de klas (alleen als de schoolversie aan staat en het kind met de inlogcode van school is ingelogd)
+const schoolAfnameKan = () => schoolAan() && schoolActief();
+async function schoolToezicht(examencode, soort, r) {
+  const meld = t => { const m = document.querySelector('.kaart.einde'); if (m) m.insertAdjacentHTML('beforeend', '<p class="klein zacht" id="tzUitslag">' + esc(t) + '</p>'); };
+  try {
+    const examen = { soort, apm: r.apm, nk: r.nk }; const dp = DIPLOMAS.find(x => x.id === soort); if (dp && dpAangepast(dp)) examen.norm = dpApm(dp);
+    const j = await schoolPost({ actie: 'toezicht', id: S.school.id, code: S.school.code, examencode, examen });
+    if (j && j.toezicht && typeof j.toezicht === 'object') { S.toezicht = j.toezicht; bewaar(); }
+    meld('Je leerkracht keek mee. Dat staat nu op je diploma.');
+  } catch (e) {
+    meld(e.status === 403 ? 'De examencode klopt niet of is verlopen. Je diploma telt wel, maar zonder toezicht.' : e.status === 429 ? 'Te vaak geprobeerd. Vraag je leerkracht om hulp.' : 'Het lukte niet om het toezicht door te geven. Je diploma telt wel.');
+  }
+}

@@ -8,9 +8,11 @@ const schoolAan = () => SCHOOL_AAN && gezinAan();
 const schoolUrl = () => GEZIN.url.replace(/\/$/, '') + '/functions/v1/school?app=' + GEZIN.app;
 const schoolActief = () => !!(S.school && S.school.code && !S.school.uit);
 
-async function schoolPost(d) {
-  let r; try { r = await fetch(schoolUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); }
-  catch (e) { const f = new Error('Geen verbinding. Probeer het zo nog eens.'); f.status = 0; throw f; }
+async function schoolPost(d, ms) {
+  const ac = ms && typeof AbortController === 'function' ? new AbortController() : null, klok = ac ? setTimeout(() => ac.abort(), ms) : 0;
+  let r; try { r = await fetch(schoolUrl(), Object.assign({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }, ac ? { signal: ac.signal } : {})); }
+  catch (e) { const f = new Error('Geen verbinding. Probeer het zo nog eens.'); f.status = 0; f.tijd = !!(ac && ac.signal.aborted); throw f; }
+  finally { if (klok) clearTimeout(klok); }
   let j = {}; try { j = await r.json(); } catch (e) { }
   if (!r.ok || j.fout) { const f = new Error(j.fout || j.error || ('Fout ' + r.status)); f.status = r.status; throw f; }
   return j;
@@ -86,4 +88,35 @@ function schoolAccountKaart() {
   if (!S.school) return '';
   return '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Op school</span><p class="klein">' + esc([S.school.naam, S.school.klas, S.school.nr ? 'nummer ' + S.school.nr : ''].filter(Boolean).join(' · ')) +
     '. Je voortgang wordt bewaard bij je school' + (syncStatus === 'fout' ? '; nu even niet: ' + esc(syncFout) : '') + '. Op een ander apparaat log je in met de code van je kaartje.</p></div>';
+}
+
+// grote ronde 22-12 punt 4: examen in de klas (alleen als de schoolversie aan staat en het kind met de inlogcode van school is ingelogd)
+const schoolAfnameKan = () => schoolAan() && schoolActief();
+async function schoolToezicht(examencode, soort, r) {
+  await null; // eerst tekent schDiploma het uitslagscherm
+  const m0 = document.querySelector('.kaart.einde');
+  if (m0) m0.insertAdjacentHTML('beforeend', '<p class="klein zacht" id="tzUitslag" role="status">Je examen gaat naar school…</p>');
+  const meld = t => { const m = document.getElementById('tzUitslag'); if (m) m.textContent = t; };
+  try {
+    const examen = { soort, apm: r.apm, nk: r.nk }; // de server legt de norm per diploma zelf vast
+    const j = await schoolPost({ actie: 'toezicht', id: S.school.id, code: S.school.code, examencode, examen }, 15000);
+    const tz = j && j.toezicht && typeof j.toezicht === 'object' ? j.toezicht : null;
+    if (j && j.gehaald === false) { meld('Op school telt de gewone norm. Daarvoor was je score nog te laag. Je diploma telt wel.'); return; }
+    if (tz && tz[soort] && typeof tz[soort].apm === 'number') { S.toezicht = tz; bewaar(); meld('Je examen staat nu bij je school. Je leerkracht ziet het.'); }
+    else meld('Het lukte niet om je examen naar school te sturen. Je diploma telt wel.');
+  } catch (e) {
+    const tekst = String(e.message || '');
+    meld(e.status === 403 ? (!tekst || /examencode/i.test(tekst) ? 'De examencode klopt niet of is verlopen. Je diploma telt wel.' : tekst)
+      : e.status === 401 && tekst ? tekst
+      : e.status === 409 ? 'Dit examen heb je met deze code al ingeleverd. Vraag je leerkracht om een nieuwe code.'
+      : e.status === 429 ? 'Te vaak geprobeerd. Vraag je leerkracht om hulp.'
+      : e.tijd ? 'Het lukte niet om je examen naar school te sturen. Vraag je leerkracht of het is aangekomen. Je diploma telt wel.'
+      : 'Het lukte niet om je examen naar school te sturen. Je diploma telt wel.');
+  }
+}
+// regel op het certificaat: alleen de score en datum die de schoolserver bij de examencode bewaarde (niet de beste score van thuis)
+function klasRegel(id) {
+  const k = schoolAfnameKan() && S.toezicht && S.toezicht[id];
+  if (!k || !(k.apm > 0 && k.apm <= 400) || !(k.nk >= 0 && k.nk <= 100) || (k.t && !(new Date(k.t).getTime() > 0))) return '';
+  return ' In de klas gemaakt met een examencode van de leerkracht: ' + k.apm + ' aanslagen per minuut en ' + k.nk + '% goed' + (k.t ? ', op ' + esc(new Date(k.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })) : '') + '.';
 }

@@ -307,10 +307,10 @@ function schDiploma(id, proef) {
   };
   $('#dpStart').onclick = () => start(false); $('#dpProef').onclick = () => start(true);
   // grote ronde 22-12 punt 4: examen in de klas. De leerkracht geeft een examencode van 6 tekens (2 uur geldig, alleen voor de eigen klas).
-  // De server controleert de code en schrijft het diploma zelf als "onder toezicht" (staat.toezicht); de app vult S.toezicht alleen uit dat antwoord.
+  // De server controleert de code en bewaart de klasscore (staat.toezicht); de app neemt die alleen uit het antwoord van de server over.
   const kl = $('#dpKlas'); if (kl) kl.onclick = () => {
     if ($('#dpTz')) return;
-    $('#dpStart').hidden = true; kl.hidden = true;
+    $('#dpStart').hidden = true; $('#dpProef').hidden = true; kl.hidden = true;
     $('.kaart').insertAdjacentHTML('afterend', '<div class="kaart" id="dpTz"><span class="eyebrow">Examen in de klas</span><p>Je leerkracht geeft je een examencode. Typ die hier. Haal je het examen? Dan staat op je diploma dat je het op school hebt gemaakt.</p>' +
       '<input class="invoer" id="tzCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" aria-label="Examencode" placeholder="ABC123" style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.15em">' +
       '<div class="rij" style="margin-top:10px"><button class="knop" id="tzStart">Start het examen</button></div><div id="tzMelding"></div></div>');

@@ -411,6 +411,7 @@ async function typAlles(p) {
         if (d.actie === 'toezicht' && d.examencode === 'LEEG00') return r.fulfill({ contentType: 'application/json', body: '{}' });
         if (d.actie === 'toezicht') return d.examencode === 'ABC123' && d.code === 'tok' && d.examen && d.examen.soort === 'A' ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ gehaald: true, toezicht: { A: { t: Date.now(), apm: d.examen.apm, nk: d.examen.nk } } }) })
           : r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ fout: 'Deze examencode klopt niet.' }) });
+        if (d.actie === 'sync2' && stand.tz) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ staat: { upd: 1, toezicht: stand.tz }, verwerkt: (d.events || []).map(e => e.eid) }) });
         if (d.actie === 'sync2' && stand.uit) return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ fout: 'Je bent uitgelogd. Log opnieuw in met je inlogcode.' }) });
         r.fulfill({ contentType: 'application/json', body: JSON.stringify({ staat: null, verwerkt: (d.events || []).map(e => e.eid) }) });
       });
@@ -453,6 +454,11 @@ async function typAlles(p) {
         assert.ok(t.includes('Gemaakt zonder officieel toezicht') && t.includes('In de klas gemaakt met een examencode van de leerkracht: ' + k.apm + ' aanslagen per minuut en ' + k.nk + '% goed') && k.apm !== 260, 'school: certificaat toont de klasscore van de server los van de thuisscore'); }
       // keuring 16 T7: zonder schoolversie geen klasregel, ook niet met een met de hand gezette S.toezicht
       assert.ok(await p.evaluate(() => { const sc = S.school; S.school = null; const r = klasRegel('A'); S.school = sc; return r === '' && klasRegel('A') !== ''; }), 'school: klasregel alleen bij de schoolversie');
+      // keuring 16 N1: bij de sync wint de klasscore van de server als geheel (lokaal 220/92 + server 200/100 = 200/100), lokale vervalsing verdwijnt
+      stand.tz = { A: { t: Date.now(), apm: 200, nk: 100 } };
+      await p.evaluate(() => { S.toezicht = { A: { t: Date.now(), apm: 220, nk: 92 }, B: { t: Date.now(), apm: 300, nk: 99 } }; return sync(); }); await wacht(150);
+      assert.ok(await p.evaluate(() => S.toezicht.A.apm === 200 && S.toezicht.A.nk === 100 && !S.toezicht.B), 'school: klasscore van de server wint bij de sync ' + JSON.stringify(await p.evaluate(() => S.toezicht)));
+      stand.tz = null;
       await p.evaluate(() => sync()); await wacht(100);
       { const s4 = posts.filter(x => x.actie === 'sync2').pop(); assert.ok(s4 && !('toezicht' in s4.staat), 'school: app stuurt toezicht nooit zelf mee'); }
       stand.uit = true; await p.evaluate(() => sync()); await wacht(200);

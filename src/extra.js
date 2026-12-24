@@ -373,3 +373,25 @@ function sneltoetsApparaat() {
   if (cros) return 'Op een Chromebook gebruik je Ctrl, net als op een Windows-computer.';
   return '';
 }
+
+// ---------- grote ronde 22-12: typen in de vakken (vanaf les 23) ----------
+// Korte zakelijke teksten uit de andere vakken van Op Niveau. Het kind kiest een vak; er wordt alleen de gewone oefentelling bewaard.
+const vakOpen = () => lesKlaar('l23');
+function schVakken(vak) {
+  band('Training', 'Typen in de vakken', 'Typ een korte tekst uit een ander vak.');
+  const v = VAKTEKSTEN.find(x => x.vak === vak);
+  if (!v) {
+    app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Training</span><h2>Typen in de vakken</h2></div></div>' +
+      '<div class="kaart"><p style="margin-top:0">Kies een vak. Je typt een korte tekst over iets uit dat vak.</p><div class="vakkeuze">' +
+      VAKTEKSTEN.map((x, i) => '<button class="knop zacht" data-vak="' + i + '">' + esc(x.vak) + '</button>').join('') + '</div></div></div>';
+    knoppenTerug();
+    document.querySelectorAll('.vakkeuze [data-vak]').forEach(b => b.onclick = () => go('vakken', VAKTEKSTEN[+b.dataset.vak].vak));
+    return;
+  }
+  document.body.dataset.scherm = 'typen'; LAATSTE_TEKST = v.tekst;
+  app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Typen in de vakken</span><h2>' + esc(v.vak) + '</h2></div></div><div id="typ"></div></div>';
+  knoppenTerug();
+  typSessie($('#typ'), v.tekst, { soort: 'vakken', stop: () => go('vakken'), klaar: r => {
+    punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('vakken'), () => go('home'));
+    $('#tsVerder').textContent = 'Ander vak (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); } });
+}

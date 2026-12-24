@@ -23,8 +23,11 @@ function schoolSamenvatting() {
   const klaar = LESSEN.filter(l => lesKlaar(l.id)).length, v = OPN_VAK.voortgang() || {};
   const best = S.tests.filter(x => x.nk >= 90).reduce((m, x) => Math.max(m, x.apm), 0);
   const kr = (S.kijkRecent || []).slice(-5), min = Math.round(Object.values(S.tijd || {}).reduce((a, b) => a + b, 0) / 60);
-  const o = { 'Niveau': v.n || '', 'Lessen gehaald': klaar, 'Lessen totaal': LESSEN.length, 'Beste apm': best || '', 'Minuten': min,
-    'Diploma': S.diplomas.C ? 3 : S.diplomas.B ? 2 : S.diplomas.A ? 1 : 0 };
+  // diploma in de klas met een examencode (afspraak met het docentendashboard): vooraan, alleen getallen, alleen wat de schoolserver bewaarde (S.toezicht)
+  const tz = S.toezicht || {}, kl = ['C', 'B', 'A'].find(k => tz[k] && tz[k].apm > 0 && tz[k].apm <= 400);
+  const o = kl ? { 'Diploma in de klas': 1, 'Diploma in de klas (apm)': tz[kl].apm } : {};
+  Object.assign(o, { 'Niveau': v.n || '', 'Lessen gehaald': klaar, 'Lessen totaal': LESSEN.length, 'Beste apm': best || '', 'Minuten': min,
+    'Diploma': S.diplomas.C ? 3 : S.diplomas.B ? 2 : S.diplomas.A ? 1 : 0 });
   if (kr.length) o['Zonder twijfelen %'] = Math.round(100 - kr.reduce((a, b) => a + b, 0) / kr.length);
   if (S.instap && S.instap.nv) o['Instapniveau'] = S.instap.nv;
   return o;

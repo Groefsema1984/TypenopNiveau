@@ -55,7 +55,7 @@ function schSchool() {
   const doe = async () => {
     const b = $('#scStart'); b.disabled = true; $('#scMelding').innerHTML = '';
     try { await schoolAanmelden($('#scCode').value); sync(); toast('Ingelogd bij ' + (S.school.naam || 'je school') + '.'); go(begonnen() ? 'home' : 'welkom'); }
-    catch (e) { $('#scMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze inlogcode klopt niet.') + '</div>'; b.disabled = false; }
+    catch (e) { $('#scMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 409 ? 'Dit examen heb je met deze code al ingeleverd. Vraag je leerkracht om een nieuwe code.' : e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze inlogcode klopt niet.') + '</div>'; b.disabled = false; }
   };
   $('#scStart').onclick = doe; $('#scCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); }); $('#scCode').focus();
   $('#scTerug').onclick = () => go(begonnen() ? 'home' : 'voorpagina');
@@ -91,13 +91,26 @@ function schoolAccountKaart() {
 // grote ronde 22-12 punt 4: examen in de klas (alleen als de schoolversie aan staat en het kind met de inlogcode van school is ingelogd)
 const schoolAfnameKan = () => schoolAan() && schoolActief();
 async function schoolToezicht(examencode, soort, r) {
-  const meld = t => { const m = document.querySelector('.kaart.einde'); if (m) m.insertAdjacentHTML('beforeend', '<p class="klein zacht" id="tzUitslag">' + esc(t) + '</p>'); };
+  await null; // eerst tekent schDiploma het uitslagscherm
+  const m0 = document.querySelector('.kaart.einde');
+  if (m0) m0.insertAdjacentHTML('beforeend', '<p class="klein zacht" id="tzUitslag" role="status">Je examen gaat naar school…</p>');
+  const meld = t => { const m = document.getElementById('tzUitslag'); if (m) m.textContent = t; };
   try {
-    const examen = { soort, apm: r.apm, nk: r.nk }; const dp = DIPLOMAS.find(x => x.id === soort); if (dp && dpAangepast(dp)) examen.norm = dpApm(dp);
-    const j = await schoolPost({ actie: 'toezicht', id: S.school.id, code: S.school.code, examencode, examen });
-    if (j && j.toezicht && typeof j.toezicht === 'object') { S.toezicht = j.toezicht; bewaar(); }
-    meld('Je leerkracht keek mee. Dat staat nu op je diploma.');
+    const examen = { soort, apm: r.apm, nk: r.nk }; // de server legt de norm per diploma zelf vast
+    const j = await Promise.race([schoolPost({ actie: 'toezicht', id: S.school.id, code: S.school.code, examencode, examen }),
+      new Promise((_, nee) => setTimeout(() => { const f = new Error('tijd'); f.status = 0; nee(f); }, 15000))]);
+    const tz = j && j.toezicht && typeof j.toezicht === 'object' ? j.toezicht : null;
+    if (j && j.gehaald === false) { meld('Op school telt de gewone norm. Daarvoor was je score nog net te laag. Je diploma telt wel.'); return; }
+    if (tz && tz[soort] && typeof tz[soort].apm === 'number') { S.toezicht = tz; bewaar(); meld('Je examen staat nu bij je school. Je leerkracht ziet het.'); }
+    else meld('Het lukte niet om je examen naar school te sturen. Je diploma telt wel.');
   } catch (e) {
-    meld(e.status === 403 ? 'De examencode klopt niet of is verlopen. Je diploma telt wel, maar zonder toezicht.' : e.status === 429 ? 'Te vaak geprobeerd. Vraag je leerkracht om hulp.' : 'Het lukte niet om het toezicht door te geven. Je diploma telt wel.');
+    const tekst = String(e.message || '');
+    meld(e.status === 403 && /licentie|app/i.test(tekst) ? tekst : e.status === 403 ? 'De examencode klopt niet of is verlopen. Je diploma telt wel.' : e.status === 409 ? 'Dit examen heb je met deze code al ingeleverd. Vraag je leerkracht om een nieuwe code.' : e.status === 429 ? 'Te vaak geprobeerd. Vraag je leerkracht om hulp.' : 'Het lukte niet om je examen naar school te sturen. Je diploma telt wel.');
   }
+}
+// regel op het certificaat: alleen de score en datum die de schoolserver bij de examencode bewaarde (niet de beste score van thuis)
+function klasRegel(id) {
+  const k = schoolAfnameKan() && S.toezicht && S.toezicht[id];
+  if (!k || typeof k.apm !== 'number' || typeof k.nk !== 'number') return '';
+  return ' In de klas gemaakt met een examencode van de leerkracht: ' + k.apm + ' aanslagen per minuut en ' + k.nk + '% goed' + (k.t ? ', op ' + esc(new Date(k.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })) : '') + '.';
 }

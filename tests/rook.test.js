@@ -405,7 +405,11 @@ async function typAlles(p) {
       await ctx.route('https://pgdnappzbdlukhtjpkhk.supabase.co/**', async r => {
         const u = r.request().url(), d = JSON.parse(r.request().postData() || '{}'); posts.push(Object.assign({ pad: u.includes('/school?app=typen') ? 'school' : 'anders' }, d));
         if (d.actie === 'aanmelden') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(String(d.code).replace(/-/g, '') === 'ABCDEFGHJK' ? { id: 'L1', code: 'tok', naam: '7', nr: 7, klas: 6, klasnaam: '6B', school: 'De Testschool', staat: null, klasinst: {} } : { fout: 'Deze inlogcode klopt niet.' }) });
-        if (d.actie === 'toezicht') return d.examencode === 'ABC123' && d.code === 'tok' && d.examen && d.examen.soort === 'A' ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ toezicht: { A: { t: Date.now(), apm: d.examen.apm, nk: d.examen.nk } } }) })
+        if (d.actie === 'toezicht' && d.examencode === 'LIC999') return r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ fout: 'De schoollicentie is afgelopen. Vraag je leerkracht.' }) });
+        if (d.actie === 'toezicht' && 'norm' in (d.examen || {})) return r.fulfill({ status: 400, contentType: 'application/json', body: '{"fout":"norm"}' });
+        if (d.actie === 'toezicht' && d.examencode === 'DUBBEL') return r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ fout: 'Al ingeleverd.' }) });
+        if (d.actie === 'toezicht' && d.examencode === 'LEEG00') return r.fulfill({ contentType: 'application/json', body: '{}' });
+        if (d.actie === 'toezicht') return d.examencode === 'ABC123' && d.code === 'tok' && d.examen && d.examen.soort === 'A' ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ gehaald: true, toezicht: { A: { t: Date.now(), apm: d.examen.apm, nk: d.examen.nk } } }) })
           : r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ fout: 'Deze examencode klopt niet.' }) });
         if (d.actie === 'sync2' && stand.uit) return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ fout: 'Je bent uitgelogd. Log opnieuw in met je inlogcode.' }) });
         r.fulfill({ contentType: 'application/json', body: JSON.stringify({ staat: null, verwerkt: (d.events || []).map(e => e.eid) }) });
@@ -432,11 +436,23 @@ async function typAlles(p) {
       };
       await examen('xyz-999');
       assert.ok(await p.evaluate(() => !!S.diplomas.A && !(S.toezicht && S.toezicht.A) && /klopt niet of is verlopen/.test(document.querySelector('#app').textContent)), 'school: foute examencode geeft diploma zonder toezicht');
+      await p.evaluate(() => go('diploma', 'A')); assert.ok(await p.evaluate(() => (document.querySelector('#dpKlas').click(), document.querySelector('#dpStart').hidden)), 'school: maar één startknop als de klaskaart open is');
+      await examen('lic999');
+      assert.ok(await p.evaluate(() => /schoollicentie is afgelopen/.test(document.querySelector('#app').textContent) && !/klopt niet/.test(document.querySelector('#app').textContent)), 'school: 403 om de licentie zegt dat, niet "code klopt niet"');
+      await examen('dubbel');
+      assert.ok(await p.evaluate(() => /al ingeleverd\. Vraag je leerkracht om een nieuwe code/.test(document.querySelector('#app').textContent)), 'school: 409 zegt dat het examen al is ingeleverd');
+      await examen('leeg00');
+      assert.ok(await p.evaluate(() => !(S.toezicht && S.toezicht.A) && /lukte niet om je examen naar school/.test(document.querySelector('#app').textContent) && !/Je leerkracht ziet het/.test(document.querySelector('#app').textContent)), 'school: geen succestekst zonder toezicht van de server');
       await examen('abc-123');
-      assert.ok(await p.evaluate(() => S.toezicht && S.toezicht.A && /leerkracht keek mee/.test(document.querySelector('#app').textContent)), 'school: examencode geeft toezicht van de server');
+      assert.ok(await p.evaluate(() => S.toezicht && S.toezicht.A && /Je leerkracht ziet het/.test(document.querySelector('#app').textContent)), 'school: examencode geeft toezicht van de server');
+      // keuring 16 T1: het certificaat toont bij de klasregel alleen de score van de server, niet een betere score van thuis
+      await p.evaluate(() => { S.diplomas.A = { t: Date.now() - 86400000 * 3, apm: 260, nk: 91 }; });
       { const tz = posts.filter(x => x.actie === 'toezicht').pop(); assert.ok(tz && tz.examencode === 'ABC123' && !JSON.stringify(tz).includes('Bijnaam'), 'school: toezicht zonder naam'); }
       await p.evaluate(() => go('certificaat', 'A'));
-      assert.ok((await p.textContent('#app')).includes('onder toezicht van de leerkracht'), 'school: certificaat vermeldt toezicht');
+      { const t = await p.textContent('#app'), k = await p.evaluate(() => S.toezicht.A);
+        assert.ok(t.includes('Gemaakt zonder officieel toezicht') && t.includes('In de klas gemaakt met een examencode van de leerkracht: ' + k.apm + ' aanslagen per minuut en ' + k.nk + '% goed') && k.apm !== 260, 'school: certificaat toont de klasscore van de server los van de thuisscore'); }
+      // keuring 16 T7: zonder schoolversie geen klasregel, ook niet met een met de hand gezette S.toezicht
+      assert.ok(await p.evaluate(() => { const sc = S.school; S.school = null; const r = klasRegel('A'); S.school = sc; return r === '' && klasRegel('A') !== ''; }), 'school: klasregel alleen bij de schoolversie');
       await p.evaluate(() => sync()); await wacht(100);
       { const s4 = posts.filter(x => x.actie === 'sync2').pop(); assert.ok(s4 && !('toezicht' in s4.staat), 'school: app stuurt toezicht nooit zelf mee'); }
       stand.uit = true; await p.evaluate(() => sync()); await wacht(200);

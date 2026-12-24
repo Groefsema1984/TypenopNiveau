@@ -180,13 +180,13 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Vóór een les komt één keer per dag een korte zelfcheck: voeten plat, polsen recht, de bovenkant van het scherm op ooghoogte. Alleen de datum blijft op dit apparaat; die gaat niet naar een server.
 - Bij de sneltoetsen krijgt een iPad met toetsenbord de tip om ⌘ Cmd te gebruiken, en een Chromebook de tip om Ctrl te gebruiken. Op een Mac en iPad is opnieuw doen ⌘ Shift Z, op een Chromebook Ctrl Shift Z.
 - Op school gaat de bijnaam niet naar de server, ook niet via een diploma.
-- Examen in de klas onder toezicht volgt later: daarvoor is een aparte examencode van de server nodig, zodat er geen docentcode op een leerlingapparaat getypt hoeft te worden.
+- Examen in de klas: zie hieronder. Er wordt nooit een docentcode op een leerlingapparaat getypt.
 
 ## Grote ronde 22-12: typen in de vakken
 
 - Vanaf les 23 kan het kind een korte tekst uit een ander vak typen (rekenen, taal, topo, geschiedenis, natuur en techniek, Engels, burgerschap, verkeer). Acht eigen teksten van 150 tot 250 tekens, zinnen van hooguit 15 woorden, alleen tekens van het gewone toetsenbord. Elk feit is gekeurd door thread 16 (keuring/typen-pr91-r2-23-12.tsv). De teksten komen niet in de lessen of diploma's.
 
-## Grote ronde 22-12: examen in de klas onder toezicht
+## Grote ronde 22-12: examen in de klas met een examencode
 
-- Alleen als de schoolversie aan staat en het kind met de inlogcode van school is ingelogd. De leerkracht maakt in het dashboard een examencode (6 tekens, 2 uur geldig, alleen voor de eigen klas) en geeft die aan de klas. Haalt het kind het examen, dan stuurt de app de uitslag met die code naar de schoolserver. De server controleert de code en schrijft zelf dat het diploma onder toezicht is gemaakt. De app neemt dat alleen uit het antwoord van de server over en stuurt het nooit zelf mee. Er gaat geen naam mee.
-- Op het diploma staat dan "Gemaakt op school, onder toezicht van de leerkracht". Klopt de code niet of is hij verlopen, dan telt het diploma gewoon, zonder die vermelding.
+- Alleen als de schoolversie aan staat en het kind met de inlogcode van school is ingelogd. De leerkracht maakt in het dashboard een examencode (6 tekens, 2 uur geldig, alleen voor de eigen klas, één keer per examen) en geeft die aan de klas. De server houdt zelf de gewone norm per diploma aan. Haalt het kind het examen, dan stuurt de app de uitslag met die code naar de schoolserver. De server controleert de code en bewaart zelf de klasscore. De app neemt die alleen uit het antwoord van de server over en stuurt het nooit zelf mee. Er gaat geen naam mee.
+- Op het diploma komt dan een extra regel: "In de klas gemaakt met een examencode van de leerkracht", met de score en datum die de server bij die code bewaarde (niet de beste score van thuis). Wij schrijven bewust niet "onder toezicht": de code bewijst dat het examen in de klas is gemaakt, niet dat de leerkracht meekeek. De zin "Gemaakt zonder officieel toezicht" blijft staan. Klopt de code niet of is hij verlopen, dan telt het diploma gewoon, zonder die regel.

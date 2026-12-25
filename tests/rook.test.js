@@ -496,18 +496,17 @@ async function typAlles(p) {
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
       await p.click('#vpBegin'); await wacht(100); await p.click('#ok'); await wacht(150);
       await p.evaluate(() => { S.open = true; go('les', 'l1'); }); await wacht(400);
-      const groot = await p.$('.filmkaart [data-film="ty5-thuisrij"]');
-      if (!groot) throw new Error('films: les 1 mist "Bekijk eerst de uitleg"');
-      await groot.click(); await wacht(80);
-      if (!(await p.$('#filmLaag video source[src="https://op-niveau.nl/uitleg/films/typen/ty5-thuisrij.mp4"]'))) throw new Error('films: filmlaag opent niet');
-      await p.keyboard.press('Escape'); await wacht(80);
-      if (await p.$('#filmLaag')) throw new Error('films: Escape sluit de film niet');
+      const groot = await p.$('.filmkaart video[data-uitleg="ty5-thuisrij"][poster] source[src="https://op-niveau.nl/uitleg/films/typen/ty5-thuisrij.mp4"]');
+      if (!groot) throw new Error('films: les 1 mist het filmpje als beeld');
+      if (await p.$('.filmkaart button')) throw new Error('films: les 1 hoort geen knop meer te hebben');
+      await p.evaluate(() => document.querySelector('.filmkaart video').dispatchEvent(new Event('play'))); await wacht(50);
+      if (!(await p.evaluate(() => JSON.parse(localStorage.getItem(FILM_SLEUTEL) || '{}')['ty5-thuisrij'] === 1))) throw new Error('films: bekeken niet lokaal bewaard');
       await p.evaluate(() => go('les', 'l3')); await wacht(80);
-      if (await p.$('.filmkaart') || !(await p.$('button[data-film="ty5-thuisrij"]'))) throw new Error('films: les 3 hoort alleen een kleine link te hebben');
+      if (await p.$('.filmkaart') || !(await p.$('.filmbeeld video[data-uitleg="ty5-thuisrij"]'))) throw new Error('films: les 3 hoort alleen het filmpje te hebben');
       await p.evaluate(() => go('les', 'l13')); await wacht(80);
-      if (await p.$('[data-film]')) throw new Error('films: les 13 hoort geen film te hebben');
+      if (await p.$('[data-uitleg]')) throw new Error('films: les 13 hoort geen film te hebben');
       await p.evaluate(() => go('home')); await wacht(80);
-      if ((await p.$$('.filmlijst [data-film]')).length !== 2) throw new Error('films: overzicht toont niet de 2 Typen-films');
+      if ((await p.$$('.filmlijst video[data-uitleg]')).length !== 2) throw new Error('films: overzicht toont niet de 2 Typen-films');
       // films die laat binnenkomen mogen een les of de tussenstand nooit vervangen (14-12)
       await p.evaluate(() => { go('les', 'l2'); }); await p.click('#lesStart'); await wacht(50);
       await typAlles(p); await wacht(60);

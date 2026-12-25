@@ -1,4 +1,4 @@
-const BOUW = '29a12308b9';
+const BOUW = '87e48816dc';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1763,20 +1763,28 @@ let LES_NU = null;
 const filmLocal = () => { try { return JSON.parse(localStorage.getItem(FILM_SLEUTEL)) || {}; } catch (e) { return {}; } };
 function filmGezien(id) { const d = filmLocal(); d[id] = 1; try { localStorage.setItem(FILM_SLEUTEL, JSON.stringify(d)); } catch (e) { } }
 const filmUrl = (f, ext) => FILM_BASIS + FILM_VAK + '/' + f.id + ext;
-// lesscherm: eerste les van het blok = grote knop, andere lessen = kleine link
+// Het filmpje staat meteen als beeld (poster): één tik en het speelt af (wens Sander 25-12). Geen knop of venster meer.
+const filmVideo = f => '<video class="filmvideo" controls playsinline preload="none" crossorigin="anonymous" data-uitleg="' + f.id + '" aria-label="Uitlegfilmpje: ' + esc(f.titel) + '" poster="' + filmUrl(f, '-poster.jpg') + '"><source src="' + filmUrl(f, '.mp4') + '" type="video/mp4"><track kind="captions" srclang="nl" label="Nederlands" src="' + filmUrl(f, '.vtt') + '"></video>';
+document.addEventListener('play', e => {
+  const v = e.target; if (!v || !v.dataset || !v.dataset.uitleg) return;
+  try { aoedeStop(); } catch (x) { } // voorlezen stopt als de film start
+  document.querySelectorAll('video').forEach(w => { if (w !== v) try { w.pause(); } catch (x) { } });
+  filmGezien(v.dataset.uitleg);
+}, true);
+// lesscherm: eerste les van het blok = kaartje met uitleg en filmpje, andere lessen = alleen het filmpje
 function filmBijLes(id) {
   LES_NU = id;
   const f = FILMS && FILMS.perLes[id]; if (!f) return '';
   const eerste = f.lessen[0] === id, gezien = !!filmLocal()[f.id];
   return eerste && !gezien
-    ? '<div class="filmkaart"><span class="eyebrow">Uitlegfilmpje</span><p>Bekijk eerst de uitleg: "' + esc(f.titel) + '". Het hoeft niet, het helpt wel.</p><button class="knop zacht" type="button" data-film="' + f.id + '">▶ Bekijk eerst de uitleg</button></div>'
-    : '<p class="klein" style="margin-top:10px"><button class="terug" type="button" data-film="' + f.id + '">▶ Uitlegfilmpje: ' + esc(f.titel) + '</button></p>';
+    ? '<div class="filmkaart"><span class="eyebrow">Uitlegfilmpje</span><p>Bekijk eerst de uitleg: "' + esc(f.titel) + '". Het hoeft niet, het helpt wel.</p><div class="filmbeeld">' + filmVideo(f) + '</div></div>'
+    : '<div class="filmbeeld"><p class="klein" style="margin:10px 0 6px">Uitlegfilmpje: ' + esc(f.titel) + '</p>' + filmVideo(f) + '</div>';
 }
-// overzicht: alle Typen-filmpjes
+// overzicht: alle Typen-filmpjes als beeld
 function filmLijstHtml() {
   if (!FILMS) return '';
   const d = filmLocal();
-  return '<div class="kaart filmlijst"><span class="eyebrow">Uitlegfilmpjes</span>' + FILMS.lijst.map(f => '<p style="margin:8px 0 0"><button class="terug" type="button" data-film="' + f.id + '">▶ ' + esc(f.titel) + (d[f.id] ? ' ✓' : '') + '</button></p>').join('') + '</div>';
+  return '<div class="kaart filmlijst"><span class="eyebrow">Uitlegfilmpjes</span><div class="filmrij">' + FILMS.lijst.map(f => '<div class="filmtegel">' + filmVideo(f) + '<span><b>' + esc(f.titel) + '</b>' + (d[f.id] ? '<small>✓ bekeken</small>' : '') + '</span></div>').join('') + '</div></div>';
 }
 function filmKnoppen(houder) { (houder || document).querySelectorAll('[data-film]').forEach(b => { b.onclick = () => filmOpen(b.dataset.film); }); }
 function filmOpen(id) {

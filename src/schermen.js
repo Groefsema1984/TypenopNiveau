@@ -214,12 +214,12 @@ function lastigHtml(r) {
 }
 function schOefen(lastig, terugLes) {
   if (Array.isArray(lastig) && lastig.length) return schOefenLastig(lastig, terugLes);
-  const { zwak, tekst } = slimTekst(140);
+  const { zwak, tekst } = slimTekst(typeof opnSlimTekens === 'function' ? opnSlimTekens(140) : 140);
   band('Extra oefenen', 'Slim oefenen', 'Je oefent de toetsen die jij nog lastig vindt: ' + zwak.map(c => c === ' ' ? 'spatie' : c).join(' ') + '.');
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Slim oefenen</span><h2>Lastige toetsen: ' + zwak.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
   knoppenTerug();
-  typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('oefen'), () => go('oefen')); $('#tsVerder').textContent = 'Nog een rondje (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; $('#tsOpnieuw').onclick = () => go('home'); sterFeest(); checkMedailles(); }, stop: () => go('home') });
+  typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('oefen'), () => go('oefen')); $('#tsVerder').textContent = 'Nog een rondje (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; $('#tsOpnieuw').onclick = () => go('home'); opnSlimNaTyp(false); sterFeest(); checkMedailles(); }, stop: () => go('home') });
 }
 // ronde 13: opfrissen na een pauze. Na 7 dagen of meer zonder oefenen eerst een rondje van 2 minuten met je eigen lastige toetsen.
 // Overslaan wordt alleen voor deze sessie onthouden; er wordt niets extra's bewaard.
@@ -396,12 +396,12 @@ function schNiveautoets(nv) {
 }
 // ---------- herhalingsronde ----------
 function schHerhaal() {
-  const { doel, tekst } = herhaalTekst();
+  const { doel, tekst } = herhaalTekst(typeof opnSlimTekens === 'function' ? opnSlimTekens(140) : 140);
   band('Training', 'Herhalingsronde', 'Wat je een tijdje niet geoefend hebt, komt nu terug. Zo vergeet je het niet.');
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Herhalingsronde</span><h2>Toetsen: ' + doel.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
   knoppenTerug(); LAATSTE_TEKST = tekst;
-  typSessie($('#typ'), tekst, { soort: 'herhaal', klaar: r => { S.herhaald = (S.herhaald || 0) + 1; punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('herhaal'), () => go('home')); $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); }, stop: () => go('home') });
+  typSessie($('#typ'), tekst, { soort: 'herhaal', klaar: r => { S.herhaald = (S.herhaald || 0) + 1; punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('herhaal'), () => go('home')); $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; opnSlimNaTyp(true); sterFeest(); checkMedailles(); }, stop: () => go('home') });
 }
 // ---------- foutloos typen ----------
 let FOUTLOOS_REEKS = 0;

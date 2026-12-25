@@ -17,6 +17,9 @@ const OPN_VAK = {
   slim() { go('oefen'); },
   // Slimme Start deel 1 (herhalen): de herhalingsronde met toetsen die een tijdje niet geoefend zijn; anders slim oefenen
   herhaal() { if (teHerhalen().length) go('herhaal'); else go('oefen'); },
+  // Slimme Start-blok (Sander 25-12): na een rondje met tijd over verder in Typen. Na de herhalingsronde slim oefenen
+  // op je lastige toetsen; anders eerst nog klaarstaande herhaling, dan weer slim oefenen. Zie opnSlimNaTyp.
+  verder(vorig) { if (!(vorig && vorig.fouten) && teHerhalen().length) go('herhaal'); else go('oefen'); },
   // Gratis proefles in de app (zie opnapp.js): les 1 zonder account, daarna dicht (in de app zonder kooplink).
   test: {
     wat: 'proefles', uitslagScherm: 'les',
@@ -42,4 +45,43 @@ function opnDossierVak() {
     const x = { apm: Math.min(999, Math.round(rec)), dip: dip < 0 ? 0 : 3 - dip, bt: kr.length ? Math.max(0, Math.min(100, Math.round(kr.reduce((a, b) => a + b, 0) / kr.length))) : 0 };
     return { n: v.n, p: Math.round(v.p || 0), d: (v.d || []).map(x => Math.round(x || 0)), h: v.h || 0, od: Object.values(dag).filter(s => s >= 300).length, x };
   } catch (e) { return null; }
+}
+
+// Slimme Start-blok van 10 minuten in Typen: na een rondje slim oefenen of herhalen (tussenstand onder het typvak) komt bij
+// tijd over één knop Verder oefenen (opnSlimNaRonde in opnapp.js); Enter doet dan hetzelfde als die knop.
+// Zonder Slimme Start verandert er niets. herhaal: true als het rondje de herhalingsronde was.
+function opnSlimNaTyp(herhaal) {
+  try {
+    if (typeof opnSlimTot !== 'function' || !opnSlimTot() || typeof opnSlimNaRonde !== 'function') return false;
+    const el = document.querySelector('#typ .tussen'); if (!el) return false;
+    if (typeof TUSSEN_AF === 'function') TUSSEN_AF();   /* Enter niet meer naar Nog een ronde */
+    const ok = opnSlimNaRonde(el, { fouten: !!herhaal });
+    if (ok) opnSlimEnter();
+    return ok;
+  } catch (e) { return false; }
+}
+/* Enter en spatie vlak na de laatste letter starten geen nieuw rondje: de knop wacht 600 ms. Daarna doet Enter hetzelfde
+   als de knop, ook als het venster 'Nieuwe ster' de focus had weggehaald (keuring 16 slimblok-eigen). */
+function opnSlimEnter() {
+  const knop = document.getElementById('opnSlimVerder'), b = knop && knop.querySelector('button, a'); if (!b) return;
+  try { knop.scrollIntoView({ block: 'nearest' }); } catch (e) { }   /* op een laptop staat het kader anders onder het toetsenbord (keuring 16 T4) */
+  const t0 = Date.now(); if (b.tagName === 'BUTTON') { b.disabled = true; setTimeout(() => { b.disabled = false; if (!document.querySelector('.feest')) try { b.focus({ preventScroll: true }); } catch (e) { } }, 600); }
+  const kb = e => {
+    if (!knop.isConnected) { document.removeEventListener('keydown', kb, true); return; }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (Date.now() - t0 < 600) { e.preventDefault(); e.stopPropagation(); return; }
+    if (e.key !== 'Enter' || document.querySelector('.feest')) return;   /* het sterrenvenster sluit eerst met zijn eigen knop */
+    const a = document.activeElement; if (a && a !== document.body && knop.contains(a)) return;   /* knop heeft de focus: die doet het zelf */
+    e.preventDefault(); document.removeEventListener('keydown', kb, true); b.click();
+  };
+  document.addEventListener('keydown', kb, true);
+}
+/* Lengte van een rondje in de Slimme Start: is er weinig tijd over, dan een kortere tekst, zodat een deel niet ver
+   over de 10 minuten loopt (keuring 16: bij 30 apm duurde een deel 14 min). Buiten de Slimme Start de gewone lengte. */
+function opnSlimTekens(standaard) {
+  try {
+    const tot = typeof opnSlimTot === 'function' ? opnSlimTot() : 0; if (!tot) return standaard;
+    const dagen = Object.values((typeof S !== 'undefined' && S && S.apmDag) || {}), apm = Math.max(20, dagen.length ? Math.min(...dagen.slice(-5)) : 30);
+    return Math.max(30, Math.min(standaard, Math.round((tot - Date.now()) / 60000 * apm)));
+  } catch (e) { return standaard; }
 }

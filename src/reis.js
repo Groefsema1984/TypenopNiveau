@@ -60,10 +60,10 @@ function niveauVaardigheid(nv) {
 function teHerhalen() { return letterToetsen(mijnTekens()).filter(moetHerhalen); }
 
 // ---------- trainingen ----------
-function herhaalTekst() {
+function herhaalTekst(lengte) {
   const set = mijnTekens(); let doel = teHerhalen().sort((a, b) => lastig(b) - lastig(a)).slice(0, 5);
   if (doel.length < 2) doel = zwaksteToetsen(set, 4);
-  return { doel, tekst: mix(set, doel, 140) };
+  return { doel, tekst: mix(set, doel, lengte || 140) };
 }
 // foutloos typen: korte regels; één fout en de regel begint opnieuw
 function foutloosRegel() {

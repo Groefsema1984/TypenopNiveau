@@ -1,4 +1,4 @@
-const BOUW = '8996712a13';
+const BOUW = '33b87e496c';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -194,11 +194,62 @@ function opnSlimBalk() {
   b.hidden = false;
   const rest = Math.ceil((tot - Date.now()) / 60000);
   const wat = deel === 'herhaal' ? 'Deel 1 · herhalen' : deel === 'nieuw' ? 'Deel 2 · nieuwe stof' : 'Slimme Start';
-  if (rest > 0) { b.textContent = '⏱ ' + wat + ' · nog ' + rest + ' min'; b.removeAttribute('href'); b.style.pointerEvents = 'none'; b.style.opacity = '.92'; }
+  if (rest > 0) { b.textContent = '⏱ ' + wat + ' · ' + (tot - Date.now() < 60000 ? 'nog even' : 'nog ' + rest + ' min'); b.removeAttribute('href'); b.style.pointerEvents = 'none'; b.style.opacity = '.92'; }
   else {
     b.textContent = volgend ? '✓ Deel 1 klaar! Door naar deel 2: ' + volgend : deel === 'nieuw' ? '✓ Klaar voor vandaag! Terug naar alle vakken' : '✓ Kwartier geoefend! Terug naar alle vakken';
     b.href = klaarUrl(); b.style.pointerEvents = 'auto'; b.style.opacity = '1';
+    // tijd om: een duidelijke melding over de hele breedte bovenaan (Sander 25-12)
+    b.style.left = '12px'; b.style.textAlign = 'center'; b.style.fontSize = '17px'; b.style.padding = '14px 16px';
   }
+}
+
+// Slimme Start-blok van 10 minuten (Sander 25-12): is een ronde klaar en loopt de tijd nog, dan gaat het kind in hetzelfde
+// vak verder (OPN_VAK.verder: na het herhalen nieuwe stof, bij voorkeur in hetzelfde onderdeel). Er komt dus geen herhaling
+// van steeds dezelfde twee of drie vragen. Is de tijd om, dan wijst één grote knop naar deel 2 of terug naar alle vakken.
+// el: de kaart met de uitslag van de ronde; vorig: de ronde die net klaar is (alleen om het onderdeel te kiezen).
+// Tijd om tijdens een ronde die binnen de Slimme Start begon: de ronde stopt na de vraag van nu (keuring 16 SB2).
+// Een ronde die pas na de tijd begint (bijvoorbeeld Nog een ronde) loopt gewoon door.
+function opnSlimVoorbij(ses) {
+  const t = opnSlimTot(); if (!t || !ses) return false;
+  if (ses.slimTot == null) ses.slimTot = Date.now() < t ? t : 0;
+  return !!ses.slimTot && Date.now() >= ses.slimTot;
+}
+function opnSlimNaRonde(el, vorig) {
+  try {
+    const tot = opnSlimTot(); if (!tot || !el || typeof OPN_VAK === 'undefined' || typeof document === 'undefined') return false;
+    const volgend = opnSlimVolgend(), deel = opnSlimDeel(), rest = Math.ceil((tot - Date.now()) / 60000);
+    const knop = document.createElement('div'); knop.id = 'opnSlimVerder';
+    knop.style.cssText = 'margin:0 0 16px;padding:14px 16px;border-radius:14px;background:#FFF3E6;border:2px solid #F28C28;color:#0C1D48;text-align:center';
+    const b = document.createElement(rest > 0 ? 'button' : 'a'); b.type = 'button';
+    b.style.cssText = 'display:block;width:100%;font:700 18px/1.2 system-ui,sans-serif;min-height:52px;border-radius:12px;border:0;background:#F28C28;color:#0C1D48;cursor:pointer;text-decoration:none;padding:14px 12px;margin-top:8px';
+    const p = document.createElement('p'); p.style.cssText = 'margin:0;font:600 16px/1.35 system-ui,sans-serif';
+    if (rest > 0 && typeof OPN_VAK.verder === 'function') {
+      const herh = !!(vorig && (vorig.fouten || (vorig.ctx && (vorig.ctx.modus === 'herhaal' || vorig.ctx.modus === 'fouten'))));
+      const nog = tot - Date.now() < 60000 ? 'Nog even' : 'Nog ' + rest + ' min';   /* onder een minuut geen 'Nog 1 min.' (keuring 16 SB2b) */
+      p.textContent = herh ? 'Goed herhaald! Nu oefen je je lastige toetsen. ' + nog + '.' : 'Goed bezig! ' + nog + ' oefenen.';
+      b.textContent = 'Verder oefenen →';
+      b.onclick = () => { if (Date.now() >= opnSlimTot()) { knop.remove(); opnSlimNaRonde(el, vorig); return; }   /* tijd intussen om: geen nieuwe ronde meer */
+        try { OPN_VAK.verder(vorig); } catch (e) { } };
+    } else if (rest <= 0) {
+      p.textContent = volgend ? 'Deel 1 is klaar!' : 'Je Slimme Start is klaar!';
+      b.textContent = volgend ? 'Door naar deel 2: ' + volgend + ' →' : 'Terug naar alle vakken →';
+      const u = opnStartUrl(); b.href = u + (u.indexOf('?') > -1 ? '&' : '?') + (volgend ? 'verder=1' : 'slimklaar=1');
+      b.onclick = () => { try { ['opn-slim-tot', 'opn-slim-deel', 'opn-slim-volgend'].forEach(k => sessionStorage.removeItem(k)); } catch (e) { } };
+    } else return false;
+    knop.appendChild(p); knop.appendChild(b);
+    if (rest > 0) {   // stoppen mag altijd; dan begint de Slimme Start de volgende keer opnieuw
+      const st = document.createElement('button'); st.type = 'button'; st.textContent = 'Stoppen';
+      st.style.cssText = 'display:block;margin:10px auto 0;background:none;border:0;color:#0C1D48;font:600 15px/1.2 system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;min-width:120px;padding:8px 16px;border-radius:10px';
+      st.onfocus = () => { st.style.outline = '3px solid #0C1D48'; st.style.outlineOffset = '2px'; }; st.onblur = () => { st.style.outline = ''; };
+      st.onclick = () => { try { ['opn-slim-tot', 'opn-slim-deel', 'opn-slim-volgend', 'opn-slim-start'].forEach(k => sessionStorage.removeItem(k)); } catch (e) { } location.href = opnStartUrl(); };
+      knop.appendChild(st);
+    }
+    el.insertBefore(knop, el.firstChild);
+    // tijdens het blok geen andere wegen uit de uitslag: de andere knoppen onderaan verdwijnen (stoppen mag, maar dan begint het blok opnieuw)
+    if (rest > 0) el.querySelectorAll('.voet button, .voet a, .rij button, .rij a').forEach(x => { if (!knop.contains(x)) x.style.display = 'none'; });
+    try { b.focus({ preventScroll: true }); } catch (e) { }
+    return true;
+  } catch (e) { return false; }
 }
 
 // Groep uit de app: op-niveau.nl/app geeft ?groep= mee, alleen een getal 3-14 (3-8 = groep 3-8, 9-14 = klas 1-6).
@@ -2482,7 +2533,7 @@ function schOefen(lastig, terugLes) {
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Slim oefenen</span><h2>Lastige toetsen: ' + zwak.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
   knoppenTerug();
-  typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('oefen'), () => go('oefen')); $('#tsVerder').textContent = 'Nog een rondje (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; $('#tsOpnieuw').onclick = () => go('home'); sterFeest(); checkMedailles(); }, stop: () => go('home') });
+  typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('oefen'), () => go('oefen')); $('#tsVerder').textContent = 'Nog een rondje (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; $('#tsOpnieuw').onclick = () => go('home'); opnSlimNaTyp(false); sterFeest(); checkMedailles(); }, stop: () => go('home') });
 }
 // ronde 13: opfrissen na een pauze. Na 7 dagen of meer zonder oefenen eerst een rondje van 2 minuten met je eigen lastige toetsen.
 // Overslaan wordt alleen voor deze sessie onthouden; er wordt niets extra's bewaard.
@@ -2664,7 +2715,7 @@ function schHerhaal() {
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Herhalingsronde</span><h2>Toetsen: ' + doel.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
   knoppenTerug(); LAATSTE_TEKST = tekst;
-  typSessie($('#typ'), tekst, { soort: 'herhaal', klaar: r => { S.herhaald = (S.herhaald || 0) + 1; punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('herhaal'), () => go('home')); $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; sterFeest(); checkMedailles(); }, stop: () => go('home') });
+  typSessie($('#typ'), tekst, { soort: 'herhaal', klaar: r => { S.herhaald = (S.herhaald || 0) + 1; punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('herhaal'), () => go('home')); $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; opnSlimNaTyp(true); sterFeest(); checkMedailles(); }, stop: () => go('home') });
 }
 // ---------- foutloos typen ----------
 let FOUTLOOS_REEKS = 0;
@@ -3497,6 +3548,9 @@ const OPN_VAK = {
   slim() { go('oefen'); },
   // Slimme Start deel 1 (herhalen): de herhalingsronde met toetsen die een tijdje niet geoefend zijn; anders slim oefenen
   herhaal() { if (teHerhalen().length) go('herhaal'); else go('oefen'); },
+  // Slimme Start-blok (Sander 25-12): na een rondje met tijd over verder in Typen. Na de herhalingsronde slim oefenen
+  // op je lastige toetsen; anders eerst nog klaarstaande herhaling, dan weer slim oefenen. Zie opnSlimNaTyp.
+  verder(vorig) { if (!(vorig && vorig.fouten) && teHerhalen().length) go('herhaal'); else go('oefen'); },
   // Gratis proefles in de app (zie opnapp.js): les 1 zonder account, daarna dicht (in de app zonder kooplink).
   test: {
     wat: 'proefles', uitslagScherm: 'les',
@@ -3522,6 +3576,18 @@ function opnDossierVak() {
     const x = { apm: Math.min(999, Math.round(rec)), dip: dip < 0 ? 0 : 3 - dip, bt: kr.length ? Math.max(0, Math.min(100, Math.round(kr.reduce((a, b) => a + b, 0) / kr.length))) : 0 };
     return { n: v.n, p: Math.round(v.p || 0), d: (v.d || []).map(x => Math.round(x || 0)), h: v.h || 0, od: Object.values(dag).filter(s => s >= 300).length, x };
   } catch (e) { return null; }
+}
+
+// Slimme Start-blok van 10 minuten in Typen: na een rondje slim oefenen of herhalen (tussenstand onder het typvak) komt bij
+// tijd over één knop Verder oefenen (opnSlimNaRonde in opnapp.js); Enter doet dan hetzelfde als die knop.
+// Zonder Slimme Start verandert er niets. herhaal: true als het rondje de herhalingsronde was.
+function opnSlimNaTyp(herhaal) {
+  try {
+    if (typeof opnSlimTot !== 'function' || !opnSlimTot() || typeof opnSlimNaRonde !== 'function') return false;
+    const el = document.querySelector('#typ .tussen'); if (!el) return false;
+    if (typeof TUSSEN_AF === 'function') TUSSEN_AF();   /* Enter niet meer naar Nog een ronde */
+    return opnSlimNaRonde(el, { fouten: !!herhaal });
+  } catch (e) { return false; }
 }
 
 // ===== Makerstoegang (master.js) in Typen op Niveau =====

@@ -17,6 +17,9 @@ const OPN_VAK = {
   slim() { go('oefen'); },
   // Slimme Start deel 1 (herhalen): de herhalingsronde met toetsen die een tijdje niet geoefend zijn; anders slim oefenen
   herhaal() { if (teHerhalen().length) go('herhaal'); else go('oefen'); },
+  // Slimme Start-blok (Sander 25-12): na een rondje met tijd over verder in Typen. Na de herhalingsronde slim oefenen
+  // op je lastige toetsen; anders eerst nog klaarstaande herhaling, dan weer slim oefenen. Zie opnSlimNaTyp.
+  verder(vorig) { if (!(vorig && vorig.fouten) && teHerhalen().length) go('herhaal'); else go('oefen'); },
   // Gratis proefles in de app (zie opnapp.js): les 1 zonder account, daarna dicht (in de app zonder kooplink).
   test: {
     wat: 'proefles', uitslagScherm: 'les',
@@ -42,4 +45,16 @@ function opnDossierVak() {
     const x = { apm: Math.min(999, Math.round(rec)), dip: dip < 0 ? 0 : 3 - dip, bt: kr.length ? Math.max(0, Math.min(100, Math.round(kr.reduce((a, b) => a + b, 0) / kr.length))) : 0 };
     return { n: v.n, p: Math.round(v.p || 0), d: (v.d || []).map(x => Math.round(x || 0)), h: v.h || 0, od: Object.values(dag).filter(s => s >= 300).length, x };
   } catch (e) { return null; }
+}
+
+// Slimme Start-blok van 10 minuten in Typen: na een rondje slim oefenen of herhalen (tussenstand onder het typvak) komt bij
+// tijd over één knop Verder oefenen (opnSlimNaRonde in opnapp.js); Enter doet dan hetzelfde als die knop.
+// Zonder Slimme Start verandert er niets. herhaal: true als het rondje de herhalingsronde was.
+function opnSlimNaTyp(herhaal) {
+  try {
+    if (typeof opnSlimTot !== 'function' || !opnSlimTot() || typeof opnSlimNaRonde !== 'function') return false;
+    const el = document.querySelector('#typ .tussen'); if (!el) return false;
+    if (typeof TUSSEN_AF === 'function') TUSSEN_AF();   /* Enter niet meer naar Nog een ronde */
+    return opnSlimNaRonde(el, { fouten: !!herhaal });
+  } catch (e) { return false; }
 }

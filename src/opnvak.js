@@ -64,6 +64,7 @@ function opnSlimNaTyp(herhaal) {
    als de knop, ook als het venster 'Nieuwe ster' de focus had weggehaald (keuring 16 slimblok-eigen). */
 function opnSlimEnter() {
   const knop = document.getElementById('opnSlimVerder'), b = knop && knop.querySelector('button, a'); if (!b) return;
+  try { knop.scrollIntoView({ block: 'nearest' }); } catch (e) { }   /* op een laptop staat het kader anders onder het toetsenbord (keuring 16 T4) */
   const t0 = Date.now(); if (b.tagName === 'BUTTON') { b.disabled = true; setTimeout(() => { b.disabled = false; if (!document.querySelector('.feest')) try { b.focus({ preventScroll: true }); } catch (e) { } }, 600); }
   const kb = e => {
     if (!knop.isConnected) { document.removeEventListener('keydown', kb, true); return; }

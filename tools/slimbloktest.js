@@ -1,11 +1,12 @@
 // Slimme Start-blok van 10 minuten (Sander 25-12), ook in Typen: na een rondje herhalen of slim oefenen met tijd over
 // komt één knop Verder oefenen (na herhalen: slim oefenen op je lastige toetsen), geen andere knoppen en Enter doet hetzelfde.
 // Is de tijd om, dan één knop naar deel 2 (verder=1) of terug naar het startscherm met slimklaar=1 (weekvinkje).
-// Zonder Slimme Start verandert er niets. Draai: node tools/slimbloktest.js (server op poort 8765)
-const {chromium}=require('playwright');
-const POORT=process.env.POORT||8765, URL=`http://127.0.0.1:${POORT}/index.html?schil=1&slim=10&deel=herhaal&volgend=Rekenen`;
+// Zonder Slimme Start verandert er niets. Draai: node tools/slimbloktest.js (start zelf een server op poort 8798)
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const path=require('path');
+const POORT=process.env.POORT||8798, URL=`http://127.0.0.1:${POORT}/index.html?schil=1&slim=10&deel=herhaal&volgend=Rekenen`;
 let fouten=0; const ok=(c,t)=>{ console.log((c?'✓ ':'✗ ')+t); if(!c) fouten++ };
 (async()=>{
+  const srv=spawn('python3',['-m','http.server',String(POORT),'--bind','127.0.0.1'],{cwd:path.join(__dirname,'..'),stdio:'ignore'}); await new Promise(r=>setTimeout(r,800));
   const b=await chromium.launch(); const c=await b.newContext({viewport:{width:1024,height:768}});
   await c.route(u=>!u.href.startsWith(`http://127.0.0.1:${POORT}`),r=>r.abort());
   await c.addInitScript(()=>{ if(!localStorage.getItem('typenopniveau-v1')) localStorage.setItem('typenopniveau-v1',JSON.stringify({v:1,gestart:true,naam:'Test',gezin:{code:'TEST'}})); });
@@ -37,5 +38,5 @@ let fouten=0; const ok=(c,t)=>{ console.log((c?'✓ ':'✗ ')+t); if(!c) fouten+
   r=await ronde('herhaal');
   ok(!r.knop&&r.anders>0,'zonder Slimme Start: tussenstand zoals altijd');
   ok(!errs.length,'geen scriptfouten'+(errs.length?': '+errs.slice(0,2).join(' | '):''));
-  await b.close(); console.log(fouten?fouten+' fout(en)':'Slimme Start-blok: doorgaan tot de tijd om is'); process.exit(fouten?1:0);
+  await b.close(); srv.kill(); console.log(fouten?fouten+' fout(en)':'Slimme Start-blok: doorgaan tot de tijd om is'); process.exit(fouten?1:0);
 })();

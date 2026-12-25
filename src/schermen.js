@@ -214,7 +214,7 @@ function lastigHtml(r) {
 }
 function schOefen(lastig, terugLes) {
   if (Array.isArray(lastig) && lastig.length) return schOefenLastig(lastig, terugLes);
-  const { zwak, tekst } = slimTekst(140);
+  const { zwak, tekst } = slimTekst(typeof opnSlimTekens === 'function' ? opnSlimTekens(140) : 140);
   band('Extra oefenen', 'Slim oefenen', 'Je oefent de toetsen die jij nog lastig vindt: ' + zwak.map(c => c === ' ' ? 'spatie' : c).join(' ') + '.');
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Slim oefenen</span><h2>Lastige toetsen: ' + zwak.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
@@ -396,7 +396,7 @@ function schNiveautoets(nv) {
 }
 // ---------- herhalingsronde ----------
 function schHerhaal() {
-  const { doel, tekst } = herhaalTekst();
+  const { doel, tekst } = herhaalTekst(typeof opnSlimTekens === 'function' ? opnSlimTekens(140) : 140);
   band('Training', 'Herhalingsronde', 'Wat je een tijdje niet geoefend hebt, komt nu terug. Zo vergeet je het niet.');
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Herhalingsronde</span><h2>Toetsen: ' + doel.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';

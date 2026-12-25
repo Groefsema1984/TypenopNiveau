@@ -1,4 +1,4 @@
-const BOUW = '33b87e496c';
+const BOUW = '3f6e634353';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1234,10 +1234,10 @@ function niveauVaardigheid(nv) {
 function teHerhalen() { return letterToetsen(mijnTekens()).filter(moetHerhalen); }
 
 // ---------- trainingen ----------
-function herhaalTekst() {
+function herhaalTekst(lengte) {
   const set = mijnTekens(); let doel = teHerhalen().sort((a, b) => lastig(b) - lastig(a)).slice(0, 5);
   if (doel.length < 2) doel = zwaksteToetsen(set, 4);
-  return { doel, tekst: mix(set, doel, 140) };
+  return { doel, tekst: mix(set, doel, lengte || 140) };
 }
 // foutloos typen: korte regels; één fout en de regel begint opnieuw
 function foutloosRegel() {
@@ -2528,7 +2528,7 @@ function lastigHtml(r) {
 }
 function schOefen(lastig, terugLes) {
   if (Array.isArray(lastig) && lastig.length) return schOefenLastig(lastig, terugLes);
-  const { zwak, tekst } = slimTekst(140);
+  const { zwak, tekst } = slimTekst(typeof opnSlimTekens === 'function' ? opnSlimTekens(140) : 140);
   band('Extra oefenen', 'Slim oefenen', 'Je oefent de toetsen die jij nog lastig vindt: ' + zwak.map(c => c === ' ' ? 'spatie' : c).join(' ') + '.');
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Slim oefenen</span><h2>Lastige toetsen: ' + zwak.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
@@ -2710,7 +2710,7 @@ function schNiveautoets(nv) {
 }
 // ---------- herhalingsronde ----------
 function schHerhaal() {
-  const { doel, tekst } = herhaalTekst();
+  const { doel, tekst } = herhaalTekst(typeof opnSlimTekens === 'function' ? opnSlimTekens(140) : 140);
   band('Training', 'Herhalingsronde', 'Wat je een tijdje niet geoefend hebt, komt nu terug. Zo vergeet je het niet.');
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Herhalingsronde</span><h2>Toetsen: ' + doel.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
@@ -3586,8 +3586,34 @@ function opnSlimNaTyp(herhaal) {
     if (typeof opnSlimTot !== 'function' || !opnSlimTot() || typeof opnSlimNaRonde !== 'function') return false;
     const el = document.querySelector('#typ .tussen'); if (!el) return false;
     if (typeof TUSSEN_AF === 'function') TUSSEN_AF();   /* Enter niet meer naar Nog een ronde */
-    return opnSlimNaRonde(el, { fouten: !!herhaal });
+    const ok = opnSlimNaRonde(el, { fouten: !!herhaal });
+    if (ok) opnSlimEnter();
+    return ok;
   } catch (e) { return false; }
+}
+/* Enter en spatie vlak na de laatste letter starten geen nieuw rondje: de knop wacht 600 ms. Daarna doet Enter hetzelfde
+   als de knop, ook als het venster 'Nieuwe ster' de focus had weggehaald (keuring 16 slimblok-eigen). */
+function opnSlimEnter() {
+  const knop = document.getElementById('opnSlimVerder'), b = knop && knop.querySelector('button, a'); if (!b) return;
+  const t0 = Date.now(); if (b.tagName === 'BUTTON') { b.disabled = true; setTimeout(() => { b.disabled = false; if (!document.querySelector('.feest')) try { b.focus({ preventScroll: true }); } catch (e) { } }, 600); }
+  const kb = e => {
+    if (!knop.isConnected) { document.removeEventListener('keydown', kb, true); return; }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (Date.now() - t0 < 600) { e.preventDefault(); e.stopPropagation(); return; }
+    if (e.key !== 'Enter' || document.querySelector('.feest')) return;   /* het sterrenvenster sluit eerst met zijn eigen knop */
+    const a = document.activeElement; if (a && a !== document.body && knop.contains(a)) return;   /* knop heeft de focus: die doet het zelf */
+    e.preventDefault(); document.removeEventListener('keydown', kb, true); b.click();
+  };
+  document.addEventListener('keydown', kb, true);
+}
+/* Lengte van een rondje in de Slimme Start: is er weinig tijd over, dan een kortere tekst, zodat een deel niet ver
+   over de 10 minuten loopt (keuring 16: bij 30 apm duurde een deel 14 min). Buiten de Slimme Start de gewone lengte. */
+function opnSlimTekens(standaard) {
+  try {
+    const tot = typeof opnSlimTot === 'function' ? opnSlimTot() : 0; if (!tot) return standaard;
+    const dagen = Object.values((typeof S !== 'undefined' && S && S.apmDag) || {}), apm = Math.max(20, dagen.length ? Math.min(...dagen.slice(-5)) : 30);
+    return Math.max(30, Math.min(standaard, Math.round((tot - Date.now()) / 60000 * apm)));
+  } catch (e) { return standaard; }
 }
 
 // ===== Makerstoegang (master.js) in Typen op Niveau =====

@@ -37,7 +37,7 @@ const POORT = 8798, root = path.join(__dirname, '..');
     // 3b. Slimme Start (?slim=15): meteen Slim oefenen, knopje met de minuten
     await p.goto('http://localhost:' + POORT + '/?slim=15'); await p.waitForTimeout(1500);
     assert(await p.evaluate(() => SCHERM === 'oefen'), 'Slimme Start begint meteen met Slim oefenen');
-    assert.match(await p.textContent('#opnSlim'), /Nog 15 min voor een ster/, 'Slimme Start: knopje met de minuten');
+    assert.match(await p.textContent('#opnSlim'), /Nog 15 minuten voor een ster/, 'Slimme Start: knopje met de minuten');
     await p.evaluate(() => sessionStorage.removeItem('opn-slim-tot'));
     // 3c. Slimme Start voor alle vakken: deel 1 herhalen (10 min), daarna door naar deel 2 in een ander vak
     await p.goto('http://localhost:' + POORT + '/?slim=10&deel=herhaal&volgend=Rekenen'); await p.waitForTimeout(1500);

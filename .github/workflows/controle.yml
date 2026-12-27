@@ -48,6 +48,8 @@ jobs:
           npx playwright install --with-deps chromium
           node tests/rook.test.js
           node tests/noodrem.test.js
+      - name: Winkel-app (koppelen, Alle vakken, klokje van de Slimme Start)
+        run: node tests/winkelapp.test.js
       - name: Slimme Start begint elke dag opnieuw (geen klokje van gisteren)
         run: node tools/slimdagtest.js
       - name: Slimme Start-blok van 10 minuten (doorgaan tot de tijd om is)

@@ -65,7 +65,7 @@ function schHome() {
   let h = '<div class="wrap"><div class="dash"><div>';
   if (vl && !lesOpen(vl.id)) { const nt = NIVEAUTOETS[vl.nv - 1]; h += '<div class="kaart verder"><div><span class="eyebrow">' + tg('Speel niveau ' + vl.nv + ' vrij', 'Volgende stap') + '</span><h2>Niveautoets ' + nt.nv + ': ' + esc(NIVEAUS[nt.nv - 1].naam) + '</h2><p class="zacht klein" style="margin:4px 0 0">Zonder toetsenbord op het scherm · ' + nt.apm + ' aanslagen per minuut en ' + nt.nk + '% goed</p></div><button class="knop oranje groot" data-nt="' + nt.nv + '">Start de toets</button></div>'; }
   else if (vl) h += '<div class="kaart verder"><div><span class="eyebrow">Verder met</span><h2>Les ' + (vl.i + 1) + ': ' + esc(vl.naam) + '</h2><p class="zacht klein" style="margin:4px 0 0">' + esc(NIVEAUS[vl.nv - 1].naam) + (vl.nieuw.trim() ? ' · nieuwe toetsen: ' + [...vl.nieuw].filter(c => c !== ' ').map(c => c === '\n' ? 'Enter' : c).join(' ') : '') + '</p></div><button class="knop oranje groot" data-les="' + vl.id + '">Start de les</button></div>';
-  h += onderhoudHtml() + instapHtml();
+  h += planHtml() + onderhoudHtml() + instapHtml();
   if (!klaar) h += '<div class="kaart houdingtip"><b>Eerst goed zitten.</b> Voeten plat op de grond, rug tegen de leuning, scherm recht voor je. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>';
   h += '<div class="sectie">De lessen <small>' + klaar + ' van ' + LESSEN.length + ' gehaald</small></div><div class="niveaus">';
   h += lessenHtml(vl);
@@ -82,7 +82,7 @@ function schHome() {
     '<div class="kaart"><span class="eyebrow">Jouw snelheid</span><div class="pctrij" style="margin:6px 0"><b>' + best + '</b><span class="zacht">aanslagen per minuut (record)</span></div>' + grafiek(snelheden()) + '</div>' +
     '<div class="kaart"><span class="eyebrow">Jouw toetsen</span><p class="klein zacht" style="margin:6px 0 8px">Hoe voller de toets, hoe beter je hem kent. Een stip: tijd om te herhalen.</p><div id="vaardigKaart"></div></div>' + parenHtml() +
     '<div class="kaart"><span class="eyebrow">' + tg('Medailles', 'Prestaties') + '</span><p style="margin:6px 0 8px"><b>' + med.length + '</b> van de ' + MEDAILLES.length + tg(' medailles', ' behaald') + '</p><div class="medrij">' + med.slice(-6).map(m => '<span class="med" title="' + esc(medailleNaam(m)) + '">' + medIcoon(m) + '</span>').join('') + '</div><button class="terug" id="naarMed">Bekijk alles →</button></div>' +
-    opWegNaarB() + filmLijstHtml() + '<div class="kaart"><span class="eyebrow">Jouw oefendagen</span><p style="margin:6px 0 4px">' + (dagenGeoefend() > 1 ? 'Je hebt al op <b>' + dagenGeoefend() + ' dagen</b> getypt.' : 'Kort en vaak oefenen werkt het best.') + '</p>' + dagdoelHtml() + '</div>' +
+    opWegNaar() + filmLijstHtml() + '<div class="kaart"><span class="eyebrow">Jouw oefendagen</span><p style="margin:6px 0 4px">' + (dagenGeoefend() > 1 ? 'Je hebt al op <b>' + dagenGeoefend() + ' dagen</b> getypt.' : 'Kort en vaak oefenen werkt het best.') + '</p>' + dagdoelHtml() + '</div>' +
     '<div class="kaart"><span class="eyebrow">Typ-sterren</span><div class="sterren" style="margin:8px 0">' + Array.from({ length: 10 }, (_, i) => ster(i < S.sterren % 10 || (S.sterren && S.sterren % 10 === 0))).join('') + '</div><p class="klein zacht" style="margin:0">' + S.meter + ' van de ' + PER_STER + ' punten tot je volgende ster.</p></div>' +
     '<div class="kaart"><span class="eyebrow">Toetsenbord op het scherm</span><p class="klein zacht" style="margin:6px 0 8px">Hoe minder je kijkt, hoe beter je blind leert typen.</p><div class="kiezer" id="hulpkies">' + [['altijd', 'Altijd'], ['pauze', 'Als ik twijfel'], ['nooit', 'Nooit']].map(([k, n]) => '<button class="chip knopje' + (S.hulp === k ? ' aan' : '') + '" data-hulp="' + k + '">' + n + '</button>').join('') + '</div></div>' +
     '</aside></div></div>';
@@ -115,7 +115,7 @@ function schLes(id) {
     (l.sneltoets ? '' : '<div class="typhulp">' + toetsenbordHTML(l.id === 'l1' ? ['f', 'j', ' '] : nieuw.map(c => TEKEN[c] ? TEKEN[c].k : c)) + handenSVG() + '</div>') +
     (l.id === 'l1' ? '<div class="melding" style="margin-top:12px">Leg je vingers op de thuisrij: links op <b>a s d f</b>, rechts op <b>j k l ;</b>. Je duimen rusten op de spatiebalk. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>' : '') +
     (l.id !== 'l1' && S.ergo !== vandaag() ? ergoKaart() : '') +
-    filmBijLes(id) + '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
+    filmBijLes(id) + '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) && S.les[id].instap ? '<span class="zacht klein">Overgeslagen door de instaptoets.</span>' : lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
   app().innerHTML = h; knoppenTerug(); filmKnoppen(); filmsLaden();
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
   ergoKnoppen();
@@ -167,15 +167,17 @@ function tussenstand(r, verder, opnieuw) {
   $('#tsVerder').focus();
 }
 function lesEinde(id, r) {
-  const l = LES[id];
+  const l = LES[id]; if (!l.sneltoets) foutenbank(r.lastig);
   // sneltoetsen: nauwkeurigheid telt, snelheid niet
   const uit = l.sneltoets ? (() => { const o = S.les[id] || (S.les[id] = { ok: false, st: 0, apm: 0, nk: 0, n: 0 }); o.n++; o.nk = Math.max(o.nk, r.nk); const g = r.nk >= 90; const st = !g ? 0 : r.nk >= 100 ? 3 : r.nk >= 95 ? 2 : 1; const nieuw = g && !o.ok; if (g) o.ok = true; o.st = Math.max(o.st, st); gezinEvent({ t: 'les', les: id, apm: 0, nk: r.nk, ok: g }); bewaar(); return { gehaald: g, st, nieuw }; })() : lesResultaat(id, r);
   punten(uit.gehaald ? 20 + uit.st * 10 : 5); rondeKlaar();
   const vl = LESSEN[l.i + 1], rem = noodremLes(id, uit.gehaald);
-  const reden = uit.gehaald ? '' : r.nk < 90 ? 'Je had ' + r.nk + '% goed. Probeer rustiger te typen, dan maak je minder fouten.' : 'Je typte ' + r.apm + ' aanslagen per minuut. Het doel is ' + l.doel + '. Oefen nog een keer, je komt er bijna!';
-  app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (uit.gehaald ? 'gehaald' : '') + '"><span class="eyebrow">Les ' + (l.i + 1) + ' · ' + esc(l.naam) + '</span><h1>' + (uit.gehaald ? 'Les gehaald!' : 'Bijna!') + '</h1>' + (uit.gehaald ? drieSterren(uit.st) : '') +
+  // kwaliteitsronde 28-12: "Bijna!" alleen als het echt bijna is (minstens 90% van het doel); na drie mislukte pogingen een tussendoel
+  const bijna = !uit.gehaald && r.nk >= 85 && (l.sneltoets || leesSteun() || r.apm >= 0.9 * l.doel), td = uit.gehaald ? null : tussendoelLes(id, r);
+  const reden = uit.gehaald ? '' : r.nk < 90 ? 'Je had ' + r.nk + '% goed. Probeer rustiger te typen, dan maak je minder fouten.' : bijna ? 'Je typte ' + r.apm + ' aanslagen per minuut. Het doel is ' + l.doel + '. Oefen nog een keer, je komt er bijna!' : 'Je typte ' + r.apm + ' aanslagen per minuut. Het doel is ' + l.doel + '. Elke keer dat je oefent, worden je vingers sneller.';
+  app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (uit.gehaald ? 'gehaald' : '') + '"><span class="eyebrow">Les ' + (l.i + 1) + ' · ' + esc(l.naam) + '</span><h1>' + (uit.gehaald ? 'Les gehaald!' : td && td.gehaald ? 'Tussendoel gehaald!' : bijna ? 'Bijna!' : 'Nog niet gehaald') + '</h1>' + (uit.gehaald ? drieSterren(uit.st) : '') +
     '<div class="cijfers">' + (l.sneltoets ? '' : '<div><b>' + r.apm + '</b><span>aanslagen per minuut' + wpmZin(r.apm) + '</span></div>') + '<div><b>' + r.nk + '%</b><span>goed</span></div></div>' +
-    (rem ? rem.html : reden ? '<p>' + esc(reden) + '</p>' : '<p class="zacht">' + (uit.st < 3 ? (l.sneltoets ? 'Alles in één keer goed geeft drie sterren.' : leesSteun() ? 'Drie sterren? Typ 98% goed.' : 'Drie sterren? Typ 98% goed en ' + Math.round(l.doel * 1.3) + ' aanslagen per minuut.') : 'Perfect, drie sterren!') + '</p>') +
+    (td ? td.html : '') + (rem ? rem.html : reden ? '<p>' + esc(reden) + '</p>' : '<p class="zacht">' + (uit.st < 3 ? (l.sneltoets ? 'Alles in één keer goed geeft drie sterren.' : leesSteun() ? 'Drie sterren? Typ 98% goed.' : 'Drie sterren? Typ 98% goed en ' + Math.round(l.doel * 1.3) + ' aanslagen per minuut.') : 'Perfect, drie sterren!') + '</p>') +
     (l.sneltoets ? '' : lastigHtml(r)) + (l.sneltoets ? '' : kijkHtml(r)) + '<div class="rij" style="justify-content:center">' + (uit.gehaald && vl ? '<button class="knop oranje groot" id="volg">Naar les ' + (vl.i + 1) + '</button>' : '') + (rem ? rem.knop : '') + '<button class="knop ' + (uit.gehaald || rem ? 'zacht' : 'oranje groot') + '" id="nog">Les opnieuw</button><button class="knop zacht" id="thuis">Naar het overzicht</button></div></div></div>';
   if (uit.gehaald) { piep('goed'); zeg(uit.nieuw ? 'Les gehaald. Goed gedaan!' : 'Goed gedaan!'); }
   const v = $('#volg'); if (v) v.onclick = () => go('les', vl.id);
@@ -199,13 +201,26 @@ function sterFeest() {
 // les, of anders een minuut de lastige toetsen. De les blijft gewoon open; er wordt niets geblokkeerd of afgepakt.
 function noodremLes(id, gehaald) {
   const o = S.les[id]; if (!o) return null;
-  if (gehaald) { if (o.mr) { delete o.mr; bewaar(); } return null; }
+  if (gehaald) { if (o.mr || o.td) { delete o.mr; delete o.td; bewaar(); } return null; }
+  // kwaliteitsronde 28-12: de telling loopt door tot de les gehaald is, zodat het kind na de tweede keer steeds "Even iets anders" ziet en niet weer "Bijna!"
   o.mr = (o.mr || 0) + 1; bewaar(); if (o.mr < 2 || (typeof gratisModus === 'function' && gratisModus())) return null;   // proefles: geen knop naar een betaald scherm
-  o.mr = 0; bewaar();
   const l = LES[id], terug = [...LESSEN].slice(0, l.i).reverse().find(x => lesKlaar(x.id));
-  gezinEvent({ t: 'signaal', soort: 'noodrem', les: id });
-  const html = '<p><b>Even iets anders.</b> Deze les lukt nu twee keer niet. Dat hoort bij leren: je vingers hebben tijd nodig. ' + (terug ? 'Typ eerst les ' + (terug.i + 1) + ', die kun je al. Daarna gaat deze les vaak beter.' : 'Oefen eerst een minuut je lastige toetsen. Daarna gaat deze les vaak beter.') + '</p>';
+  if (o.mr === 2) gezinEvent({ t: 'signaal', soort: 'noodrem', les: id });
+  const html = '<p><b>Even iets anders.</b> Deze les lukt nu ' + (o.mr === 2 ? 'twee keer' : 'een paar keer') + ' niet. Dat hoort bij leren: je vingers hebben tijd nodig. ' + (terug ? 'Typ eerst les ' + (terug.i + 1) + ', die kun je al. Daarna gaat deze les vaak beter.' : 'Oefen eerst een minuut je lastige toetsen. Daarna gaat deze les vaak beter.') + '</p>';
   return { html, knop: '<button class="knop oranje groot" id="noodrem">' + (terug ? 'Eerst les ' + (terug.i + 1) : 'Oefen je lastige toetsen') + '</button>', klik: () => terug ? go('les', terug.id) : go('oefen') };
+}
+// kwaliteitsronde 28-12: vanaf de derde mislukte poging een tussendoel, zodat ook een kind dat het lestempo nog niet haalt een succes heeft.
+// Het tussendoel telt niet als les gehaald; daarna geldt weer het gewone doel.
+function tussendoelLes(id, r) {
+  const o = S.les[id], l = LES[id]; if (!o || (o.mr || 0) < 3 || o.td) return null;
+  const opApm = !l.sneltoets && !leesSteun() && r.nk >= 90;
+  const doel = opApm ? Math.round(l.doel * 0.8) : 85, waarde = opApm ? r.apm : r.nk;
+  const tekst = opApm ? doel + ' aanslagen per minuut met 90% goed' : doel + '% goed';
+  if (waarde >= doel) {
+    o.td = true; bewaar(); piep('goed'); zeg('Tussendoel gehaald. Goed gedaan!');
+    return { gehaald: true, html: '<p><b>Je haalde je tussendoel: ' + tekst + '.</b> Dat is een echte stap vooruit. Het doel van de les is ' + (opApm ? l.doel + ' aanslagen per minuut' : '90% goed') + '.</p>' };
+  }
+  return { gehaald: false, html: '<p><b>Jouw tussendoel: ' + tekst + '.</b> Haal je dat, dan ben je al een flink stuk op weg.</p>' };
 }
 function lastigHtml(r) {
   if (!r.lastig || !r.lastig.length) return r.nk === 100 ? '<p class="lastig zacht">Geen lastige toetsen. Knap!</p>' : '';
@@ -251,7 +266,7 @@ function schOefenLastig(lastig, terugLes) {
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Oefen deze toetsen</span><h2>Lastige toetsen: ' + lastig.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
   knoppenTerug();
-  typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, terug, () => go('oefen', lastig, terugLes)); $('#tsVerder').textContent = terugLes ? 'Terug naar de les (Enter)' : 'Naar het overzicht (Enter)'; $('#tsOpnieuw').textContent = 'Nog een rondje'; checkMedailles(); }, stop: terug });
+  typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { planGedaan(lastig); punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, terug, () => go('oefen', lastig, terugLes)); $('#tsVerder').textContent = terugLes ? 'Terug naar de les (Enter)' : 'Naar het overzicht (Enter)'; $('#tsOpnieuw').textContent = 'Nog een rondje'; checkMedailles(); }, stop: terug });
 }
 function schSnel() {
   document.body.dataset.scherm = 'typen';
@@ -376,7 +391,7 @@ function schMedailles() {
 function schNiveautoets(nv) {
   const t = NIVEAUTOETS[nv], niv = NIVEAUS[nv - 1], o = S.nt[nv], open_ = ntOpen(nv);
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Niveautoets ' + nv + '</span><h1>' + esc(niv.naam) + '</h1></div></div><div class="kaart"><p>' + tg('Laat zien dat je dit niveau echt kunt. Haal je de toets, dan speel je niveau ' + (nv + 1) + ' vrij: ' + esc(NIVEAUS[nv].naam) + '.', 'Een korte toets over deel ' + nv + '. Gehaald? Dan gaat deel ' + (nv + 1) + ' open: ' + esc(NIVEAUS[nv].naam) + '.') + '</p><ul class="eisen"><li>' + (t.hulp === 'nooit' ? 'Het toetsenbord op het scherm is verborgen: je typt blind.' : 'Het toetsenbord verschijnt alleen als je twijfelt.') + '</li><li>Je haalt de toets met minstens <b>' + t.apm + ' aanslagen per minuut</b> en <b>' + t.nk + '% goed</b>.</li><li>Je mag hem zo vaak proberen als je wilt.</li></ul>' +
-    (o && o.ok ? '<div class="melding goed">Gehaald! Je beste resultaat: ' + o.apm + ' apm en ' + o.nk + '% goed.</div>' : '') +
+    (o && o.ok ? (o.instap ? '<div class="melding goed">Overgeslagen door de instaptoets. Je mag de toets altijd zelf doen.</div>' : '<div class="melding goed">Gehaald! Je beste resultaat: ' + o.apm + ' apm en ' + o.nk + '% goed.</div>') : '') +
     (open_ ? '' : '<div class="melding">Haal eerst alle lessen van dit niveau. Dan gaat de toets open.</div>') +
     '<div class="rij" style="margin-top:14px">' + (open_ ? '<button class="knop oranje groot" id="ntStart">Start de toets</button>' : '') + '</div></div><div id="typ"></div></div>';
   knoppenTerug(); if (!open_) return;

@@ -300,15 +300,35 @@ function toetsenbordMelding(houder, vang) {
 }
 
 // Kwaliteitsadvies 12-12: na diploma A een duidelijke route naar B (groep 7): elke week één les Echt typen of luistertypen.
-// Geen doel om te halen: de kaart toont alleen je record en de norm van diploma B.
-function opWegNaarB() {
-  if (!S.diplomas || !S.diplomas.A || S.diplomas.B) return '';
-  const b = DIPLOMAS.find(d => d.id === 'B'), rec = S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : 0;
-  const kn = (typeof echtOpen === 'function' && echtOpen() ? '<button class="knop zacht" id="wegEcht">Echt typen</button>' : '') + (typeof luisterOpen === 'function' && luisterOpen() ? '<button class="knop zacht" id="wegLuister">Luistertypen</button>' : '');
-  setTimeout(() => { const e = document.getElementById('wegEcht'), l = document.getElementById('wegLuister'); if (e) e.onclick = () => go('echt'); if (l) l.onclick = () => go('luister'); }, 0);
-  return '<div class="kaart"><span class="eyebrow">' + tg('Op weg naar diploma B', 'Op weg naar certificaat B') + '</span><p style="margin:6px 0 8px">' + (rec ? 'Je record is <b>' + rec + '</b> aanslagen per minuut. ' : '') + 'Voor ' + tg('diploma', 'certificaat') + ' B typ je ' + dpApm(b) + ' aanslagen per minuut met ' + b.nk + '% goed. Doe naast je lessen elke week één keer Echt typen of luistertypen. Zo oefen je typen zoals in het echt.</p>' + (kn ? '<div class="rij">' + kn + '</div>' : '') + '</div>';
+// Kwaliteitsronde 28-12: ook een route naar C, en een tussendoel in stappen van 10 aanslagen per minuut tussen je record en de norm,
+// want na de laatste les ligt de diplomanorm een flink stuk hoger dan het lesdoel. Het tussendoel is een stap, geen eis.
+function opWegNaar() {
+  const dp = !S.diplomas || !S.diplomas.A ? null : !S.diplomas.B ? DIPLOMAS.find(d => d.id === 'B') : !S.diplomas.C && lesKlaar(DIPLOMAS.find(d => d.id === 'C').na) ? DIPLOMAS.find(d => d.id === 'C') : null;
+  if (!dp) return '';
+  const rec = S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : 0, norm = dpApm(dp), stap = Math.min(norm, (Math.floor(rec / 10) + 1) * 10);
+  const kn = '<button class="knop zacht" id="wegSnel">Snelheidstest</button><button class="knop zacht" id="wegHaas">Race tegen de haas</button>' + (typeof echtOpen === 'function' && echtOpen() ? '<button class="knop zacht" id="wegEcht">Echt typen</button>' : '') + (typeof luisterOpen === 'function' && luisterOpen() ? '<button class="knop zacht" id="wegLuister">Luistertypen</button>' : '');
+  setTimeout(() => { for (const [i, r] of [['wegSnel', 'snel'], ['wegHaas', 'haas'], ['wegEcht', 'echt'], ['wegLuister', 'luister']]) { const e = document.getElementById(i); if (e) e.onclick = () => go(r); } }, 0);
+  const nm = tg('diploma', 'certificaat') + ' ' + dp.id;
+  return '<div class="kaart"><span class="eyebrow">' + tg('Op weg naar diploma ', 'Op weg naar certificaat ') + dp.id + '</span><p style="margin:6px 0 8px">' + (rec ? 'Je record is <b>' + rec + '</b> aanslagen per minuut. ' : '') + 'Voor ' + nm + ' typ je ' + norm + ' aanslagen per minuut met ' + dp.nk + '% goed.' + (rec && rec < norm ? ' Jouw volgende tussendoel: <b>' + stap + '</b> aanslagen per minuut in de snelheidstest.' : '') + ' Doe naast je lessen elke week één keer Echt typen of luistertypen. Zo oefen je typen zoals in het echt.</p><div class="rij">' + kn + '</div></div>';
 }
-
+// Kwaliteitsronde 28-12: een plan voor de volgende dag. Na een les onthoudt de app de lastige toetsen van die dag (alleen op het apparaat,
+// hoogstens 6). Een volgende dag begint het overzicht met een minuut oefenen met precies die toetsen.
+// S.fb = { dag: [toetsen] }: vandaag en hoogstens één eerdere dag. Een les vandaag overschrijft het plan van gisteren dus niet.
+function fbDagen() { if (S.fb && S.fb.d) S.fb = { [S.fb.d]: S.fb.k || [] }; return S.fb || (S.fb = {}); }
+function planDag() { const fb = fbDagen(), v = vandaag(); return Object.keys(fb).filter(d => d < v && fb[d].length).sort().pop() || ''; }
+function foutenbank(lastig) {
+  if (!Array.isArray(lastig) || !lastig.length) return;
+  const fb = fbDagen(), v = vandaag(), p = planDag();
+  for (const d of Object.keys(fb)) if (d !== v && d !== p) delete fb[d];
+  fb[v] = [...new Set([...lastig, ...(fb[v] || [])])].slice(0, 6);
+}
+function planToetsen() { const d = planDag(); return d ? S.fb[d].slice() : []; }
+function planGedaan(lastig) { const d = planDag(); if (d && S.fb[d].join() === lastig.join()) { delete S.fb[d]; bewaar(); } }
+function planHtml() {
+  const k = planToetsen(); if (!k.length) return '';
+  setTimeout(() => { const b = document.getElementById('planOef'); if (b) b.onclick = () => go('oefen', planToetsen()); }, 0);
+  return '<div class="kaart"><span class="eyebrow">Plan voor vandaag</span><p style="margin:6px 0 8px">De vorige keer waren deze toetsen lastig: ' + k.map(t => '<span class="kbd v' + vingerVan(t) + '">' + esc(t) + '</span>').join(' ') + '. Begin met een minuut oefenen. Daarna gaat je les vaak beter.</p><button class="knop oranje" id="planOef">Oefen deze toetsen (1 minuut)</button></div>';
+}
 // ---------- verbeterronde 4 (11-12): dagdoel en "Echt typen" ----------
 // Dagdoel: een kwartier typen per dag, als ring. Geen straf als het niet lukt; kort en vaak oefenen werkt het best
 // (Typetuin adviseert 2x per dag een kwartier; Donovan & Radosevich 1999: gespreid oefenen werkt beter dan alles in één keer).

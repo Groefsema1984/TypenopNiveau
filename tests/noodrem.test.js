@@ -29,9 +29,10 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
     S.les={}; lesEinde(l2.id,mis); const goed={apm:400,nk:100,lastig:[],tekens:200}; lesEinde(l2.id,goed); const mr=S.les[l2.id].mr;
     // kwaliteitsronde 28-12: plan voor de volgende dag en route naar diploma C
     S.fb={d:'2000-01-01',k:['f','j']}; const plan=planHtml(); S.fb={d:vandaag(),k:['f']}; const planVandaag=planHtml(); delete S.fb;
-    lesEinde(l2.id,{apm:5,nk:60,lastig:['q','w'],tekens:50}); const fb=S.fb&&S.fb.d===vandaag()&&S.fb.k.join()==='q,w';
+    S.fb={'2000-01-01':['f','j']}; lesEinde(l2.id,{apm:5,nk:60,lastig:['q','w'],tekens:50}); const fb=S.fb[vandaag()].join()==='q,w'&&planToetsen().join()==='f,j';
+    planGedaan(['f','j']); const fbNa=planToetsen().length===0&&S.fb[vandaag()].length===2; delete S.fb;
     const dc=DIPLOMAS.find(x=>x.id==='C'); const wasD=S.diplomas, wasT=S.tests; S.diplomas={A:{t:1,apm:80,nk:95},B:{t:1,apm:125,nk:95}}; S.les[dc.na]={ok:true,st:1,apm:110,nk:95,n:1}; S.tests=[{apm:131,nk:95}]; const wegC=opWegNaar(); S.diplomas=wasD; S.tests=wasT;
-    return {plan,planVandaag,fb,wegC,td3,td4,okNa4,h70,h95,gratis,na1,tekst,nog,naar,na3,k2:k2?k2.textContent:'',mr,l1nr:l1.i+1,l1naam:l1.naam};
+    return {fbNa,plan,planVandaag,fb,wegC,td3,td4,okNa4,h70,h95,gratis,na1,tekst,nog,naar,na3,k2:k2?k2.textContent:'',mr,l1nr:l1.i+1,l1naam:l1.naam};
   });
   ok(!r.na1,'na 1 keer niet gehaald nog geen noodrem');
   ok(new RegExp('Eerst les '+r.l1nr).test(r.tekst)&&r.nog,'na 2 keer: eerst de vorige gehaalde les, "Les opnieuw" blijft');
@@ -42,7 +43,8 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
   ok(r.h70==='Nog niet gehaald'&&r.h95==='Bijna!','"Bijna!" alleen bij minstens 90% van het doel ('+r.h70+' / '+r.h95+')');
   ok(/lastige toetsen/.test(r.k2),'zonder gehaalde les ervoor: lastige toetsen oefenen');
   ok(/Plan voor vandaag/.test(r.plan)&&r.planVandaag==='','plan voor vandaag alleen op een volgende dag');
-  ok(r.fb,'lastige toetsen van de les gaan in de foutenbank');
+  ok(r.fb,'lastige toetsen van de les gaan in de foutenbank, het plan van gisteren blijft staan');
+  ok(r.fbNa,'na het oefenen verdwijnt het plan, de toetsen van vandaag blijven');
   ok(/Op weg naar (diploma|certificaat) C/.test(r.wegC)&&/tussendoel: <b>140<\/b>/.test(r.wegC),'route naar C met tussendoel 140 bij record 131');
   ok(r.gratis,'proefles zonder account: geen knop naar een betaald scherm');
   ok(!r.mr,'les gehaald: teller terug op 0');

@@ -1,4 +1,4 @@
-const BOUW = '0bd124bf34';
+const BOUW = '603bd1bfc6';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1725,17 +1725,22 @@ function opWegNaar() {
 }
 // Kwaliteitsronde 28-12: een plan voor de volgende dag. Na een les onthoudt de app de lastige toetsen van die dag (alleen op het apparaat,
 // hoogstens 6). Een volgende dag begint het overzicht met een minuut oefenen met precies die toetsen.
+// S.fb = { dag: [toetsen] }: vandaag en hoogstens één eerdere dag. Een les vandaag overschrijft het plan van gisteren dus niet.
+function fbDagen() { if (S.fb && S.fb.d) S.fb = { [S.fb.d]: S.fb.k || [] }; return S.fb || (S.fb = {}); }
+function planDag() { const fb = fbDagen(), v = vandaag(); return Object.keys(fb).filter(d => d < v && fb[d].length).sort().pop() || ''; }
 function foutenbank(lastig) {
   if (!Array.isArray(lastig) || !lastig.length) return;
-  const d = vandaag(), oud = S.fb && S.fb.d === d ? S.fb.k : [];
-  S.fb = { d, k: [...new Set([...lastig, ...oud])].slice(0, 6) };
+  const fb = fbDagen(), v = vandaag(), p = planDag();
+  for (const d of Object.keys(fb)) if (d !== v && d !== p) delete fb[d];
+  fb[v] = [...new Set([...lastig, ...(fb[v] || [])])].slice(0, 6);
 }
+function planToetsen() { const d = planDag(); return d ? S.fb[d].slice() : []; }
+function planGedaan(lastig) { const d = planDag(); if (d && S.fb[d].join() === lastig.join()) { delete S.fb[d]; bewaar(); } }
 function planHtml() {
-  if (!S.fb || !S.fb.k || !S.fb.k.length || S.fb.d >= vandaag()) return '';
-  setTimeout(() => { const b = document.getElementById('planOef'); if (b) b.onclick = () => go('oefen', S.fb.k.slice()); }, 0);
-  return '<div class="kaart"><span class="eyebrow">Plan voor vandaag</span><p style="margin:6px 0 8px">De vorige keer waren deze toetsen lastig: ' + S.fb.k.map(k => '<span class="kbd v' + vingerVan(k) + '">' + esc(k) + '</span>').join(' ') + '. Begin met een minuut oefenen. Daarna gaat je les vaak beter.</p><button class="knop oranje" id="planOef">Oefen deze toetsen (1 minuut)</button></div>';
+  const k = planToetsen(); if (!k.length) return '';
+  setTimeout(() => { const b = document.getElementById('planOef'); if (b) b.onclick = () => go('oefen', planToetsen()); }, 0);
+  return '<div class="kaart"><span class="eyebrow">Plan voor vandaag</span><p style="margin:6px 0 8px">De vorige keer waren deze toetsen lastig: ' + k.map(t => '<span class="kbd v' + vingerVan(t) + '">' + esc(t) + '</span>').join(' ') + '. Begin met een minuut oefenen. Daarna gaat je les vaak beter.</p><button class="knop oranje" id="planOef">Oefen deze toetsen (1 minuut)</button></div>';
 }
-
 // ---------- verbeterronde 4 (11-12): dagdoel en "Echt typen" ----------
 // Dagdoel: een kwartier typen per dag, als ring. Geen straf als het niet lukt; kort en vaak oefenen werkt het best
 // (Typetuin adviseert 2x per dag een kwartier; Donovan & Radosevich 1999: gespreid oefenen werkt beter dan alles in één keer).
@@ -2674,7 +2679,7 @@ function schOefenLastig(lastig, terugLes) {
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Oefen deze toetsen</span><h2>Lastige toetsen: ' + lastig.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
   knoppenTerug();
-  typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { if (S.fb && S.fb.d < vandaag() && S.fb.k.join() === lastig.join()) { delete S.fb; bewaar(); } punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, terug, () => go('oefen', lastig, terugLes)); $('#tsVerder').textContent = terugLes ? 'Terug naar de les (Enter)' : 'Naar het overzicht (Enter)'; $('#tsOpnieuw').textContent = 'Nog een rondje'; checkMedailles(); }, stop: terug });
+  typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { planGedaan(lastig); punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, terug, () => go('oefen', lastig, terugLes)); $('#tsVerder').textContent = terugLes ? 'Terug naar de les (Enter)' : 'Naar het overzicht (Enter)'; $('#tsOpnieuw').textContent = 'Nog een rondje'; checkMedailles(); }, stop: terug });
 }
 function schSnel() {
   document.body.dataset.scherm = 'typen';

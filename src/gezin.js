@@ -97,10 +97,12 @@ function gezinNeemOver(staat) {
   for (const k of ['id', 'klas']) delete m[k];
   S = Object.assign(nieuweToestand(), m, eigen, { naam: staat.naam || S.naam });
   // keuring 16 N1: de klasscore (toezicht) komt alleen van de schoolserver, als geheel; nooit per veld samengevoegd of lokaal bewaard
+  // instapVrij (ouder staat de instaptoets eerder toe) schrijft alleen de server
+  if (staat.instapVrij) S.instapVrij = staat.instapVrij; else delete S.instapVrij;
   if (S.school) S.toezicht = staat.toezicht && typeof staat.toezicht === 'object' ? staat.toezicht : {}; else delete S.toezicht;
   try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { }
 }
-function teVersturen() { const o = Object.assign({}, S); for (const k of ['pin', 'gezin', 'toegang', 'stem', 'school', 'ergo', 'toezicht']) delete o[k];   // toezicht schrijft alleen de schoolserver
+function teVersturen() { const o = Object.assign({}, S); for (const k of ['pin', 'gezin', 'toegang', 'stem', 'school', 'ergo', 'toezicht', 'instapVrij']) delete o[k];   // toezicht schrijft alleen de schoolserver
   if (S.school) {   // op school gaat de bijnaam niet mee, ook niet op een diploma
     delete o.naam;
     if (S.diplomas) { o.diplomas = {}; for (const [k, v] of Object.entries(S.diplomas)) { const c = Object.assign({}, v); delete c.naam; o.diplomas[k] = c; } }

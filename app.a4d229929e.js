@@ -1,4 +1,4 @@
-const BOUW = '4be822bc52';
+const BOUW = 'a4d229929e';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1513,18 +1513,39 @@ function instapTekst(nv) {
   if (nv <= 3) return mix(set, [...nieuwVan(nv)], 70);
   return inRonde(() => zinnenNadruk(set, [...nieuwVan(nv)], 90) || zinnenTekst(set, 90), INSTAP_RONDE);
 }
+// Instaptoets opnieuw (Sander 28-12, gelijk in alle vakken): met een account (gezin of school) één keer per maand. Ging het
+// niveau de vorige keer omhoog, dan mag het meteen weer; een ouder kan het eerder toestaan (S.instapVrij, een tijdstip dat
+// alleen de server schrijft). Zonder account en met de ontwikkelaarscode altijd. Het niveau gaat er nooit door omlaag.
+const INSTAP_WACHT = 30 * 864e5;
+function instapNiveauNu() { let n = 0; for (let k = 1; k <= NIVEAUS.length; k++) if (NIVEAUTOETS[k] && ntGehaald(k)) n = k; return Math.max(n, (S.instap && S.instap.nv) || 0); }
+function instapMag() {
+  const p = S.instap; if (!p) return { mag: true };
+  if (!(S.gezin || S.school) || S.master) return { mag: true };
+  if (S.instapVrij && S.instapVrij > (p.t || 0)) return { mag: true, ouder: true };
+  if (p.omhoog) return { mag: true };
+  const vanaf = (p.t || 0) + INSTAP_WACHT; return { mag: Date.now() >= vanaf, vanaf };
+}
+function instapOpnieuwHtml() {
+  if (!S.instap || (typeof gratisModus === 'function' && gratisModus())) return '';
+  const m = instapMag();
+  setTimeout(() => { const b = document.getElementById('instapOpnieuw'); if (b) b.onclick = () => go('instap'); }, 0);
+  return '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Instaptoets opnieuw</h3><p class="klein" style="margin:0 0 10px">Kun je al meer? Doe de instaptoets nog een keer. Je niveau gaat er nooit door omlaag.</p>' +
+    (m.mag ? '<button class="knop klein zacht" id="instapOpnieuw">Doe de instaptoets</button>' : '<p class="klein zacht" style="margin:0">Dat kan weer vanaf ' + new Date(m.vanaf).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }) + '. Een ouder kan het eerder toestaan.</p>') + '</div>';
+}
 const instapKan = () => !S.instap && !S.open && LESSEN.filter(l => lesKlaar(l.id)).length <= 1 && !(typeof gratisModus === 'function' && gratisModus());
 function instapHtml() {
   if (!instapKan()) return '';
   return '<div class="kaart verder instapkaart"><div><span class="eyebrow">' + tg('Kun je al een beetje typen?', 'Al ervaring met typen?') + '</span><h2>Doe de instaptoets</h2><p class="zacht klein" style="margin:4px 0 0">Een paar korte stukjes blind typen. Daarna begin je op jouw niveau. Kun je nog niet blind typen? Begin dan gewoon bij les 1.</p></div><button class="knop groot" id="naarInstap">Start de instaptoets</button></div>';
 }
 function schInstap() {
+  if (S.instap && !instapMag().mag) { go('account'); return; }
   band(tg('Wat kun je al?', 'Startniveau bepalen'), 'Instaptoets', 'Typ een paar korte stukjes zonder toetsenbord op het scherm. Na elk stukje gaat het een niveau verder, zolang het goed gaat.');
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Instaptoets</span><h1>Wat kun je al?</h1></div></div><div class="kaart"><ul class="tips"><li>Er zijn hoogstens ' + INSTAP_NIVEAUS.length + ' korte stukjes, van de thuisrij tot de cijfers.</li><li>Het toetsenbord op het scherm staat uit. Kijk naar het scherm, niet naar je handen.</li><li>' + (leesSteun() ? 'Typ rustig: alleen nauwkeurig typen telt.' : 'Typ rustig en precies: nauwkeurig telt het zwaarst.') + '</li><li>Na de toets kies je zelf: op jouw niveau verder, of toch bij les 1 beginnen.</li></ul>' +
     '<p style="margin:14px 0 8px"><b>Typ je al met tien vingers, zonder naar je handen te kijken?</b></p><div class="rij"><button class="knop oranje groot" id="inStart">Ja, start de toets</button><button class="knop zacht" id="inNee">Nee, nog niet</button></div>' +
     '<p class="klein zacht" style="margin:10px 0 0">Typ je met een paar vingers? Begin dan bij les 1. Snel typen met twee vingers is lastig af te leren. Met tien vingers word je straks veel sneller.</p></div></div>';
   knoppenTerug(); $('#inStart').onclick = () => { instapRonde(); instapStap(0, 0); };
-  $('#inNee').onclick = () => { S.instap = { t: Date.now(), nv: 0 }; gezinEvent({ t: 'instap', nv: 0 }); bewaar(); go('les', 'l1'); };
+  const opnieuw = !!S.instap; if (opnieuw) { $('#inNee').textContent = 'Toch niet'; $('#inNee').onclick = () => go('home'); }
+  else $('#inNee').onclick = () => { S.instap = { t: Date.now(), nv: 0 }; gezinEvent({ t: 'instap', nv: 0 }); bewaar(); go('les', 'l1'); };
 }
 function instapStap(k, gehaald) {
   const nv = INSTAP_NIVEAUS[k], tekst = instapTekst(nv), t = instapNorm(nv);
@@ -1540,15 +1561,21 @@ function instapStap(k, gehaald) {
 }
 function instapUitslag(gehaald, r, nv) {
   stopTyp(); document.body.dataset.scherm = 'instap';
+  if (S.instap && gehaald <= instapNiveauNu()) {   // instaptoets opnieuw zonder hoger niveau: alles blijft zoals het was
+    const vorig = instapNiveauNu(); S.instap = { t: Date.now(), nv: vorig, omhoog: false }; gezinEvent({ t: 'instap', nv: vorig }); bewaar();
+    app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Instaptoets</span><h1>Je niveau blijft gelijk</h1><p>' + (vorig ? 'Je blijft bij niveau ' + vorig + '. ' : '') + 'Oefen verder met je lessen. Over een maand kun je het weer proberen.</p><div class="rij" style="justify-content:center"><button class="knop oranje groot" id="inThuis">Naar het overzicht</button></div></div></div>';
+    $('#inThuis').onclick = () => go('home'); return;
+  }
   const start = gehaald ? NIVEAUS[gehaald] : NIVEAUS[0], eerste = eersteVanNiveau(start.nr);
   const reden = r && nv ? (r.nk < instapNorm(nv).nk ? 'Bij niveau ' + nv + ' had je ' + r.nk + '% goed (nodig: ' + instapNorm(nv).nk + '%).' : 'Bij niveau ' + nv + ' typte je ' + r.apm + ' aanslagen per minuut (nodig: ' + instapNorm(nv).apm + ').') : '';
   app().innerHTML = '<div class="wrap smal"><div class="kaart einde' + (gehaald ? ' gehaald' : '') + '"><span class="eyebrow">Instaptoets</span><h1>' + (gehaald ? 'Jij begint bij niveau ' + start.nr : 'Begin bij les 1') + '</h1>' +
     '<p>' + (gehaald ? 'Je kunt de toetsen van niveau 1' + (gehaald > 1 ? ' tot en met ' + gehaald : '') + ' al blind typen. Die lessen zetten we voor je op gehaald, met één ster. Je gaat verder met <b>' + esc(start.naam) + '</b>, les ' + (eerste.i + 1) + '.' : 'Dat is de beste start: in les 1 leer je waar je vingers horen. Zo leer je het meteen goed.') + '</p>' +
     (reden ? '<p class="zacht klein">' + esc(reden) + '</p>' : '') +
     '<div class="rij" style="justify-content:center">' + (gehaald ? '<button class="knop oranje groot" id="inNeem">Verder met les ' + (eerste.i + 1) + '</button><button class="knop zacht" id="inBegin">Toch bij les 1 beginnen</button>' : '<button class="knop oranje groot" id="inBegin">Naar les 1</button>') + '</div></div></div>';
-  const klaar = neem => { S.instap = { t: Date.now(), nv: neem ? gehaald : 0 }; if (neem) instapToepassen(gehaald); gezinEvent({ t: 'instap', nv: neem ? gehaald : 0 }); bewaar(); };
+  const opnieuw = !!S.instap, vorig = instapNiveauNu();
+  const klaar = neem => { const nv = neem ? Math.max(gehaald, opnieuw ? vorig : 0) : (opnieuw ? vorig : 0); S.instap = { t: Date.now(), nv, omhoog: neem && gehaald > vorig }; if (neem) instapToepassen(gehaald); gezinEvent({ t: 'instap', nv }); bewaar(); };
   const nm = $('#inNeem'); if (nm) nm.onclick = () => { klaar(true); checkMedailles(); go('les', eerste.id); };
-  $('#inBegin').onclick = () => { klaar(false); go('les', 'l1'); };
+  $('#inBegin').onclick = () => { klaar(false); go(opnieuw ? 'home' : 'les', opnieuw ? undefined : 'l1'); }; if (opnieuw) $('#inBegin').textContent = 'Laat mijn niveau zo';
   if (gehaald) { piep('goed'); zeg('Jij begint bij niveau ' + start.nr + '.'); }
 }
 // lessen en niveautoetsen tot en met niveau nv op gehaald zetten (bestaande resultaten blijven staan)
@@ -2968,7 +2995,7 @@ function schAccount() {
     '<div class="acijfers"><div><b>' + klaar + '</b><small>lessen gehaald</small></div><div><b>' + best + '</b><small>record per minuut</small></div><div><b>' + S.sterren + '</b><small>sterren</small></div><div><b>' + min + '</b><small>minuten</small></div></div></div>';
   h += S.school ? schoolAccountKaart().replace('<span class="eyebrow">Op school</span>', '<h3 class="kaartkop">Op school</h3>') : gezinOuderKaart().replace('<span class="eyebrow">Ouderaccount</span>', '<h3 class="kaartkop">Ouderaccount</h3>');
   if (!gezinAan() || !S.gezin) h += '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Bewaard op dit apparaat</h3><p class="klein" style="margin:0">Je voortgang staat alleen op dit apparaat.</p></div>';
-  h += steunKaartHtml();
+  h += instapOpnieuwHtml() + steunKaartHtml();
   h += '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Als app gebruiken</h3><p class="klein" style="margin:0 0 10px">Zet Typen op Niveau op je beginscherm. Dan open je hem net als een gewone app.</p><button class="knop klein zacht" id="naarInst">Zo werkt het</button></div></div>';
   app().innerHTML = h; gezinOuderKnoppen(); steunKaartKnoppen();
   $('#naarInst').onclick = () => go('installeren');
@@ -3165,10 +3192,12 @@ function gezinNeemOver(staat) {
   for (const k of ['id', 'klas']) delete m[k];
   S = Object.assign(nieuweToestand(), m, eigen, { naam: staat.naam || S.naam });
   // keuring 16 N1: de klasscore (toezicht) komt alleen van de schoolserver, als geheel; nooit per veld samengevoegd of lokaal bewaard
+  // instapVrij (ouder staat de instaptoets eerder toe) schrijft alleen de server
+  if (staat.instapVrij) S.instapVrij = staat.instapVrij; else delete S.instapVrij;
   if (S.school) S.toezicht = staat.toezicht && typeof staat.toezicht === 'object' ? staat.toezicht : {}; else delete S.toezicht;
   try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { }
 }
-function teVersturen() { const o = Object.assign({}, S); for (const k of ['pin', 'gezin', 'toegang', 'stem', 'school', 'ergo', 'toezicht']) delete o[k];   // toezicht schrijft alleen de schoolserver
+function teVersturen() { const o = Object.assign({}, S); for (const k of ['pin', 'gezin', 'toegang', 'stem', 'school', 'ergo', 'toezicht', 'instapVrij']) delete o[k];   // toezicht schrijft alleen de schoolserver
   if (S.school) {   // op school gaat de bijnaam niet mee, ook niet op een diploma
     delete o.naam;
     if (S.diplomas) { o.diplomas = {}; for (const [k, v] of Object.entries(S.diplomas)) { const c = Object.assign({}, v); delete c.naam; o.diplomas[k] = c; } }

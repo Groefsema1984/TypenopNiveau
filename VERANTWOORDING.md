@@ -198,3 +198,8 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Vanaf de derde mislukte poging van dezelfde les komt er elke keer "Even iets anders" (eerst een les die het kind al kan) en een tussendoel: 80% van het lestempo met 90% goed, of 85% goed als het om nauwkeurigheid gaat. Haalt het kind het tussendoel, dan staat er "Tussendoel gehaald!". De les zelf is dan nog niet gehaald.
 - Op weg naar diploma B en C: na de laatste les ligt de diplomanorm een flink stuk hoger dan het lesdoel. De kaart toont daarom een tussendoel in stappen van 10 aanslagen per minuut, gemeten in de snelheidstest, met knoppen naar de snelheidstest, de haas, Echt typen en luistertypen.
 - Plan voor vandaag: de app onthoudt op het apparaat de lastige toetsen uit de lessen van één dag (hoogstens 6). Een volgende dag begint het overzicht met een minuut oefenen met die toetsen.
+
+## Instaptoets opnieuw (28-12)
+
+- Op dezelfde manier als in de andere vakken kan een kind de instaptoets opnieuw doen via Account. Met een account (gezin of school) kan dat één keer per maand. Ging het niveau de vorige keer omhoog, dan mag het meteen weer. Een ouder kan het eerder toestaan; dat tijdstip (instapVrij) schrijft alleen de server. Zonder account kan het altijd.
+- Het niveau gaat er nooit door omlaag. Haalt het kind geen hoger niveau, dan staat er "Je niveau blijft gelijk" en verandert er niets aan de lessen.

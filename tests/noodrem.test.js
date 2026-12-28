@@ -32,7 +32,18 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
     S.fb={'2000-01-01':['f','j']}; lesEinde(l2.id,{apm:5,nk:60,lastig:['q','w'],tekens:50}); const fb=S.fb[vandaag()].join()==='q,w'&&planToetsen().join()==='f,j';
     planGedaan(['f','j']); const fbNa=planToetsen().length===0&&S.fb[vandaag()].length===2; delete S.fb;
     const dc=DIPLOMAS.find(x=>x.id==='C'); const wasD=S.diplomas, wasT=S.tests; S.diplomas={A:{t:1,apm:80,nk:95},B:{t:1,apm:125,nk:95}}; S.les[dc.na]={ok:true,st:1,apm:110,nk:95,n:1}; S.tests=[{apm:131,nk:95}]; const wegC=opWegNaar(); S.diplomas=wasD; S.tests=wasT;
-    return {fbNa,plan,planVandaag,fb,wegC,td3,td4,okNa4,h70,h95,gratis,na1,tekst,nog,naar,na3,k2:k2?k2.textContent:'',mr,l1nr:l1.i+1,l1naam:l1.naam};
+    // instaptoets opnieuw (Sander 28-12): met een account één keer per maand, meteen weer als het niveau omhoog ging, ouder kan eerder toestaan
+    const wasG=S.gezin, wasI=S.instap, wasM=S.master; S.master=false; S.gezin={id:'x'};
+    S.instap={t:Date.now(),nv:2,omhoog:false}; const im1=instapMag().mag;
+    S.instap={t:Date.now(),nv:2,omhoog:true}; const im2=instapMag().mag;
+    S.instap={t:Date.now()-31*864e5,nv:2}; const im3=instapMag().mag;
+    S.instap={t:Date.now()-1000,nv:2}; S.instapVrij=Date.now(); const im4=instapMag().mag; delete S.instapVrij;
+    S.gezin=null; S.instap={t:Date.now(),nv:2}; const im5=instapMag().mag;
+    S.gezin={id:'x'}; S.instap={t:Date.now(),nv:2}; const kaart=instapOpnieuwHtml();
+    S.nt={1:{ok:true},2:{ok:true}}; S.instap={t:Date.now()-31*864e5,nv:2}; instapUitslag(1); const gelijk=document.querySelector('h1').textContent==='Je niveau blijft gelijk'&&S.instap.nv===2&&S.nt[2].ok&&!S.instap.omhoog;
+    instapUitslag(4); document.getElementById('inNeem').click(); const hoger=S.instap.nv===4&&S.instap.omhoog===true&&ntGehaald(4);
+    S.gezin=wasG; S.instap=wasI; S.master=wasM;
+    return {gelijk,hoger,im1,im2,im3,im4,im5,kaart,fbNa,plan,planVandaag,fb,wegC,td3,td4,okNa4,h70,h95,gratis,na1,tekst,nog,naar,na3,k2:k2?k2.textContent:'',mr,l1nr:l1.i+1,l1naam:l1.naam};
   });
   ok(!r.na1,'na 1 keer niet gehaald nog geen noodrem');
   ok(new RegExp('Eerst les '+r.l1nr).test(r.tekst)&&r.nog,'na 2 keer: eerst de vorige gehaalde les, "Les opnieuw" blijft');
@@ -46,6 +57,10 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
   ok(r.fb,'lastige toetsen van de les gaan in de foutenbank, het plan van gisteren blijft staan');
   ok(r.fbNa,'na het oefenen verdwijnt het plan, de toetsen van vandaag blijven');
   ok(/Op weg naar (diploma|certificaat) C/.test(r.wegC)&&/tussendoel: <b>140<\/b>/.test(r.wegC),'route naar C met tussendoel 140 bij record 131');
+  ok(!r.im1&&r.im2&&r.im3&&r.im4&&r.im5,'instaptoets opnieuw: 1x per maand, meteen na omhoog, ouder of zonder account altijd ('+[r.im1,r.im2,r.im3,r.im4,r.im5]+')');
+  ok(r.gelijk,'opnieuw zonder hoger niveau: niveau blijft gelijk, niets zakt');
+  ok(r.hoger,'opnieuw met hoger niveau: niveau omhoog en meteen weer mogen');
+  ok(/Dat kan weer vanaf/.test(r.kaart)&&!/instapOpnieuw"/.test(r.kaart),'kaart zegt wanneer het weer kan');
   ok(r.gratis,'proefles zonder account: geen knop naar een betaald scherm');
   ok(!r.mr,'les gehaald: teller terug op 0');
   ok(!errs.length,'geen JavaScript-fouten '+errs.join(' | '));

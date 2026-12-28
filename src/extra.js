@@ -118,7 +118,7 @@ function instapStap(k, gehaald) {
   const nv = INSTAP_NIVEAUS[k], tekst = instapTekst(nv), t = instapNorm(nv);
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop"><button class="terug" id="stop">← Stoppen</button><div><span class="eyebrow">Instaptoets · stukje ' + (k + 1) + ' van ' + INSTAP_NIVEAUS.length + '</span><h2>' + esc(NIVEAUS[nv - 1].naam) + '</h2></div></div>' +
-    '<div class="stappen">' + INSTAP_NIVEAUS.map((n, i) => '<span class="' + (i < k ? 'ok' : i === k ? 'nu' : '') + '">Niveau ' + n + '</span>').join('') + '</div><div id="typ"></div></div>';
+    '<div class="stappen">' + INSTAP_NIVEAUS.map((n, i) => '<span class="' + (i < k ? 'ok' : i === k ? 'nu' : '') + '"' + (i < k ? ' title="gemaakt"' : '') + '>Niveau ' + n + '</span>').join('') + '</div><div id="typ"></div></div>';
   $('#stop').onclick = () => instapUitslag(gehaald);
   typSessie($('#typ'), tekst, { soort: 'instap', hulp: 'nooit', stop: () => instapUitslag(gehaald), klaar: r => {
     const ok = r.nk >= t.nk && r.apm >= apmDoel(t.apm);

@@ -163,7 +163,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}
 .toets.groot{width:64px;height:64px;font-size:30px;display:grid;place-items:center;border-radius:10px;font-weight:800;border:1px solid rgba(0,0,0,.12)}
 .stappen{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .stappen span{font:700 12px var(--kop);padding:4px 10px;border-radius:999px;background:var(--lijn);color:var(--zacht)}
-.stappen span.ok{background:#d9f0e2;color:var(--goed)}.stappen span.nu{background:var(--navy);color:#fff}
+.stappen span.ok{background:#dfe6f5;color:#18337F}.stappen span.nu{background:var(--navy);color:#fff}
 
 /* typvak */
 .typvak,.regen{position:relative}

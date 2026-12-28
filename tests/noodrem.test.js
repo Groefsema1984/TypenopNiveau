@@ -16,19 +16,34 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
     lesEinde(l2.id,mis); const na1=!!document.getElementById('noodrem');
     lesEinde(l2.id,mis); const k=document.getElementById('noodrem'); const tekst=k?k.textContent:''; const nog=!!document.getElementById('nog');
     if(k) k.click(); const naar=document.getElementById('app').textContent;
-    lesEinde(l2.id,mis); const na3=!!document.getElementById('noodrem');
+    lesEinde(l2.id,mis); const na3=!!document.getElementById('noodrem'); const td3=document.getElementById('app').textContent;
+    // kwaliteitsronde 28-12: tussendoel vanaf de derde poging; tussendoel gehaald is geen les gehaald
+    const d=l2.doel; lesEinde(l2.id,{apm:Math.round(d*0.8),nk:95,lastig:[],tekens:100}); const td4=document.getElementById('app').textContent, okNa4=!!S.les[l2.id].ok;
+    // "Bijna!" alleen bij minstens 90% van het doel
+    S.les={}; S.les[l0.id]={ok:true,st:2,apm:80,nk:96,n:1}; lesEinde(l2.id,{apm:Math.round(d*0.7),nk:95,lastig:[],tekens:100}); const h70=document.querySelector('h1').textContent;
+    S.les={}; lesEinde(l2.id,{apm:Math.round(d*0.95),nk:95,lastig:[],tekens:100}); const h95=document.querySelector('h1').textContent;
     // geen gehaalde les ervoor: lastige toetsen
     S.les={}; lesEinde(l0.id,mis); lesEinde(l0.id,mis); const k2=document.getElementById('noodrem');
     // gehaald zet de teller terug
     window.TYPEN_SLOT=true; S.master=false; S.les={}; lesEinde(l0.id,mis); lesEinde(l0.id,mis); const gratis=!document.getElementById('noodrem'); window.TYPEN_SLOT=false; S.master=true;
     S.les={}; lesEinde(l2.id,mis); const goed={apm:400,nk:100,lastig:[],tekens:200}; lesEinde(l2.id,goed); const mr=S.les[l2.id].mr;
-    return {gratis,na1,tekst,nog,naar,na3,k2:k2?k2.textContent:'',mr,l1nr:l1.i+1,l1naam:l1.naam};
+    // kwaliteitsronde 28-12: plan voor de volgende dag en route naar diploma C
+    S.fb={d:'2000-01-01',k:['f','j']}; const plan=planHtml(); S.fb={d:vandaag(),k:['f']}; const planVandaag=planHtml(); delete S.fb;
+    lesEinde(l2.id,{apm:5,nk:60,lastig:['q','w'],tekens:50}); const fb=S.fb&&S.fb.d===vandaag()&&S.fb.k.join()==='q,w';
+    const dc=DIPLOMAS.find(x=>x.id==='C'); const wasD=S.diplomas, wasT=S.tests; S.diplomas={A:{t:1,apm:80,nk:95},B:{t:1,apm:125,nk:95}}; S.les[dc.na]={ok:true,st:1,apm:110,nk:95,n:1}; S.tests=[{apm:131,nk:95}]; const wegC=opWegNaar(); S.diplomas=wasD; S.tests=wasT;
+    return {plan,planVandaag,fb,wegC,td3,td4,okNa4,h70,h95,gratis,na1,tekst,nog,naar,na3,k2:k2?k2.textContent:'',mr,l1nr:l1.i+1,l1naam:l1.naam};
   });
   ok(!r.na1,'na 1 keer niet gehaald nog geen noodrem');
   ok(new RegExp('Eerst les '+r.l1nr).test(r.tekst)&&r.nog,'na 2 keer: eerst de vorige gehaalde les, "Les opnieuw" blijft');
   ok(r.naar.includes('Les '+r.l1nr)||r.naar.includes(r.l1naam),'knop opent de vorige les ('+r.naar.slice(0,80)+')');
-  ok(!r.na3,'teller begint daarna opnieuw');
+  ok(r.na3&&/een paar keer/.test(r.td3),'derde keer: weer "Even iets anders", niet "Bijna!"');
+  ok(/Jouw tussendoel: 85% goed/.test(r.td3),'derde keer: een tussendoel');
+  ok(/Tussendoel gehaald!/.test(r.td4)&&!r.okNa4,'tussendoel gehaald, de les zelf nog niet ('+r.td4.slice(0,120)+')');
+  ok(r.h70==='Nog niet gehaald'&&r.h95==='Bijna!','"Bijna!" alleen bij minstens 90% van het doel ('+r.h70+' / '+r.h95+')');
   ok(/lastige toetsen/.test(r.k2),'zonder gehaalde les ervoor: lastige toetsen oefenen');
+  ok(/Plan voor vandaag/.test(r.plan)&&r.planVandaag==='','plan voor vandaag alleen op een volgende dag');
+  ok(r.fb,'lastige toetsen van de les gaan in de foutenbank');
+  ok(/Op weg naar (diploma|certificaat) C/.test(r.wegC)&&/tussendoel: <b>140<\/b>/.test(r.wegC),'route naar C met tussendoel 140 bij record 131');
   ok(r.gratis,'proefles zonder account: geen knop naar een betaald scherm');
   ok(!r.mr,'les gehaald: teller terug op 0');
   ok(!errs.length,'geen JavaScript-fouten '+errs.join(' | '));

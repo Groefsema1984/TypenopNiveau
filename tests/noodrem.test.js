@@ -43,7 +43,16 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
     S.nt={1:{ok:true},2:{ok:true}}; S.instap={t:Date.now()-31*864e5,nv:2}; instapUitslag(1); const gelijk=document.querySelector('h1').textContent==='Je niveau blijft gelijk'&&S.instap.nv===2&&S.nt[2].ok&&!S.instap.omhoog;
     instapUitslag(4); document.getElementById('inNeem').click(); const hoger=S.instap.nv===4&&S.instap.omhoog===true&&ntGehaald(4);
     S.gezin=wasG; S.instap=wasI; S.master=wasM;
-    return {gelijk,hoger,im1,im2,im3,im4,im5,kaart,fbNa,plan,planVandaag,fb,wegC,td3,td4,okNa4,h70,h95,gratis,na1,tekst,nog,naar,na3,k2:k2?k2.textContent:'',mr,l1nr:l1.i+1,l1naam:l1.naam};
+    // kijkvraag na het filmpje (29-12)
+    const fm={id:'tytest',titel:'Test',vragen:['Waar liggen je duimen als je typt?|Op de spatiebalk|Op de f en de j|Naast het toetsenbord|34|Je duimen liggen op de spatiebalk.','kapot']};
+    const wasF=FILMS; FILMS={lijst:[fm],perLes:{[l0.id]:fm},perId:{tytest:fm}}; fm.lessen=[l0.id];
+    const hd=document.createElement('div'); hd.className='filmbeeld'; hd.innerHTML=filmVideo(fm); document.body.appendChild(hd);
+    hd.querySelector('video').dispatchEvent(new Event('ended')); const kv=hd.querySelector('.kijkvraag'); const kvTekst=kv?kv.textContent:'';
+    let kvTerug=''; if(kv){ const fout=[...kv.querySelectorAll('.kvoptie')].find(b=>!/spatiebalk/.test(b.textContent)); fout.click(); kvTerug=kv.textContent; }
+    hd.querySelector('video').dispatchEvent(new Event('ended')); const kvEen=hd.querySelectorAll('.kijkvraag').length===1; hd.remove();
+    localStorage.removeItem(FILM_SLEUTEL); const fh1=filmHulpHtml(l0.id), fh2=filmHulpHtml(l0.id);
+    S.les={}; lesEinde(l0.id,{apm:5,nk:60,lastig:[],tekens:50}); const fhLes=!!document.querySelector('.filmhulp'); FILMS=wasF;
+    return {kvTekst,kvTerug,kvEen,fh1,fh2,fhLes,gelijk,hoger,im1,im2,im3,im4,im5,kaart,fbNa,plan,planVandaag,fb,wegC,td3,td4,okNa4,h70,h95,gratis,na1,tekst,nog,naar,na3,k2:k2?k2.textContent:'',mr,l1nr:l1.i+1,l1naam:l1.naam};
   });
   ok(!r.na1,'na 1 keer niet gehaald nog geen noodrem');
   ok(new RegExp('Eerst les '+r.l1nr).test(r.tekst)&&r.nog,'na 2 keer: eerst de vorige gehaalde les, "Les opnieuw" blijft');
@@ -58,6 +67,10 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
   ok(r.fbNa,'na het oefenen verdwijnt het plan, de toetsen van vandaag blijven');
   ok(/Op weg naar (diploma|certificaat) C/.test(r.wegC)&&/tussendoel: <b>140<\/b>/.test(r.wegC),'route naar C met tussendoel 140 bij record 131');
   ok(!r.im1&&r.im2&&r.im3&&r.im4&&r.im5,'instaptoets opnieuw: 1x per maand, meteen na omhoog, ouder of zonder account altijd ('+[r.im1,r.im2,r.im3,r.im4,r.im5]+')');
+  ok(/Kijkvraag/.test(r.kvTekst)&&/Waar liggen je duimen/.test(r.kvTekst),'kijkvraag na het filmpje');
+  ok(/Het goede antwoord is: Op de spatiebalk/.test(r.kvTerug)&&/Kijk terug vanaf 0:34/.test(r.kvTerug),'fout: goed antwoord en terugkijken vanaf 0:34');
+  ok(r.kvEen,'maar één kijkvraag per keer');
+  ok(/Bekijk de uitleg nog eens/.test(r.fh1)&&r.fh2==='','filmpje als hulp hoogstens 1x per dag');
   ok(r.gelijk,'opnieuw zonder hoger niveau: niveau blijft gelijk, niets zakt');
   ok(r.hoger,'opnieuw met hoger niveau: niveau omhoog en meteen weer mogen');
   ok(/Dat kan weer vanaf/.test(r.kaart)&&!/instapOpnieuw"/.test(r.kaart),'kaart zegt wanneer het weer kan');

@@ -203,3 +203,9 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 
 - Op dezelfde manier als in de andere vakken kan een kind de instaptoets opnieuw doen via Account. Met een account (gezin of school) kan dat één keer per maand. Ging het niveau de vorige keer omhoog, dan mag het meteen weer. Een ouder kan het eerder toestaan; dat tijdstip (instapVrij) schrijft alleen de server. Zonder account kan het altijd.
 - Het niveau gaat er nooit door omlaag. Haalt het kind geen hoger niveau, dan staat er "Je niveau blijft gelijk" en verandert er niets aan de lessen.
+
+## Kijkvraag na het uitlegfilmpje (29-12)
+
+- Zoals in de andere vakken komt er, als een uitlegfilmpje in de les helemaal is bekeken, één kijkvraag over wat er te zien was. De vragen staan in films.json van de uitlegfilmpjes. Bij een fout antwoord ziet het kind het goede antwoord en een knop "Kijk terug vanaf m:ss". Vragen vlak na een filmpje helpen beter onthouden (Szpunar, Khan en Schacter 2013).
+- Lukt een les met een filmpje niet, dan staat het filmpje op de uitslag achter de knop "Bekijk de uitleg nog eens", hoogstens één keer per dag per filmpje. Eerst zelf opnieuw proberen werkt beter dan opnieuw kijken (Roediger en Karpicke 2006).
+- Het antwoord op de kijkvraag blijft op het apparaat en gaat niet naar de server. Typen doet niet mee aan de meting met twee groepen.

@@ -533,3 +533,6 @@ video:focus-visible{outline:3px solid #17213C;outline-offset:3px}
 .filmtegel{cursor:default}
 .filmtegel .filmvideo{border-radius:0}
 .filmtegel span{padding:8px 10px}
+
+/* kijkvraag na het uitlegfilmpje (29-12) */
+.kijkvraag{margin-top:12px;text-align:left}.kijkvraag .kvvraag{font-weight:600;margin:4px 0 8px}.kvopties{display:flex;flex-direction:column;gap:6px}.kvoptie{text-align:left;justify-content:flex-start}.kvoptie.kvgoed{outline:2px solid var(--goed)}.kvoptie.kvfout{outline:2px solid var(--fout)}.kvfb p{margin:8px 0 0}.filmhulp{margin:10px 0}.filmhulp summary{list-style:none;cursor:pointer;display:inline-block}.filmhulp summary::-webkit-details-marker{display:none}.filmhulp[open] summary{margin-bottom:8px}

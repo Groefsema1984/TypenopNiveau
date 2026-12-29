@@ -1,4 +1,4 @@
-const BOUW = 'a4d229929e';
+const BOUW = 'ffe4038791';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1926,6 +1926,54 @@ function filmSluit() {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('filmLaag')) { e.preventDefault(); filmSluit(); } }, true);
 
+// ===== Kijkvraag na het filmpje (Sander 29-12, "Ja, alle drie"; zoals src/kijkvraag.js in de motorvakken) =====
+// Is een filmpje uitgekeken en heeft het vragen (films.json, veld vragen: 'vraag|goed|fout[|fout[|fout]]|seconde|uitleg'),
+// dan volgt één vraag over wat er te zien was. Bij een fout: een knop om terug te kijken vanaf die seconde.
+// Vragen vlak na een filmpje helpen beter onthouden en minder wegdromen (Szpunar, Khan en Schacter 2013).
+// Wat het kind antwoordt, blijft op dit apparaat; er gaat niets naar de server.
+function kvLees(s) {
+  const p = String(s == null ? '' : s).split('|').map(x => x.trim()), n = p.length;
+  if (n < 5 || n > 7 || !p[0] || !p[1]) return null;
+  const sec = Number(p[n - 2]), fout = p.slice(2, n - 2).filter(Boolean);
+  if (!fout.length || fout.length !== n - 4 || !(sec >= 0) || fout.includes(p[1])) return null;
+  return { vraag: p[0], goed: p[1], fout, sec: Math.floor(sec), uitleg: p[n - 1] };
+}
+const kvVragen = f => (f && Array.isArray(f.vragen) ? f.vragen : []).map(kvLees).filter(Boolean);
+const kvTijd = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+// om de beurt (per filmpje op dit apparaat geteld), zodat opnieuw kijken een andere vraag geeft als er meer zijn
+function kvKies(f) {
+  const l = kvVragen(f); if (!l.length) return null;
+  const d = filmLocal(), k = (d.kv && d.kv[f.id]) || 0; d.kv = Object.assign({}, d.kv, { [f.id]: k + 1 });
+  try { localStorage.setItem(FILM_SLEUTEL, JSON.stringify(d)); } catch (e) { }
+  return l[k % l.length];
+}
+document.addEventListener('ended', e => {
+  const v = e.target; if (!v || !v.dataset || !v.dataset.uitleg) return;
+  const plek = v.closest('.filmbeeld'); if (!plek || plek.querySelector('.kijkvraag')) return;
+  const f = FILMS && FILMS.perId[v.dataset.uitleg], q = f && kvKies(f); if (!q) return;
+  const mix = [q.goed, ...q.fout].map(t => [Math.random(), t]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const blok = document.createElement('div'); blok.className = 'kijkvraag'; blok.setAttribute('role', 'group'); blok.setAttribute('aria-label', 'Kijkvraag');
+  blok.innerHTML = '<span class="eyebrow">Kijkvraag</span><p class="kvvraag">' + esc(q.vraag) + '</p><div class="kvopties">' + mix.map((t, i) => '<button class="knop zacht klein kvoptie" type="button" data-kv="' + i + '"><b>' + 'ABCD'[i] + '</b> ' + esc(t) + '</button>').join('') + '</div><div class="kvfb" aria-live="polite"></div>';
+  plek.appendChild(blok);
+  blok.querySelectorAll('.kvoptie').forEach(b => b.onclick = () => {
+    if (blok.dataset.klaar) return; blok.dataset.klaar = '1';
+    const t = mix[+b.dataset.kv], goed = t === q.goed;
+    blok.querySelectorAll('.kvoptie').forEach(k => { k.disabled = true; if (mix[+k.dataset.kv] === q.goed) k.classList.add('kvgoed'); else if (k === b) k.classList.add('kvfout'); });
+    const fb = blok.querySelector('.kvfb');
+    fb.innerHTML = goed ? '<p><b>Goed gezien!</b> ' + esc(q.uitleg) + '</p>' : '<p><b>Het goede antwoord is: ' + esc(q.goed) + '.</b> ' + esc(q.uitleg) + '</p><p><button class="knop zacht klein kvterug" type="button">Kijk terug vanaf ' + kvTijd(q.sec) + '</button></p>';
+    const tr = fb.querySelector('.kvterug'); if (tr) tr.onclick = () => { try { v.currentTime = q.sec; v.play(); } catch (y) { } };
+  });
+  try { blok.querySelector('.kvoptie').focus({ preventScroll: true }); } catch (x) { }
+}, true);
+// Herhaling: lukt een les met een filmpje niet, dan staat het filmpje als hulp achter een knop op de uitslag (hoogstens 1x per dag per filmpje).
+// Eerst zelf opnieuw proberen werkt beter dan opnieuw kijken (Roediger en Karpicke 2006); daarom geen filmpje bij de les zelf opnieuw.
+function filmHulpHtml(id) {
+  const f = FILMS && FILMS.perLes[id]; if (!f) return '';
+  const d = filmLocal(), v = vandaag(); if (d.hulp && d.hulp[f.id] === v) return '';
+  d.hulp = Object.assign({}, d.hulp, { [f.id]: v }); try { localStorage.setItem(FILM_SLEUTEL, JSON.stringify(d)); } catch (e) { }
+  return '<details class="filmhulp"><summary class="knop zacht klein">Bekijk de uitleg nog eens</summary><div class="filmbeeld">' + filmVideo(f) + '</div></details>';
+}
+
 // ===== Zelfcheck: open opdracht zelf nakijken (gedeeld bestand, in elk vak gelijk) =====
 // Regel (Sander 12-12): open schrijf-, spreek- en uitlegopdrachten blijven. De app geeft een gratis check
 // (kernwoorden, lengte, checklist) en een kort advies. Het telt NOOIT mee voor het niveau.
@@ -2618,7 +2666,7 @@ function lesEinde(id, r) {
   app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (uit.gehaald ? 'gehaald' : '') + '"><span class="eyebrow">Les ' + (l.i + 1) + ' · ' + esc(l.naam) + '</span><h1>' + (uit.gehaald ? 'Les gehaald!' : td && td.gehaald ? 'Tussendoel gehaald!' : bijna ? 'Bijna!' : 'Nog niet gehaald') + '</h1>' + (uit.gehaald ? drieSterren(uit.st) : '') +
     '<div class="cijfers">' + (l.sneltoets ? '' : '<div><b>' + r.apm + '</b><span>aanslagen per minuut' + wpmZin(r.apm) + '</span></div>') + '<div><b>' + r.nk + '%</b><span>goed</span></div></div>' +
     (td ? td.html : '') + (rem ? rem.html : reden ? '<p>' + esc(reden) + '</p>' : '<p class="zacht">' + (uit.st < 3 ? (l.sneltoets ? 'Alles in één keer goed geeft drie sterren.' : leesSteun() ? 'Drie sterren? Typ 98% goed.' : 'Drie sterren? Typ 98% goed en ' + Math.round(l.doel * 1.3) + ' aanslagen per minuut.') : 'Perfect, drie sterren!') + '</p>') +
-    (l.sneltoets ? '' : lastigHtml(r)) + (l.sneltoets ? '' : kijkHtml(r)) + '<div class="rij" style="justify-content:center">' + (uit.gehaald && vl ? '<button class="knop oranje groot" id="volg">Naar les ' + (vl.i + 1) + '</button>' : '') + (rem ? rem.knop : '') + '<button class="knop ' + (uit.gehaald || rem ? 'zacht' : 'oranje groot') + '" id="nog">Les opnieuw</button><button class="knop zacht" id="thuis">Naar het overzicht</button></div></div></div>';
+    (l.sneltoets ? '' : lastigHtml(r)) + (l.sneltoets ? '' : kijkHtml(r)) + (uit.gehaald ? '' : filmHulpHtml(id)) + '<div class="rij" style="justify-content:center">' + (uit.gehaald && vl ? '<button class="knop oranje groot" id="volg">Naar les ' + (vl.i + 1) + '</button>' : '') + (rem ? rem.knop : '') + '<button class="knop ' + (uit.gehaald || rem ? 'zacht' : 'oranje groot') + '" id="nog">Les opnieuw</button><button class="knop zacht" id="thuis">Naar het overzicht</button></div></div></div>';
   if (uit.gehaald) { piep('goed'); zeg(uit.nieuw ? 'Les gehaald. Goed gedaan!' : 'Goed gedaan!'); }
   const v = $('#volg'); if (v) v.onclick = () => go('les', vl.id);
   $('#nog').onclick = () => go('les', id); $('#thuis').onclick = () => go('home');

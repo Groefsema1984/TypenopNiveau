@@ -68,3 +68,51 @@ function filmSluit() {
   if (SCHERM === 'les' && LES_NU) go('les', LES_NU);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('filmLaag')) { e.preventDefault(); filmSluit(); } }, true);
+
+// ===== Kijkvraag na het filmpje (Sander 29-12, "Ja, alle drie"; zoals src/kijkvraag.js in de motorvakken) =====
+// Is een filmpje uitgekeken en heeft het vragen (films.json, veld vragen: 'vraag|goed|fout[|fout[|fout]]|seconde|uitleg'),
+// dan volgt één vraag over wat er te zien was. Bij een fout: een knop om terug te kijken vanaf die seconde.
+// Vragen vlak na een filmpje helpen beter onthouden en minder wegdromen (Szpunar, Khan en Schacter 2013).
+// Wat het kind antwoordt, blijft op dit apparaat; er gaat niets naar de server.
+function kvLees(s) {
+  const p = String(s == null ? '' : s).split('|').map(x => x.trim()), n = p.length;
+  if (n < 5 || n > 7 || !p[0] || !p[1]) return null;
+  const sec = Number(p[n - 2]), fout = p.slice(2, n - 2).filter(Boolean);
+  if (!fout.length || fout.length !== n - 4 || !(sec >= 0) || fout.includes(p[1])) return null;
+  return { vraag: p[0], goed: p[1], fout, sec: Math.floor(sec), uitleg: p[n - 1] };
+}
+const kvVragen = f => (f && Array.isArray(f.vragen) ? f.vragen : []).map(kvLees).filter(Boolean);
+const kvTijd = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+// om de beurt (per filmpje op dit apparaat geteld), zodat opnieuw kijken een andere vraag geeft als er meer zijn
+function kvKies(f) {
+  const l = kvVragen(f); if (!l.length) return null;
+  const d = filmLocal(), k = (d.kv && d.kv[f.id]) || 0; d.kv = Object.assign({}, d.kv, { [f.id]: k + 1 });
+  try { localStorage.setItem(FILM_SLEUTEL, JSON.stringify(d)); } catch (e) { }
+  return l[k % l.length];
+}
+document.addEventListener('ended', e => {
+  const v = e.target; if (!v || !v.dataset || !v.dataset.uitleg) return;
+  const plek = v.closest('.filmbeeld'); if (!plek || plek.querySelector('.kijkvraag')) return;
+  const f = FILMS && FILMS.perId[v.dataset.uitleg], q = f && kvKies(f); if (!q) return;
+  const mix = [q.goed, ...q.fout].map(t => [Math.random(), t]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const blok = document.createElement('div'); blok.className = 'kijkvraag'; blok.setAttribute('role', 'group'); blok.setAttribute('aria-label', 'Kijkvraag');
+  blok.innerHTML = '<span class="eyebrow">Kijkvraag</span><p class="kvvraag">' + esc(q.vraag) + '</p><div class="kvopties">' + mix.map((t, i) => '<button class="knop zacht klein kvoptie" type="button" data-kv="' + i + '"><b>' + 'ABCD'[i] + '</b> ' + esc(t) + '</button>').join('') + '</div><div class="kvfb" aria-live="polite"></div>';
+  plek.appendChild(blok);
+  blok.querySelectorAll('.kvoptie').forEach(b => b.onclick = () => {
+    if (blok.dataset.klaar) return; blok.dataset.klaar = '1';
+    const t = mix[+b.dataset.kv], goed = t === q.goed;
+    blok.querySelectorAll('.kvoptie').forEach(k => { k.disabled = true; if (mix[+k.dataset.kv] === q.goed) k.classList.add('kvgoed'); else if (k === b) k.classList.add('kvfout'); });
+    const fb = blok.querySelector('.kvfb');
+    fb.innerHTML = goed ? '<p><b>Goed gezien!</b> ' + esc(q.uitleg) + '</p>' : '<p><b>Het goede antwoord is: ' + esc(q.goed) + '.</b> ' + esc(q.uitleg) + '</p><p><button class="knop zacht klein kvterug" type="button">Kijk terug vanaf ' + kvTijd(q.sec) + '</button></p>';
+    const tr = fb.querySelector('.kvterug'); if (tr) tr.onclick = () => { try { v.currentTime = q.sec; v.play(); } catch (y) { } };
+  });
+  try { blok.querySelector('.kvoptie').focus({ preventScroll: true }); } catch (x) { }
+}, true);
+// Herhaling: lukt een les met een filmpje niet, dan staat het filmpje als hulp achter een knop op de uitslag (hoogstens 1x per dag per filmpje).
+// Eerst zelf opnieuw proberen werkt beter dan opnieuw kijken (Roediger en Karpicke 2006); daarom geen filmpje bij de les zelf opnieuw.
+function filmHulpHtml(id) {
+  const f = FILMS && FILMS.perLes[id]; if (!f) return '';
+  const d = filmLocal(), v = vandaag(); if (d.hulp && d.hulp[f.id] === v) return '';
+  d.hulp = Object.assign({}, d.hulp, { [f.id]: v }); try { localStorage.setItem(FILM_SLEUTEL, JSON.stringify(d)); } catch (e) { }
+  return '<details class="filmhulp"><summary class="knop zacht klein">Bekijk de uitleg nog eens</summary><div class="filmbeeld">' + filmVideo(f) + '</div></details>';
+}

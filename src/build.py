@@ -14,8 +14,8 @@ assert naam in out
 # Beveiligingsregel (CSP): alleen eigen scripts plus het ene opstartscript (via zijn hash), verbinding alleen met de eigen server
 m = re.search(r'<script>(.*?)</script>', out, re.S)
 h = base64.b64encode(hashlib.sha256(m.group(1).encode('utf-8')).digest()).decode()
-csp = ("default-src 'self'; script-src 'self' 'sha256-%s'; connect-src 'self' https://pgdnappzbdlukhtjpkhk.supabase.co https://op-niveau.nl; "
-       "img-src 'self' data: blob: https://op-niveau.nl; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob: data: https://pgdnappzbdlukhtjpkhk.supabase.co https://op-niveau.nl; "
+csp = ("default-src 'self'; script-src 'self' 'sha256-%s'; connect-src 'self' https://pgdnappzbdlukhtjpkhk.supabase.co https://op-niveau.nl https://media.op-niveau.nl; "
+       "img-src 'self' data: blob: https://op-niveau.nl https://media.op-niveau.nl; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob: data: https://pgdnappzbdlukhtjpkhk.supabase.co https://op-niveau.nl https://media.op-niveau.nl; "
        "manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'") % h
 out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="%s">' % csp, 1)
 assert 'Content-Security-Policy' in out

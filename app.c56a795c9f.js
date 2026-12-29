@@ -1,4 +1,4 @@
-const BOUW = 'ffe4038791';
+const BOUW = 'c56a795c9f';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1856,12 +1856,12 @@ function schVakken(vak) {
 }
 
 // ===== Uitlegfilmpjes (14-12, samen met 17 Uitlegfilmpjes) =====
-// De filmpjes staan op op-niveau.nl/uitleg/films (één plek voor alle vakken): films.json geeft {id,vak,groep,titel},
+// De filmpjes staan op media.op-niveau.nl/uitleg/films (eigen media-site sinds 29-12, één plek voor alle vakken): films.json geeft {id,vak,groep,titel},
 // koppeling.json per vak: film-id -> lijst les-id's (Typen: ty5-thuisrij = l1-l6, ty6-bovenrij = l7-l12).
 // Lukt het laden niet of zijn er nog geen Typen-films, dan toont de app niets. Nooit verplicht.
 // Wat het kind bekeken heeft, blijft alleen op dit apparaat (localStorage, nooit naar de server).
 // Bij de eerste les van een blok: "Bekijk eerst de uitleg"; bij de andere lessen een kleine link; op het overzicht een lijst.
-const FILM_BASIS = 'https://op-niveau.nl/uitleg/films/', FILM_VAK = 'typen', FILM_SLEUTEL = 'opn-films-typen';
+const FILM_BASIS = 'https://media.op-niveau.nl/uitleg/films/', FILM_VAK = 'typen', FILM_SLEUTEL = 'opn-films-typen';
 let FILMS = null;   // null = nog niet geladen, false = niet beschikbaar, anders {lijst, perLes, perId}
 function filmsLaden() {
   if (FILMS !== null || filmsLaden.bezig || typeof fetch !== 'function') return; filmsLaden.bezig = true;

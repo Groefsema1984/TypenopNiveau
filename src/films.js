@@ -1,10 +1,10 @@
 // ===== Uitlegfilmpjes (14-12, samen met 17 Uitlegfilmpjes) =====
-// De filmpjes staan op op-niveau.nl/uitleg/films (één plek voor alle vakken): films.json geeft {id,vak,groep,titel},
+// De filmpjes staan op media.op-niveau.nl/uitleg/films (eigen media-site sinds 29-12, één plek voor alle vakken): films.json geeft {id,vak,groep,titel},
 // koppeling.json per vak: film-id -> lijst les-id's (Typen: ty5-thuisrij = l1-l6, ty6-bovenrij = l7-l12).
 // Lukt het laden niet of zijn er nog geen Typen-films, dan toont de app niets. Nooit verplicht.
 // Wat het kind bekeken heeft, blijft alleen op dit apparaat (localStorage, nooit naar de server).
 // Bij de eerste les van een blok: "Bekijk eerst de uitleg"; bij de andere lessen een kleine link; op het overzicht een lijst.
-const FILM_BASIS = 'https://op-niveau.nl/uitleg/films/', FILM_VAK = 'typen', FILM_SLEUTEL = 'opn-films-typen';
+const FILM_BASIS = 'https://media.op-niveau.nl/uitleg/films/', FILM_VAK = 'typen', FILM_SLEUTEL = 'opn-films-typen';
 let FILMS = null;   // null = nog niet geladen, false = niet beschikbaar, anders {lijst, perLes, perId}
 function filmsLaden() {
   if (FILMS !== null || filmsLaden.bezig || typeof fetch !== 'function') return; filmsLaden.bezig = true;

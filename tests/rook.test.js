@@ -490,13 +490,13 @@ async function typAlles(p) {
       p.on('pageerror', e => fouten.push('films: ' + e.message));
       await p.addInitScript(() => { window.GEZIN_URL = ''; });
       const cors = { 'access-control-allow-origin': '*' };
-      await p.route('https://op-niveau.nl/uitleg/films/films.json', r => r.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify([{ id: 'ty5-thuisrij', vak: 'typen', groep: 5, titel: 'De thuisrij' }, { id: 'ty6-bovenrij', vak: 'typen', groep: 5, titel: 'De bovenste rij' }, { id: 'r3-x', vak: 'rekenen', groep: 3, titel: 'Rekenen' }]) }));
-      await p.route('https://op-niveau.nl/uitleg/films/koppeling.json', r => r.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify({ typen: { 'ty5-thuisrij': ['l1', 'l2', 'l3', 'l4', 'l5', 'l6'], 'ty6-bovenrij': ['l7', 'l8', 'l9', 'l10', 'l11', 'l12'] } }) }));
+      await p.route('https://media.op-niveau.nl/uitleg/films/films.json', r => r.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify([{ id: 'ty5-thuisrij', vak: 'typen', groep: 5, titel: 'De thuisrij' }, { id: 'ty6-bovenrij', vak: 'typen', groep: 5, titel: 'De bovenste rij' }, { id: 'r3-x', vak: 'rekenen', groep: 3, titel: 'Rekenen' }]) }));
+      await p.route('https://media.op-niveau.nl/uitleg/films/koppeling.json', r => r.fulfill({ headers: cors, contentType: 'application/json', body: JSON.stringify({ typen: { 'ty5-thuisrij': ['l1', 'l2', 'l3', 'l4', 'l5', 'l6'], 'ty6-bovenrij': ['l7', 'l8', 'l9', 'l10', 'l11', 'l12'] } }) }));
       await p.route(/op-niveau\.nl\/uitleg\/films\/typen\//, r => r.fulfill({ headers: cors, status: 200, body: '' }));
       await p.goto('http://127.0.0.1:' + POORT + '/'); await wacht(300);
       await p.click('#vpBegin'); await wacht(100); await p.click('#ok'); await wacht(150);
       await p.evaluate(() => { S.open = true; go('les', 'l1'); }); await wacht(400);
-      const groot = await p.$('.filmkaart video[data-uitleg="ty5-thuisrij"][poster] source[src="https://op-niveau.nl/uitleg/films/typen/ty5-thuisrij.mp4"]');
+      const groot = await p.$('.filmkaart video[data-uitleg="ty5-thuisrij"][poster] source[src="https://media.op-niveau.nl/uitleg/films/typen/ty5-thuisrij.mp4"]');
       if (!groot) throw new Error('films: les 1 mist het filmpje als beeld');
       if (await p.$('.filmkaart button')) throw new Error('films: les 1 hoort geen knop meer te hebben');
       await p.evaluate(() => document.querySelector('.filmkaart video').dispatchEvent(new Event('play'))); await wacht(50);

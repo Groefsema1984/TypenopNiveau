@@ -85,6 +85,22 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
   const e0=fe.fout[0]||{};
   ok(e0.domein==='A'&&['Middelste rij (thuisrij)','Hoofdletters'].includes(e0.type)&&e0.misc,'fout-event met domein, type en foutsoort ('+JSON.stringify(e0)+')');
   ok(!Object.keys(e0).some(k=>!['eid','tijd','t','domein','type','misc'].includes(k))&&!/fEf|"f"|"d"|"e"/.test(JSON.stringify(e0)),'geen getypte of voorgedane tekst in het event');
+  // kwaliteitscontrole 1-1-2027: Enter sluit eerst de pauzemelding en start niet de volgende stap; instaptoets hervat na herladen
+  { const r2=await p.evaluate(()=>{ S.master=true; go('home'); const d=document.createElement('div'); d.id='typ'; document.getElementById('app').appendChild(d);
+      let verder=0; tussenstand({apm:80,nk:96},()=>verder++,()=>{}); PAUZE.gemeld=false; PAUZE.laatst=Date.now(); PAUZE.start=Date.now()-21*60000; pauzeCheck(0); return new Promise(res=>setTimeout(()=>{
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'})); const open=!!document.querySelector('.feest.pauze'); res({verder,open}); },400)); });
+    ok(r2.verder===0&&r2.open,'Enter bij de pauzemelding start niet de volgende stap'); }
+  { await p.evaluate(()=>{ localStorage.setItem('typen-instapplek', JSON.stringify({k:2,gehaald:2,t:Date.now()})); S.instap=null; go('instap'); });
+    ok(!!(await p.$('#inVerder')) && /stukje 3/.test(await p.textContent('#inVerder')),'instaptoets: verder bij het stukje waar je was');
+    await p.click('#inVerder'); await p.waitForTimeout(200); ok(/stukje 3 van/.test(await p.textContent('#app')),'instaptoets hervat bij stukje 3'); await p.evaluate(()=>{ stopTyp(); localStorage.removeItem('typen-instapplek'); }); }
+  // kwaliteitscontrole 1-1-2027: Terug of een menuknop in de gratis proefles (startscherm/app) geeft een uitweg, niet dezelfde les opnieuw
+  { const c2=await b.newContext(); await c2.route(/supabase|google|unsplash|op-niveau\.nl/,r=>r.abort()); const q=await c2.newPage(); q.on('pageerror',e=>errs.push(e.message));
+    await q.addInitScript(()=>{ window.GEZIN_URL=''; }); await q.goto(URL+'?schil=1&test=1'); await q.waitForTimeout(1000);
+    const s1=await q.evaluate(()=>SCHERM); await q.click('[data-terug]'); await q.waitForTimeout(300);
+    const t1=await q.textContent('#app'), h=await q.getAttribute('#opnStopJa','href');
+    ok(s1==='les'&&/Wil je stoppen met de proefles\?/.test(t1)&&/op-niveau\.nl\/app\//.test(h||''),'Terug in de proefles vraagt of je wilt stoppen, met een knop naar alle vakken');
+    await q.click('#opnStopNee'); await q.waitForTimeout(300); ok(await q.evaluate(()=>SCHERM==='les'&&!!document.querySelector('[data-terug]')),'Nee, ga verder: terug in de proefles');
+    await c2.close(); }
   // voorleesopnames straks van stem.op-niveau.nl en stem2.op-niveau.nl (thread 20, Rekenen PR 372): die moeten in media-src staan
   const csp=await p.evaluate(()=>{ const m=document.querySelector('meta[http-equiv="Content-Security-Policy"]'); return ((m&&m.content||'').match(/media-src[^;]*/)||[''])[0]; });
   ok(/https:\/\/stem\.op-niveau\.nl/.test(csp)&&/https:\/\/stem2\.op-niveau\.nl/.test(csp),'media-src laat stem.op-niveau.nl en stem2.op-niveau.nl toe');

@@ -152,6 +152,8 @@ function past(s, set) { for (const c of s) if (!set.has(c)) return false; return
 function woordenMet(set) { return WOORDEN.filter(w => past(w, set)); }
 // zinnen aangepast aan wat je kent: zonder Shift alles klein, onbekende leestekens weg
 function zinVoor(z, set) {
+  // met hoofdletters zijn het echte zinnen: dan alleen zinnen waarvan je alle leestekens al kent (anders "Saras" of een vraag zonder vraagteken; kwaliteitscontrole 1-1-2027)
+  if (heeftShift(set) && /[.,?!:;'"\-()]/.test(z) && [...z].some(c => /[.,?!:;'"\-()]/.test(c) && !set.has(c))) return null;
   let s = heeftShift(set) ? z : z.toLowerCase();
   s = s.replace(/[.,?!:;'"\-()]/g, c => set.has(c) ? c : '').replace(/\s+/g, ' ').trim();
   return past(s, set) && s.length > 6 ? s : null;
@@ -167,6 +169,7 @@ function inRonde(f, set) { const oud = RONDE; RONDE = set || RONDE || new Set();
 // zinnen zonder tweelingen: twee bronzinnen die na aanpassen gelijk worden, tellen als één
 function vrijeZinnen(zs) { const gezien = new Set(); return zs.filter(z => { const k = zinSleutel(z); if (gezien.has(k) || !rondeVrij(z)) return false; gezien.add(k); return true; }); }
 // oefenrij met losse letters, zoals "fff jjj fjf jfj"
+const SCHELD = /kak|kut|lul|pik|sex|seks|neuk|fuck|shit|hoer|poep|pies/i;
 function drill(tekens, lengte) {
   const t = [...tekens].filter(c => c !== ' ' && c !== '\n'); if (!t.length) return '';
   const delen = [];
@@ -174,6 +177,7 @@ function drill(tekens, lengte) {
   while (delen.join(' ').length < lengte) {
     const n = 2 + Math.floor(Math.random() * 3); let w = '';
     for (let i = 0; i < n; i++) w += kies(t);
+    if (SCHELD.test(w)) continue;   // geen scheldwoorden in losse letters
     delen.push(w);
   }
   return delen.join(' ').slice(0, lengte).trim();
@@ -222,7 +226,7 @@ function lesStappenRonde(id, f) {
     { soort: 'toets', titel: 'Lestoets', tekst: drill(l.nieuw, 40) }];
   if (l.sneltoets) return [{ soort: 'sneltoets', titel: 'Sneltoetsen', items: schud(SNELTOETSEN) }];
   if (nieuw.length) {
-    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, n(50, 40)) });
+    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, Math.max(n(50, 40), nieuw.length * 4)) });   // elke nieuwe toets komt aan bod (kwaliteitscontrole 1-1-2027)
     if (nieuw.length > 2) st.push({ soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, n(60)) });
   }
   if (l.nv <= 3) {
@@ -232,12 +236,12 @@ function lesStappenRonde(id, f) {
     // adaptief: oude toetsen die voor dit kind nog lastig zijn komen in elke les terug
     const oud = [...set].filter(c => /[a-z;,.\/]/.test(c) && !nieuw.includes(c) && S.k[c] && S.k[c].g + S.k[c].f >= 5 && lastig(c) > 1.2);
     if (oud.length) { const zw = oud.sort((a, b) => lastig(b) - lastig(a)).slice(0, 3); st.push({ soort: 'typ', titel: 'Jouw lastige toetsen', tekst: ws.length >= 6 ? mix(set, zw, n(60)) : drill(zw, n(50)) }); }
-    st.push({ soort: 'toets', titel: 'Lestoets', tekst: ws.length >= 6 ? mix(set, nieuw, 90) : drill([...set], 80) });
+    st.push({ soort: 'toets', titel: 'Lestoets', tekst: vulNieuw(ws.length >= 6 ? mix(set, nieuw, 90) : drill([...set], 80), nieuw, set) });
   } else if (l.nv === 4 || l.nv === 5) {
     if (l.nv === 5 && nieuw.length) st.push({ soort: 'typ', titel: 'Getallen', tekst: getallen(nieuw, n(60)) });
     if (l.id === 'l19' || l.id === 'l20') st.push({ soort: 'typ', titel: 'Namen en woorden', tekst: hoofdWoorden(nieuw, n(70)) });
     st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenNadruk(set, nieuw, n(110)) });
-    st.push({ soort: 'toets', titel: 'Lestoets', tekst: zinnenNadruk(set, nieuw, 130) });
+    st.push({ soort: 'toets', titel: 'Lestoets', tekst: vulNieuw(zinnenNadruk(set, nieuw, 130), nieuw, set) });
   } else if (l.id === 'l29') {
     const v = schud(VAAK);
     st.push({ soort: 'typ', titel: 'Korte woorden', tekst: v.slice(0, 25).join(' ') });
@@ -262,6 +266,7 @@ function lesStappenRonde(id, f) {
     if (l.id === 'l31') { st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenTekst(set, 160) }); st.push({ soort: 'toets', titel: 'Lestoets', tekst: zinnenTekst(set, 200) }); }
     else { const t = schud(TEKSTEN.filter(x => x.nv <= nv && rondeVrij(x.tekst) && (l.id !== 'l37' || x.nv >= 6) && (!x.vo || (typeof isVO === 'function' && isVO())))); st.push({ soort: 'typ', titel: t[0].titel, tekst: t[0].tekst }); st.push({ soort: 'toets', titel: 'Lestoets: ' + t[1].titel, tekst: t[1].tekst }); }
   }
+  for (const s of st) if (s.soort === 'toets' && s.tekst) s.tekst = vulNieuw(s.tekst, nieuw, set);   // elke lestoets toetst de nieuwe toetsen
   return st;
 }
 function getallen(nieuw, lengte) {
@@ -271,8 +276,18 @@ function getallen(nieuw, lengte) {
 }
 function hoofdWoorden(nieuw, lengte) {
   const ws = NAMEN.filter(w => nieuw.includes(w[0])); const uit = []; let n = 0;
-  while (n < lengte && ws.length) { const w = kies(ws); uit.push(w); n += w.length + 1; }
+  for (const w of schud(ws)) { if (n >= lengte) break; uit.push(w); n += w.length + 1; }   // elke naam hooguit één keer
   return uit.join(' ');
+}
+// lestoets toetst altijd de nieuwe toetsen (kwaliteitscontrole 1-1-2027): ontbreekt een nieuw teken, dan komt er een kort rijtje bij
+function vulNieuw(t, nieuw, set) {
+  const mist = [...new Set([...(nieuw || '')])].filter(c => c !== ' ' && c !== '\n' && !t.includes(c)); if (!mist.length) return t;
+  const al = new Set(t.split(' ')), erbij = [];
+  for (const c of mist) {   // liefst echte woorden met die toets, anders het teken drie keer; nooit een woord dubbel
+    const ws = set ? schud(woordenMet(set).filter(w => w.includes(c) && !al.has(w))).slice(0, 2) : [];
+    for (const w of (ws.length ? ws : [c.repeat(3)])) if (!al.has(w)) { al.add(w); erbij.push(w); }
+  }
+  return t + ' ' + erbij.join(' ');
 }
 function zinnenNadruk(set, nieuw, lengte) {
   const zs = zinnenMet(set); const met = zs.filter(z => nieuw.some(c => z.includes(c)));

@@ -38,7 +38,9 @@ function ntTekstRonde(nv) {
   const set = bekend(NIVEAUTOETS[nv].na);
   if (nv <= 3) return mix(set, '', 120) + (zinnenMet(set).length >= 3 ? ' ' + zinnenTekst(set, 60) : '');
   if (nv === 6) return tekstVoor(6).tekst;
-  return zinnenTekst(set, 180);
+  // de toets van een niveau toetst ook de nieuwe tekens van dat niveau (kwaliteitscontrole 1-1-2027: niveau 5 had vaak geen cijfer)
+  const nieuw = [...new Set(lessenVan(nv).filter(l => !l.sneltoets).flatMap(l => [...l.nieuw]))].filter(c => set.has(c));
+  return vulNieuw(zinnenTekst(set, 180), nieuw, set);
 }
 function ntResultaat(nv, r) {
   const t = NIVEAUTOETS[nv], o = S.nt[nv] || (S.nt[nv] = { ok: false, apm: 0, nk: 0, n: 0 });
@@ -84,13 +86,6 @@ function haasTekst() {
   let s = ''; for (const w of ws) { if (s.length >= 120) break; s += (s ? ' ' : '') + w; } return s;
 }
 
-// ---------- reeks: dagen op rij geoefend ----------
-function reeks() {
-  let n = 0; const d = new Date();
-  if (!S.dag[vandaag(d)]) d.setDate(d.getDate() - 1);
-  while (S.dag[vandaag(d)]) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
 
 // ---------- medailles ----------
 const MEDAILLES = [
@@ -101,11 +96,11 @@ const MEDAILLES = [
   { id: 'shift', po: 'Hoofdletter-meester', vo: 'Hoofdletters en leestekens', uitleg: 'Niveautoets 4 gehaald', ok: () => ntZelf(4) },
   { id: 'cijfers', po: 'Cijferkoning', vo: 'Cijfers', uitleg: 'Niveautoets 5 gehaald', ok: () => ntZelf(5) },
   { id: 'vlot', po: 'Vlotte vingers', vo: 'Vlot typen', uitleg: 'Niveautoets 6 gehaald', ok: () => ntZelf(6) },
-  { id: 'foutloos', po: 'Foutloos!', vo: 'Foutloos', uitleg: FOUTLOOS_DOEL + ' regels achter elkaar zonder één fout', ok: () => (S.foutloos || 0) >= FOUTLOOS_DOEL },
+  { id: 'foutloos', po: 'Foutloos!', vo: 'Foutloos', uitleg: FOUTLOOS_DOEL + ' regels zonder één fout getypt', ok: () => (S.foutloos || 0) >= FOUTLOOS_DOEL },
   { id: 'haas', po: 'Haas verslagen', vo: 'Tempo gehaald', uitleg: 'De snelheidstrainer gewonnen', ok: () => (S.haas || 0) >= 1 },
   { id: 'haas5', po: 'Supersnelle haas', vo: 'Vijf keer tempo gehaald', uitleg: 'Vijf keer de snelheidstrainer gewonnen', ok: () => (S.haas || 0) >= 5 },
-  { id: 'reeks3', po: 'Drie oefendagen', vo: 'Drie oefendagen', uitleg: 'Op drie verschillende dagen geoefend', ok: () => (S.reeksMax || 0) >= 3 || dagenGeoefend() >= 3 },
-  { id: 'reeks7', po: 'Zeven oefendagen', vo: 'Zeven oefendagen', uitleg: 'Op zeven verschillende dagen geoefend', ok: () => (S.reeksMax || 0) >= 7 || dagenGeoefend() >= 7 },
+  { id: 'reeks3', po: 'Drie oefendagen', vo: 'Drie oefendagen', uitleg: 'Op drie verschillende dagen geoefend', ok: () => Object.keys(S.dag || {}).length >= 3 || dagenGeoefend() >= 3 },
+  { id: 'reeks7', po: 'Zeven oefendagen', vo: 'Zeven oefendagen', uitleg: 'Op zeven verschillende dagen geoefend', ok: () => Object.keys(S.dag || {}).length >= 7 || dagenGeoefend() >= 7 },
   { id: 'herhaal', po: 'Niets vergeten', vo: 'Herhaling', uitleg: 'Vijf herhalingsrondes gedaan', ok: () => (S.herhaald || 0) >= 5 },
   { id: 'letters', po: 'Lettermeester', vo: 'Alle letters vlot', uitleg: 'Alle 26 letters minstens 80% vaardig', ok: () => [...'abcdefghijklmnopqrstuvwxyz'].every(t => beheersing(t) >= 80) },
   { id: 'apm100', po: '100 per minuut', vo: '100 aanslagen per minuut', uitleg: '100 aanslagen per minuut in de snelheidstest', ok: () => S.tests.some(x => x.apm >= 100 && x.nk >= 90) },
@@ -121,7 +116,6 @@ const MEDAILLES = [
 function medailleNaam(m) { return isVO() ? m.vo : m.po; }
 // controleer na elke ronde; nieuwe medailles krijgen een melding
 function checkMedailles() {
-  S.reeksMax = Math.max(S.reeksMax || 0, reeks());
   const nieuw = MEDAILLES.filter(m => !S.medailles[m.id] && m.ok());
   for (const m of nieuw) S.medailles[m.id] = Date.now();
   if (nieuw.length) { bewaar(); nieuw.forEach((m, i) => setTimeout(() => { toast(tg('Nieuwe medaille: ', 'Behaald: ') + medailleNaam(m)); piep('ster'); }, 600 + i * 2600)); }

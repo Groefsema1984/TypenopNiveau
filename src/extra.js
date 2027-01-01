@@ -68,16 +68,18 @@ function kijkMeet(T, t, dt) {
   if (dt > kijkGrens(t) && dt < 8000) { T.kijk = (T.kijk || 0) + 1; (T.kijkT || (T.kijkT = [])).push(t); }
 }
 // de laatste tien kijkmeters (alleen getallen), voor het overzicht van de leerkracht
-function kijkBewaar(r) { if (!kijkTelt(r)) return; S.kijkRecent = (S.kijkRecent || []).concat(100 - kijkPct(r)).slice(-10); }
+function kijkBewaar(r) { if (!kijkToon(r)) return; S.kijkRecent = (S.kijkRecent || []).concat(100 - kijkPct(r)).slice(-10); }
+// de kijkmeter meet aarzelingen, geen kijken; bij een laag tempo zegt hij niets (kwaliteitscontrole 1-1-2027)
 const kijkTelt = r => (r.kijkKans || 0) >= 20;
+const kijkToon = r => kijkTelt(r) && (r.apm || 0) >= 60;
 const kijkPct = r => kijkTelt(r) ? Math.round(100 * r.kijk / r.kijkKans) : null;
 const kijkVeel = r => kijkTelt(r) && r.kijk >= 3 && kijkPct(r) >= 8;
 function kijkHtml(r) {
-  if (!kijkTelt(r)) return '';
+  if (!kijkToon(r)) return '';
   const p = kijkPct(r), blind = Math.max(0, 100 - p);
-  const tekst = !r.kijk ? tg('Je twijfelde geen enkele keer. Echt blind typen!', 'Geen enkele aarzeling: echt blind getypt.')
+  const tekst = !r.kijk ? tg('Je typte zonder lange aarzelingen. Goed zo!', 'Geen lange aarzelingen. Goed zo.')
     : kijkVeel(r) ? 'Je twijfelde ' + r.kijk + ' keer bij een toets die je al kent. ' + tg('Keek je even naar je handen? Voel de streepjes op de f en de j.', 'Misschien keek je even naar het toetsenbord. Houd je ogen op het scherm.')
-    : 'Je twijfelde ' + r.kijk + ' keer heel even. Goed zo, je kijkt bijna niet.';
+    : 'Je twijfelde ' + r.kijk + ' keer heel even. Goed zo!';
   return '<div class="kijkmeter"><span class="klein"><b>Kijkmeter</b> · ' + blind + '% zonder twijfelen</span><div class="balk"><i style="width:' + blind + '%;background:' + (kijkVeel(r) ? 'var(--goud)' : 'var(--goed)') + '"></i></div><p class="klein zacht" style="margin:4px 0 0">' + esc(tekst) + '</p></div>';
 }
 // tekst voor de blindronde: de toetsen waarbij je twijfelde
@@ -131,24 +133,36 @@ function schInstap() {
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Instaptoets</span><h1>Wat kun je al?</h1></div></div><div class="kaart"><ul class="tips"><li>Er zijn hoogstens ' + INSTAP_NIVEAUS.length + ' korte stukjes, van de thuisrij tot de cijfers.</li><li>Het toetsenbord op het scherm staat uit. Kijk naar het scherm, niet naar je handen.</li><li>' + (leesSteun() ? 'Typ rustig: alleen nauwkeurig typen telt.' : 'Typ rustig en precies: nauwkeurig telt het zwaarst.') + '</li><li>Na de toets kies je zelf: op jouw niveau verder, of toch bij les 1 beginnen.</li></ul>' +
     '<p style="margin:14px 0 8px"><b>Typ je al met tien vingers, zonder naar je handen te kijken?</b></p><div class="rij"><button class="knop oranje groot" id="inStart">Ja, start de toets</button><button class="knop zacht" id="inNee">Nee, nog niet</button></div>' +
     '<p class="klein zacht" style="margin:10px 0 0">Typ je met een paar vingers? Begin dan bij les 1. Snel typen met twee vingers is lastig af te leren. Met tien vingers word je straks veel sneller.</p></div></div>';
-  knoppenTerug(); $('#inStart').onclick = () => { instapRonde(); instapStap(0, 0); };
+  knoppenTerug(); $('#inStart').onclick = () => { instapPlekWeg(); instapRonde(); instapStap(0, 0); };
+  const plek = instapPlek();
+  if (plek) { $('#inStart').insertAdjacentHTML('beforebegin', '<button class="knop oranje groot" id="inVerder">Verder bij stukje ' + (plek.k + 1) + '</button>'); $('#inStart').className = 'knop zacht'; $('#inStart').textContent = 'Opnieuw beginnen'; $('#inVerder').onclick = () => { instapRonde(); instapStap(plek.k, plek.gehaald); }; }
   const opnieuw = !!S.instap; if (opnieuw) { $('#inNee').textContent = 'Toch niet'; $('#inNee').onclick = () => go('home'); }
   else $('#inNee').onclick = () => { S.instap = { t: Date.now(), nv: 0 }; gezinEvent({ t: 'instap', nv: 0 }); bewaar(); go('les', 'l1'); };
 }
-function instapStap(k, gehaald) {
+// Toets hervatten na herladen (kwaliteitscontrole 1-1-2027): alleen op dit toestel, hoogstens één dag, geen persoonsgegevens.
+// Een les hervat al per stap (typen-lesplek); de instaptoets hervat bij het stukje waar je was.
+const INSTAP_PLEK = 'typen-instapplek';
+function instapPlek() { try { const p = JSON.parse(localStorage.getItem(INSTAP_PLEK) || 'null'); if (p && p.k > 0 && p.k < INSTAP_NIVEAUS.length && Date.now() - p.t < 864e5) return p; } catch (e) { } return null; }
+function instapPlekWeg() { try { localStorage.removeItem(INSTAP_PLEK); } catch (e) { } }
+function instapStap(k, gehaald, vorig) {
+  try { localStorage.setItem(INSTAP_PLEK, JSON.stringify({ k, gehaald, t: Date.now() })); } catch (e) { }
   const nv = INSTAP_NIVEAUS[k], tekst = instapTekst(nv), t = instapNorm(nv);
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop"><button class="terug" id="stop">← Stoppen</button><div><span class="eyebrow">Instaptoets · stukje ' + (k + 1) + ' van ' + INSTAP_NIVEAUS.length + '</span><h2>' + esc(NIVEAUS[nv - 1].naam) + '</h2></div></div>' +
     '<div class="stappen">' + INSTAP_NIVEAUS.map((n, i) => '<span class="' + (i < k ? 'ok' : i === k ? 'nu' : '') + '"' + (i < k ? ' title="gemaakt"' : '') + '>Niveau ' + n + '</span>').join('') + '</div><div id="typ"></div></div>';
   $('#stop').onclick = () => instapUitslag(gehaald);
   typSessie($('#typ'), tekst, { soort: 'instap', hulp: 'nooit', stop: () => instapUitslag(gehaald), klaar: r => {
+    // net onder de norm (90-94% goed)? Dan eerst nog een stukje van hetzelfde niveau en tellen we beide samen: één ongelukje
+    // bepaalt de uitslag niet (kwaliteitscontrole 1-1-2027)
+    if (!vorig && r.nk < t.nk && r.nk >= t.nk - 5 && r.apm >= apmDoel(t.apm)) { toast('Bijna! Nog een stukje van dit niveau.'); setTimeout(() => instapStap(k, gehaald, r), 700); return; }
+    if (vorig) r = Object.assign({}, r, { nk: Math.round((r.nk + vorig.nk) / 2), apm: Math.round((r.apm + vorig.apm) / 2) });
     const ok = r.nk >= t.nk && r.apm >= apmDoel(t.apm);
     if (ok && k + 1 < INSTAP_NIVEAUS.length) { toast('Goed zo! Op naar niveau ' + INSTAP_NIVEAUS[k + 1] + '.'); setTimeout(() => instapStap(k + 1, nv), 700); }
     else instapUitslag(ok ? nv : gehaald, ok ? null : r, nv);
   } });
 }
 function instapUitslag(gehaald, r, nv) {
-  stopTyp(); document.body.dataset.scherm = 'instap';
+  instapPlekWeg(); stopTyp(); document.body.dataset.scherm = 'instap';
   if (S.instap && gehaald <= instapNiveauNu()) {   // instaptoets opnieuw zonder hoger niveau: alles blijft zoals het was
     const vorig = instapNiveauNu(); S.instap = { t: Date.now(), nv: vorig, omhoog: false }; gezinEvent({ t: 'instap', nv: vorig }); bewaar();
     app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Instaptoets</span><h1>Je niveau blijft gelijk</h1><p>' + (vorig ? 'Je blijft bij niveau ' + vorig + '. ' : '') + 'Oefen verder met je lessen. Over een maand kun je het weer proberen.</p><div class="rij" style="justify-content:center"><button class="knop oranje groot" id="inThuis">Naar het overzicht</button></div></div></div>';
@@ -295,8 +309,8 @@ function pauzeCheck(ms) {
   setTimeout(() => {
     const f = document.createElement('div'); f.className = 'feest pauze';
     f.innerHTML = '<div class="kaart"><span class="eyebrow">Even pauze</span><h2>' + tg('Je typt al 20 minuten. Knap!', 'Al 20 minuten getypt') + '</h2><p>Sta even op, rek je uit en kijk een halve minuut ver weg. Daarna gaat het weer beter.</p><p><b>Voor je handen (20 tellen):</b> maak 5 keer een vuist en spreid je vingers wijd. Draai daarna je polsen rustig 5 keer rond.</p><button class="knop" id="pzOk">Ik heb pauze gehad</button></div>';
-    document.body.appendChild(f); const b = f.querySelector('#pzOk'); b.onclick = () => { f.remove(); PAUZE.start = Date.now(); }; b.focus();
-  }, 900);
+    document.body.appendChild(f); const b = f.querySelector('#pzOk'); b.onclick = () => { f.remove(); PAUZE.start = Date.now(); const v = document.getElementById('tsVerder'); if (v) v.focus(); }; b.focus();
+  }, 0);   // meteen over de tussenstand; Enter sluit eerst alleen deze melding (kwaliteitscontrole 1-1-2027)
   return true;
 }
 
@@ -393,7 +407,7 @@ function ouderOefenKaart() {
   const k = (S.kijkRecent || []), blind = k.filter(x => x >= 92).length;
   const rij = [['Echt typen', S.echt], ['Luistertypen', S.luister], ['Zelf schrijven', S.schrijf], ['Accenten en trema', S.accent], ['Herhalingsrondes', S.herhaald]].filter(([, n]) => n);
   return '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Blind typen en trainingen</span>' +
-    '<p style="margin:8px 0">' + (k.length ? 'In <b>' + blind + ' van de ' + k.length + '</b> laatste rondes keek uw kind (bijna) niet naar het toetsenbord.' : 'Na een paar rondes ziet u hier of uw kind blind typt.') + '</p>' +
+    '<p style="margin:8px 0">' + (k.length ? 'In <b>' + blind + ' van de ' + k.length + '</b> laatste rondes typte uw kind zonder lange aarzelingen.' : 'Na een paar rondes ziet u hier of uw kind zonder lange aarzelingen typt.') + '</p>' +
     (rij.length ? '<ul class="klein" style="margin:0">' + rij.map(([t, n]) => '<li>' + esc(t) + ': ' + n + (n === 1 ? ' ronde' : ' rondes') + '</li>').join('') + '</ul>' : '<p class="klein zacht" style="margin:0">Nog geen extra trainingen gedaan.</p>') + '</div>';
 }
 // tips: steun die zelfstandigheid helpt, werkt beter dan controleren (Patall, Cooper & Robinson, 2008)

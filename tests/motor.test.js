@@ -7,7 +7,7 @@ const zaad = (() => { let a = 20261222; return () => { a = (a + 0x6D2B79F5) | 0;
 const MathVast = Object.assign(Object.create(Math), { random: zaad });
 const ctx = { console, Math: MathVast, Date, JSON, Set, Object, Array, String, Number, localStorage: { getItem: () => null, setItem: () => { } }, document: {}, gezinVuil() { }, gezinEvent() { }, sync() { }, toast() { }, piep() { }, setTimeout: () => 0, speechSynthesis: { getVoices: () => [] } };
 vm.createContext(ctx);
-vm.runInContext(src('woorden.js') + '\n' + src('teksten.js') + '\n' + src('examen.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={lastigeToetsen,foutType,foutSoort,foutEvent,FOUT_TYPES,FOUT_SOORTEN,FOUT_DOMEINEN,TEKEN,LUISTER_EXTRA,SCHRIJF_ONDERWERPEN,EXAMENTEKSTEN,zwaarte,examenTekst,ACCENT_WOORDEN,ACCENT_ZINNEN,ACCENT_NAMEN,LETTERPAREN,accentTekst,ACCENT,kijkBewaar,kijkGrens,instapNorm,lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,uitspraak,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
+vm.runInContext(src('woorden.js') + '\n' + src('teksten.js') + '\n' + src('examen.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={drill,zinnenMet,bekend,lastigeToetsen,lesStappen,LESSEN,ntTekst,lessenVan,vulNieuw,foutType,foutSoort,foutEvent,FOUT_TYPES,FOUT_SOORTEN,FOUT_DOMEINEN,TEKEN,LUISTER_EXTRA,SCHRIJF_ONDERWERPEN,EXAMENTEKSTEN,zwaarte,examenTekst,ACCENT_WOORDEN,ACCENT_ZINNEN,ACCENT_NAMEN,LETTERPAREN,accentTekst,ACCENT,kijkBewaar,kijkGrens,instapNorm,lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,uitspraak,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
 const X = ctx.X; let n = 0;
 // uitspraak (Sander 15-12): de stem zegt Control en Command, het scherm houdt Ctrl en Cmd
 assert.strictEqual(X.uitspraak('Houd Ctrl ingedrukt (op een Mac: Cmd).'), 'Houd Control ingedrukt (op een Mac: Command).');
@@ -116,7 +116,7 @@ const st3 = X.lesStappen('l8'); ok(st3.some(s => s.titel === 'Jouw lastige toets
   X.ntResultaat(1, { apm: 999, nk: 100 }); ok(!X.S().nt[1].instap && X.checkMedailles().some(m => m.id === 'thuis'), 'echte niveautoets na instap telt wel');
   for (const nv of X.INSTAP_NIVEAUS) ok(X.instapNorm(nv).nk >= 95 && X.instapNorm(nv).apm === X.NIVEAUTOETS[nv].apm, 'instapnorm ' + nv);
   X.S().k.f.s = 600; const g6 = X.kijkGrens('f'); X.S().k.f.s = 100; ok(g6 === 1800 && X.kijkGrens('f') === 800, 'kijkmetergrens persoonlijk, met ondergrens');
-  X.kijkBewaar({ kijk: 3, kijkKans: 30 }); ok(X.S().kijkRecent.length === 1 && X.S().kijkRecent[0] === 90, 'kijkmeter bewaard: ' + X.S().kijkRecent);
+  X.kijkBewaar({ kijk: 3, kijkKans: 30, apm: 30 }); ok(!X.S().kijkRecent, 'kijkmeter telt niet onder 60 aanslagen per minuut'); X.kijkBewaar({ kijk: 3, kijkKans: 30, apm: 80 }); ok(X.S().kijkRecent.length === 1 && X.S().kijkRecent[0] === 90, 'kijkmeter bewaard: ' + X.S().kijkRecent);
   // accenten: alle tekens bestaan, en eigen tekst houdt accenten na les 23
   for (let k = 0; k < 10; k++) for (const c of X.accentTekst(150)) ok(X.TEKEN[c], 'accenttekst: ' + JSON.stringify(c));
   for (const [c, a] of Object.entries(X.ACCENT)) ok(X.TEKEN[c].accent === a, 'accent ' + c);
@@ -199,5 +199,17 @@ const st3 = X.lesStappen('l8'); ok(st3.some(s => s.titel === 'Jouw lastige toets
   // elk teken dat een kind kan typen geeft een woord uit de vaste lijst (datamin: nooit de getypte tekst zelf)
   for (const a of Object.keys(X.TEKEN)) { ok(X.FOUT_TYPES.includes(X.foutType(a)), 'fouttype uit vaste lijst'); for (const b of Object.keys(X.TEKEN)) { ok(X.FOUT_TYPES.includes(X.foutType(a, b)), 'fouttype met getypt teken uit vaste lijst'); const f = X.foutSoort(a, b); ok(f === null || X.FOUT_SOORTEN.includes(f), 'foutsoort uit vaste lijst'); } }
   ok(Object.keys(X.FOUT_DOMEINEN).join() === 'A,B,C', 'drie domeinen zoals de ringen');
+}
+// kwaliteitscontrole 1-1-2027: de lestoets toetst elke nieuwe toets, de niveautoets de nieuwe tekens van het niveau
+{
+  for (const l of X.LESSEN) { if (l.sneltoets) continue; const nw = [...l.nieuw].filter(c => c !== ' ' && c !== '\n');
+    for (let i = 0; i < 40; i++) { const st = X.lesStappen(l.id), t = st.filter(s => s.soort === 'toets').map(s => s.tekst).join(' ');
+      if (!t) continue; ok(nw.every(c => t.includes(c)), 'lestoets ' + l.id + ' bevat alle nieuwe toetsen (' + nw.filter(c => !t.includes(c)).join('') + ')'); } }
+  for (let i = 0; i < 200; i++) ok(/[0-9]/.test(X.ntTekst(5)), 'niveautoets 5 bevat cijfers');
+  for (let i = 0; i < 3000; i++) { const t = X.drill([...'kaulpinehKAULPINEH'], 80); ok(!/kak|kut|lul|pik|neuk|hoer|pies/i.test(t.replace(/(.)\1\1/g, ' ')), 'geen scheldwoord in een letterrij: ' + t); }
+  for (const id of ['l19', 'l20']) for (let i = 0; i < 40; i++) { const st = X.lesStappen(id);
+    const nm = st.find(s => s.titel === 'Namen en woorden'); if (nm) { const w = nm.tekst.split(' '); ok(new Set(w).size === w.length, 'namen in ' + id + ' hooguit één keer'); }
+    const nt = st.find(s => s.titel === 'Nieuwe toetsen'), nw = [...X.LESSEN.find(l => l.id === id).nieuw].filter(c => c.trim()); ok(nt && nw.every(c => nt.tekst.includes(c)), 'eerste stap ' + id + ' heeft alle nieuwe toetsen'); }
+  for (const l of X.LESSEN) { const set = X.bekend(l.id); for (const z of X.zinnenMet(set)) if (/[A-Z]/.test(z)) ok(!/\b\w+s (verjaardag|fiets|huis)\b/.test(z) || set.has("'"), 'geen zin met weggehaalde leestekens in ' + l.id + ': ' + z); }
 }
 console.log('motortest geslaagd (' + n + ' controles)');

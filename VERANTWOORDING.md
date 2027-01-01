@@ -215,6 +215,25 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Met een gekoppeld account stuurt Typen na elke oefening met een fout één korte samenvatting mee. Die bevat het onderdeel (A Toetsen, B Vlot typen, C Voor school, net als de ringen op het startscherm) en de soort toets die het vaakst misging, bijvoorbeeld Bovenrij, Hoofdletters of Leestekens. Een hoofdletter telt alleen als Hoofdletters als het om Shift ging; W in plaats van E telt bij de bovenrij. Is het duidelijk wat er misging, dan staat ook de soort fout erbij: Shift vergeten, Shift gebruikt waar het niet hoefde, Goede vinger, verkeerde toets, Toets ernaast geraakt of Verkeerde vinger. Lessen krijgen het onderdeel van hun niveau; echt typen met Backspace en typen in de vakken horen bij Voor school, de snelheidstest en de haas bij Vlot typen.
 - Alleen woorden uit die vaste lijsten gaan mee, nooit de getypte of de voorgedane tekst. De motortest controleert dat voor elk teken. Zonder account gaat er niets naar een server.
 
+## Herstel kwaliteitscontrole 1-1-2027
+
+- De lestoets toetst altijd alle nieuwe toetsen van de les (`vulNieuw` in `src/motor.js`). Ontbreekt een nieuw teken in de zinnen, dan komen er een paar echte woorden met die toets bij, of het teken drie keer. De toets van een niveau toetst ook de nieuwe tekens van dat niveau (niveau 5: altijd cijfers). De motortest controleert elke les 40 keer.
+- Luistertypen: een fout woord is echt rood, met een golflijn zodat het ook zonder kleur te zien is. De woorden worden uitgelijnd: één vergeten of extra woord maakt de rest niet fout. Een punt of uitroepteken aan het eind hoor je niet, dus die tellen allebei goed.
+- Na de gratis proefles vraagt de app het kind niet meer om de cursus te laten kopen (ACM: een aansporing aan kinderen om ouders te laten kopen is altijd verboden). Het kind leest: "Wil je verder? Laat dit scherm aan je ouder zien." De informatie staat in een apart blok voor ouders, zonder kooplink.
+- Proefles vanaf het startscherm of in de app: wie op Terug of een menuknop tikt, krijgt de vraag "Wil je stoppen met de proefles?" met een knop naar Alle vakken. Eerder begon dezelfde les opnieuw.
+- De voorpagina zegt nu dat Typen in Compleet meteen opengaat, zoals de server doet (`TYPEN_NA_DAGEN = 0`).
+
+## Herstel deel 2, kwaliteitscontrole 1-1-2027
+
+- Pauzemelding: Enter sluit eerst alleen de melding; de volgende stap start pas daarna.
+- Diploma: een naamlijn om op papier zelf in te vullen. De app vraagt en bewaart geen naam.
+- Kijkmeter: telt pas vanaf 60 aanslagen per minuut en zegt "zonder lange aarzelingen", want de app meet aarzelen en geen kijken.
+- Les 20: de eerste stap is lang genoeg voor alle nieuwe hoofdletters. Namen in les 19 en 20 komen hooguit één keer voor. Losse letterrijen vormen geen scheldwoorden.
+- Instaptoets: bij 90 tot 94% goed komt eerst nog een stukje van hetzelfde niveau, en tellen beide samen. Een instaptoets hervat na herladen bij het stukje waar je was (alleen op dit toestel, hoogstens één dag). Niveautoets en diploma-examen hervatten niet: het zijn één doorlopende, getimede tekst.
+- Foutloos typen: een fout kost alleen die regel, de goede regels blijven staan.
+- Medailles Drie en Zeven oefendagen tellen dagen, geen dagen op rij; de ongebruikte dagreeks is weg.
+- Tijden met een dubbele punt (8:30 uur), zoals KWALITEIT.md vraagt.
+
 ## Voorlezen en privacy (1-1-2027)
 
 - De stem leest in Typen alleen vaste teksten voor: meldingen, lestips en de zinnen van luistertypen uit de eigen zinnenbank. Wat een kind zelf typt (ook bij eigen tekst en zelf schrijven), gaat nooit als tekst naar de voorleesstem.

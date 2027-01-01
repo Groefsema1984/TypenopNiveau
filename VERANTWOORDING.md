@@ -233,3 +233,8 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Foutloos typen: een fout kost alleen die regel, de goede regels blijven staan.
 - Medailles Drie en Zeven oefendagen tellen dagen, geen dagen op rij; de ongebruikte dagreeks is weg.
 - Tijden met een dubbele punt (8:30 uur), zoals KWALITEIT.md vraagt.
+
+## Voorlezen en privacy (1-1-2027)
+
+- De stem leest in Typen alleen vaste teksten voor: meldingen, lestips en de zinnen van luistertypen uit de eigen zinnenbank. Wat een kind zelf typt (ook bij eigen tekst en zelf schrijven), gaat nooit als tekst naar de voorleesstem.
+- De opnames komen straks ook van stem.op-niveau.nl en stem2.op-niveau.nl. De beveiligingsregel (CSP, media-src) laat die toe; de noodremtest controleert dat. Laadt zo'n opname niet, dan speelt de app dezelfde opname van de oude plek af. Lukt ook dat niet, dan blijft het stil met een korte melding; nooit de computerstem (tools/stemreservetest.js).

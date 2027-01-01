@@ -101,6 +101,9 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
     ok(s1==='les'&&/Wil je stoppen met de proefles\?/.test(t1)&&/op-niveau\.nl\/app\//.test(h||''),'Terug in de proefles vraagt of je wilt stoppen, met een knop naar alle vakken');
     await q.click('#opnStopNee'); await q.waitForTimeout(300); ok(await q.evaluate(()=>SCHERM==='les'&&!!document.querySelector('[data-terug]')),'Nee, ga verder: terug in de proefles');
     await c2.close(); }
+  // voorleesopnames straks van stem.op-niveau.nl en stem2.op-niveau.nl (thread 20, Rekenen PR 372): die moeten in media-src staan
+  const csp=await p.evaluate(()=>{ const m=document.querySelector('meta[http-equiv="Content-Security-Policy"]'); return ((m&&m.content||'').match(/media-src[^;]*/)||[''])[0]; });
+  ok(/https:\/\/stem\.op-niveau\.nl/.test(csp)&&/https:\/\/stem2\.op-niveau\.nl/.test(csp),'media-src laat stem.op-niveau.nl en stem2.op-niveau.nl toe');
   ok(!errs.length,'geen JavaScript-fouten '+errs.join(' | '));
   await b.close(); srv.kill(); console.log(fouten?`\n${fouten} noodremtest(s) mislukt`:'\nNoodrem werkt'); process.exit(fouten?1:0);
 })();

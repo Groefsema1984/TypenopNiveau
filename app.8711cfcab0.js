@@ -1,4 +1,4 @@
-const BOUW = '75d18e5351';
+const BOUW = '8711cfcab0';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -134,8 +134,23 @@ function opnTestStap(scherm) {
     if (scherm === T.uitslagScherm) return false;   // eerst de gewone uitslag van de toets laten zien
   }
   if (opnTestUitslag()) { opnTestDicht(); return true; }
-  if (!T.mag(scherm)) { setTimeout(() => T.start(), 0); return true; }
+  if (!T.mag(scherm)) {
+    // kwaliteitscontrole 1-1-2027: wie tijdens de proefles op Terug, Stoppen of een menuknop tikt, krijgt een uitweg
+    // naar het startscherm in plaats van dezelfde les opnieuw (de iPhone-app heeft geen veeggebaar terug)
+    if (OPN_TEST_BEZIG) { opnTestStoppen(T); return true; }
+    setTimeout(() => T.start(), 0); return true;
+  }
+  OPN_TEST_BEZIG = true;   // de proefles staat in beeld
   return false;
+}
+let OPN_TEST_BEZIG = false;
+function opnTestStoppen(T) {
+  const el = document.getElementById('app') || document.body, wat = T.wat || 'instaptoets';
+  el.innerHTML = '<div class="wrap smal"><div class="kaart" style="text-align:center"><h2>Wil je stoppen met de ' + wat + '?</h2>' +
+    '<p>Je kunt hem later opnieuw beginnen.</p><div class="rij" style="justify-content:center;flex-wrap:wrap;gap:10px;margin-top:14px">' +
+    '<button class="knop oranje" id="opnStopNee">Nee, ga verder</button><a class="knop zacht" id="opnStopJa" href="#">← Alle vakken</a></div></div></div>';
+  document.getElementById('opnStopNee').onclick = () => T.start();
+  const ja = document.getElementById('opnStopJa'); ja.href = opnStartUrl(); ja.onclick = () => { ja.href = opnStartUrl(); };
 }
 // Regel voor ouders onder de uitslag van de instaptoets. Alleen in de browser: in de winkel-app geen oproep of link naar
 // aanmelden (Apple 3.1.1(a), NL-winkel; Google Play betalingsbeleid). Nieuwjaarsactie t/m 31 januari 2027: 30 dagen gratis.
@@ -1089,6 +1104,8 @@ function past(s, set) { for (const c of s) if (!set.has(c)) return false; return
 function woordenMet(set) { return WOORDEN.filter(w => past(w, set)); }
 // zinnen aangepast aan wat je kent: zonder Shift alles klein, onbekende leestekens weg
 function zinVoor(z, set) {
+  // met hoofdletters zijn het echte zinnen: dan alleen zinnen waarvan je alle leestekens al kent (anders "Saras" of een vraag zonder vraagteken; kwaliteitscontrole 1-1-2027)
+  if (heeftShift(set) && /[.,?!:;'"\-()]/.test(z) && [...z].some(c => /[.,?!:;'"\-()]/.test(c) && !set.has(c))) return null;
   let s = heeftShift(set) ? z : z.toLowerCase();
   s = s.replace(/[.,?!:;'"\-()]/g, c => set.has(c) ? c : '').replace(/\s+/g, ' ').trim();
   return past(s, set) && s.length > 6 ? s : null;
@@ -1169,12 +1186,12 @@ function lesStappenRonde(id, f) {
     // adaptief: oude toetsen die voor dit kind nog lastig zijn komen in elke les terug
     const oud = [...set].filter(c => /[a-z;,.\/]/.test(c) && !nieuw.includes(c) && S.k[c] && S.k[c].g + S.k[c].f >= 5 && lastig(c) > 1.2);
     if (oud.length) { const zw = oud.sort((a, b) => lastig(b) - lastig(a)).slice(0, 3); st.push({ soort: 'typ', titel: 'Jouw lastige toetsen', tekst: ws.length >= 6 ? mix(set, zw, n(60)) : drill(zw, n(50)) }); }
-    st.push({ soort: 'toets', titel: 'Lestoets', tekst: ws.length >= 6 ? mix(set, nieuw, 90) : drill([...set], 80) });
+    st.push({ soort: 'toets', titel: 'Lestoets', tekst: vulNieuw(ws.length >= 6 ? mix(set, nieuw, 90) : drill([...set], 80), nieuw, set) });
   } else if (l.nv === 4 || l.nv === 5) {
     if (l.nv === 5 && nieuw.length) st.push({ soort: 'typ', titel: 'Getallen', tekst: getallen(nieuw, n(60)) });
     if (l.id === 'l19' || l.id === 'l20') st.push({ soort: 'typ', titel: 'Namen en woorden', tekst: hoofdWoorden(nieuw, n(70)) });
     st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenNadruk(set, nieuw, n(110)) });
-    st.push({ soort: 'toets', titel: 'Lestoets', tekst: zinnenNadruk(set, nieuw, 130) });
+    st.push({ soort: 'toets', titel: 'Lestoets', tekst: vulNieuw(zinnenNadruk(set, nieuw, 130), nieuw, set) });
   } else if (l.id === 'l29') {
     const v = schud(VAAK);
     st.push({ soort: 'typ', titel: 'Korte woorden', tekst: v.slice(0, 25).join(' ') });
@@ -1199,6 +1216,7 @@ function lesStappenRonde(id, f) {
     if (l.id === 'l31') { st.push({ soort: 'typ', titel: 'Zinnen', tekst: zinnenTekst(set, 160) }); st.push({ soort: 'toets', titel: 'Lestoets', tekst: zinnenTekst(set, 200) }); }
     else { const t = schud(TEKSTEN.filter(x => x.nv <= nv && rondeVrij(x.tekst) && (l.id !== 'l37' || x.nv >= 6) && (!x.vo || (typeof isVO === 'function' && isVO())))); st.push({ soort: 'typ', titel: t[0].titel, tekst: t[0].tekst }); st.push({ soort: 'toets', titel: 'Lestoets: ' + t[1].titel, tekst: t[1].tekst }); }
   }
+  for (const s of st) if (s.soort === 'toets' && s.tekst) s.tekst = vulNieuw(s.tekst, nieuw, set);   // elke lestoets toetst de nieuwe toetsen
   return st;
 }
 function getallen(nieuw, lengte) {
@@ -1210,6 +1228,16 @@ function hoofdWoorden(nieuw, lengte) {
   const ws = NAMEN.filter(w => nieuw.includes(w[0])); const uit = []; let n = 0;
   while (n < lengte && ws.length) { const w = kies(ws); uit.push(w); n += w.length + 1; }
   return uit.join(' ');
+}
+// lestoets toetst altijd de nieuwe toetsen (kwaliteitscontrole 1-1-2027): ontbreekt een nieuw teken, dan komt er een kort rijtje bij
+function vulNieuw(t, nieuw, set) {
+  const mist = [...new Set([...(nieuw || '')])].filter(c => c !== ' ' && c !== '\n' && !t.includes(c)); if (!mist.length) return t;
+  const al = new Set(t.split(' ')), erbij = [];
+  for (const c of mist) {   // liefst echte woorden met die toets, anders het teken drie keer; nooit een woord dubbel
+    const ws = set ? schud(woordenMet(set).filter(w => w.includes(c) && !al.has(w))).slice(0, 2) : [];
+    for (const w of (ws.length ? ws : [c.repeat(3)])) if (!al.has(w)) { al.add(w); erbij.push(w); }
+  }
+  return t + ' ' + erbij.join(' ');
 }
 function zinnenNadruk(set, nieuw, lengte) {
   const zs = zinnenMet(set); const met = zs.filter(z => nieuw.some(c => z.includes(c)));
@@ -1327,7 +1355,9 @@ function ntTekstRonde(nv) {
   const set = bekend(NIVEAUTOETS[nv].na);
   if (nv <= 3) return mix(set, '', 120) + (zinnenMet(set).length >= 3 ? ' ' + zinnenTekst(set, 60) : '');
   if (nv === 6) return tekstVoor(6).tekst;
-  return zinnenTekst(set, 180);
+  // de toets van een niveau toetst ook de nieuwe tekens van dat niveau (kwaliteitscontrole 1-1-2027: niveau 5 had vaak geen cijfer)
+  const nieuw = [...new Set(lessenVan(nv).filter(l => !l.sneltoets).flatMap(l => [...l.nieuw]))].filter(c => set.has(c));
+  return vulNieuw(zinnenTekst(set, 180), nieuw, set);
 }
 function ntResultaat(nv, r) {
   const t = NIVEAUTOETS[nv], o = S.nt[nv] || (S.nt[nv] = { ok: false, apm: 0, nk: 0, n: 0 });
@@ -2148,11 +2178,22 @@ const luisterOpen = () => luisterZinnen().length >= 8;
 // vergelijken per woord; hoofdletters en leestekens tellen mee, dubbele spaties niet
 // mild (dyslexiemodus, ronde 6): alleen de spelling telt; een vergeten hoofdletter of leesteken is een aparte tip
 const luisterKaal = w => (w || '').toLowerCase().replace(/[^a-zà-ÿ0-9]/g, '');
+// punt of uitroepteken aan het eind hoor je niet: allebei goed (kwaliteitscontrole 1-1-2027)
+function luisterEind(w) { return w.replace(/[.!]$/, '.'); }
+// woorden uitlijnen met de langste gemeenschappelijke reeks: één vergeten of extra woord maakt de rest niet fout
 function luisterVergelijk(doel, getypt, mild) {
   const a = doel.trim().split(/\s+/), b = getypt.trim().split(/\s+/).filter(Boolean);
-  const goed = a.map((w, i) => b[i] === w || (!!mild && luisterKaal(b[i]) === luisterKaal(w) && luisterKaal(w) !== ''));
-  const vorm = a.filter((w, i) => goed[i] && b[i] !== w).length;   // goed gespeld, maar hoofdletter of leesteken anders
-  return { woorden: a.length, goed: goed.filter(Boolean).length, perWoord: goed, extra: Math.max(0, b.length - a.length), vorm };
+  const zelfde = (w, x) => x === w || luisterEind(x) === luisterEind(w);
+  const lijkt = (w, x) => zelfde(w, x) || (!!mild && luisterKaal(x) === luisterKaal(w) && luisterKaal(w) !== '');
+  const n = a.length, m = b.length, T = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = lijkt(a[i], b[j]) ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+  const goed = new Array(n).fill(false); let vorm = 0, i = 0, j = 0;
+  while (i < n && j < m) {
+    if (lijkt(a[i], b[j]) && T[i][j] === T[i + 1][j + 1] + 1) { goed[i] = true; if (!zelfde(a[i], b[j])) vorm++; i++; j++; }
+    else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++;
+  }
+  const aantal = goed.filter(Boolean).length;
+  return { woorden: n, goed: aantal, perWoord: goed, extra: Math.max(0, m - n), vorm };
 }
 function luisterZeg(zin) { try { aoedeLees([{ taal: 'nl', t: zin }], { tempo: .85, aoedeTempo: .95, stem: () => STEM }); } catch (e) { } }
 function schLuister() {
@@ -3247,9 +3288,11 @@ function schKopen() {
   band(tg('Je proefles', 'Proefles'), klaar ? tg('Goed gedaan! Les 1 zit erop', 'Les 1 afgerond') : 'De rest van de cursus', '');
   app().innerHTML = '<div class="wrap smal"><div class="kaart kopen"><span class="eyebrow">De hele typcursus</span><h2>' + tg('Wil je verder leren typen?', 'Verder met de cursus?') + '</h2>' +
     '<p>' + tg('Les 1 is gratis. Met de hele cursus leer je alle toetsen in 37 lessen. Je racet tegen de haas en haalt je typdiploma.', 'Les 1 is gratis. De hele cursus heeft 37 lessen, niveautoetsen, trainingen en de typdiploma\'s A, B en C.') + '</p>' +
-    '<ul class="kooplijst"><li>Eén keer betalen, geen abonnement</li><li>Twee jaar toegang voor alle kinderen in het gezin</li><li>Geen e-mailadres of wachtwoord nodig voor ' + tg('jou', 'de leerling') + '</li><li>Alle prijzen vindt ' + tg('je', 'u') + ' op op-niveau.nl</li></ul>' +
-    '<p class="zacht">' + tg('Vraag je ouder om de cursus te kopen op op-niveau.nl. Daarna krijg je een koppelcode, en ga je verder waar je gebleven was.', 'Koop de cursus op op-niveau.nl. Daarna krijgt u een koppelcode, en de voortgang van les 1 blijft bewaard.') + '</p>' +
-    '<div class="rij" style="margin-top:14px;flex-wrap:wrap;gap:10px"><a class="knop oranje" href="https://op-niveau.nl/account.html?kopen=typen" target="_blank" rel="noopener">Naar op-niveau.nl</a><button class="knop zacht" id="kpKoppel">Ik heb een koppelcode</button><button class="knop zacht" id="kpLes1">' + (klaar ? 'Les 1 nog een keer' : 'Naar les 1') + '</button></div></div></div>';
+    // geen koopoproep aan het kind (ACM, zwarte lijst): het kind laat het scherm aan de ouder zien (kwaliteitscontrole 1-1-2027)
+    '<p><b>Wil je verder? Laat dit scherm aan je ouder zien.</b></p>' +
+    '<div class="voorouders" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--lijn)"><p class="klein" style="margin:0 0 6px"><b>Voor ouders</b></p>' +
+    '<ul class="kooplijst"><li>Typen zit in Compleet. U kunt de cursus ook los kopen: één keer betalen, geen abonnement.</li><li>Uw kind heeft geen e-mailadres of wachtwoord nodig.</li><li>De voortgang van les 1 blijft bewaard.</li></ul>' + opnOuderRegel() + '</div>' +
+    '<div class="rij" style="margin-top:14px;flex-wrap:wrap;gap:10px"><button class="knop zacht" id="kpKoppel">Ik heb een koppelcode</button><button class="knop zacht" id="kpLes1">' + (klaar ? 'Les 1 nog een keer' : 'Naar les 1') + '</button></div></div></div>';
   $('#kpKoppel').onclick = () => go('gezinKoppel');
   $('#kpLes1').onclick = () => go('les', GRATIS_LES);
 }
@@ -3754,7 +3797,7 @@ function schVoorpagina() {
     '<p class="zacht vpnoot">Op school? Typen op Niveau is er ook voor hele klassen en scholen: een kwartier per dag in de klas en thuis extra oefenen. <a href="typen-op-school/">Meer voor scholen</a></p>' +
     '<nav class="vpmeer" aria-label="Meer weten over typen"><h3>Meer weten</h3><ul>' + VP_MEER.map(([u, t]) => '<li><a href="' + u + '/">' + esc(t) + '</a></li>').join('') + '</ul></nav></div></section>' +
     '<section class="vpblok vpgrijs" id="aan-de-slag"><div class="vpin"><div class="kaart vpstartblok"><div><span class="eyebrow">Aan de slag</span><h2>Probeer de eerste les gratis</h2>' +
-    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang voor al uw kinderen. Typen zit ook in het pakket Compleet, samen met alle andere vakken van Op Niveau. In Compleet gaat Typen open na de bedenktijd van 14 dagen. Alle prijzen vindt u op op-niveau.nl. Na het inloggen koppelt u het apparaat van uw kind met een QR-code of link, en gaat het verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
+    '<p>De eerste les is gratis, zonder account. Bevalt het? Dan koopt u de hele cursus op op-niveau.nl: één keer betalen, geen abonnement, twee jaar toegang voor al uw kinderen. Typen zit ook in het pakket Compleet, samen met alle andere vakken van Op Niveau. In Compleet gaat Typen meteen open, net als de andere vakken. Alle prijzen vindt u op op-niveau.nl. Na het inloggen koppelt u het apparaat van uw kind met een QR-code of link, en gaat het verder waar het gebleven was. Uw kind heeft geen e-mailadres of wachtwoord nodig, en we bewaren geen namen: een bijnaam is genoeg.</p></div>' +
     '<div class="rij vprij"><button class="knop oranje" id="vpBegin2" type="button">Begin met typen</button><a class="knop zacht" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><a class="knop zacht" href="' + b + 'prijzen.html">Prijzen</a><a class="knop zacht" href="' + b + 'account.html">Inloggen</a></div>' + (typeof winkelKnoppen === 'function' && winkelKnoppen() ? '<p class="klein" style="margin:14px 0 6px">Of download de gratis app Op Niveau:</p>' + winkelKnoppen() : '') + '</div></div></section>' +
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Ook Op Niveau</span><h2>Combineer met een andere app</h2>' +
     '<div class="vpzussen">' + VP_VAKKEN.filter(v => v[0] !== VP.vak).map(([k, n, g, x, u]) => '<a class="kaart vpzuskaart" data-vak="' + k + '" href="' + u + '"><span class="eyebrow">' + esc(g) + '</span><h3>' + esc(n) + '</h3><p>' + esc(x) + '</p><b>Meer over ' + esc(n.replace(' op Niveau', '')) + ' →</b></a>').join('') + '</div>' +

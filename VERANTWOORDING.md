@@ -214,3 +214,11 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 
 - Met een gekoppeld account stuurt Typen na elke oefening met een fout één korte samenvatting mee. Die bevat het onderdeel (A Toetsen, B Vlot typen, C Voor school, net als de ringen op het startscherm) en de soort toets die het vaakst misging, bijvoorbeeld Bovenrij, Hoofdletters of Leestekens. Een hoofdletter telt alleen als Hoofdletters als het om Shift ging; W in plaats van E telt bij de bovenrij. Is het duidelijk wat er misging, dan staat ook de soort fout erbij: Shift vergeten, Shift gebruikt waar het niet hoefde, Goede vinger, verkeerde toets, Toets ernaast geraakt of Verkeerde vinger. Lessen krijgen het onderdeel van hun niveau; echt typen met Backspace en typen in de vakken horen bij Voor school, de snelheidstest en de haas bij Vlot typen.
 - Alleen woorden uit die vaste lijsten gaan mee, nooit de getypte of de voorgedane tekst. De motortest controleert dat voor elk teken. Zonder account gaat er niets naar een server.
+
+## Herstel kwaliteitscontrole 1-1-2027
+
+- De lestoets toetst altijd alle nieuwe toetsen van de les (`vulNieuw` in `src/motor.js`). Ontbreekt een nieuw teken in de zinnen, dan komen er een paar echte woorden met die toets bij, of het teken drie keer. De toets van een niveau toetst ook de nieuwe tekens van dat niveau (niveau 5: altijd cijfers). De motortest controleert elke les 40 keer.
+- Luistertypen: een fout woord is echt rood, met een golflijn zodat het ook zonder kleur te zien is. De woorden worden uitgelijnd: één vergeten of extra woord maakt de rest niet fout. Een punt of uitroepteken aan het eind hoor je niet, dus die tellen allebei goed.
+- Na de gratis proefles vraagt de app het kind niet meer om de cursus te laten kopen (ACM: een aansporing aan kinderen om ouders te laten kopen is altijd verboden). Het kind leest: "Wil je verder? Laat dit scherm aan je ouder zien." De informatie staat in een apart blok voor ouders, zonder kooplink.
+- Proefles vanaf het startscherm of in de app: wie op Terug of een menuknop tikt, krijgt de vraag "Wil je stoppen met de proefles?" met een knop naar Alle vakken. Eerder begon dezelfde les opnieuw.
+- De voorpagina zegt nu dat Typen in Compleet meteen opengaat, zoals de server doet (`TYPEN_NA_DAGEN = 0`).

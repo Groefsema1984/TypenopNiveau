@@ -19,11 +19,22 @@ const luisterOpen = () => luisterZinnen().length >= 8;
 // vergelijken per woord; hoofdletters en leestekens tellen mee, dubbele spaties niet
 // mild (dyslexiemodus, ronde 6): alleen de spelling telt; een vergeten hoofdletter of leesteken is een aparte tip
 const luisterKaal = w => (w || '').toLowerCase().replace(/[^a-zà-ÿ0-9]/g, '');
+// punt of uitroepteken aan het eind hoor je niet: allebei goed (kwaliteitscontrole 1-1-2027)
+function luisterEind(w) { return w.replace(/[.!]$/, '.'); }
+// woorden uitlijnen met de langste gemeenschappelijke reeks: één vergeten of extra woord maakt de rest niet fout
 function luisterVergelijk(doel, getypt, mild) {
   const a = doel.trim().split(/\s+/), b = getypt.trim().split(/\s+/).filter(Boolean);
-  const goed = a.map((w, i) => b[i] === w || (!!mild && luisterKaal(b[i]) === luisterKaal(w) && luisterKaal(w) !== ''));
-  const vorm = a.filter((w, i) => goed[i] && b[i] !== w).length;   // goed gespeld, maar hoofdletter of leesteken anders
-  return { woorden: a.length, goed: goed.filter(Boolean).length, perWoord: goed, extra: Math.max(0, b.length - a.length), vorm };
+  const zelfde = (w, x) => x === w || luisterEind(x) === luisterEind(w);
+  const lijkt = (w, x) => zelfde(w, x) || (!!mild && luisterKaal(x) === luisterKaal(w) && luisterKaal(w) !== '');
+  const n = a.length, m = b.length, T = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = lijkt(a[i], b[j]) ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+  const goed = new Array(n).fill(false); let vorm = 0, i = 0, j = 0;
+  while (i < n && j < m) {
+    if (lijkt(a[i], b[j]) && T[i][j] === T[i + 1][j + 1] + 1) { goed[i] = true; if (!zelfde(a[i], b[j])) vorm++; i++; j++; }
+    else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++;
+  }
+  const aantal = goed.filter(Boolean).length;
+  return { woorden: n, goed: aantal, perWoord: goed, extra: Math.max(0, m - n), vorm };
 }
 function luisterZeg(zin) { try { aoedeLees([{ taal: 'nl', t: zin }], { tempo: .85, aoedeTempo: .95, stem: () => STEM }); } catch (e) { } }
 function schLuister() {

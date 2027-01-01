@@ -480,7 +480,9 @@ async function typAlles(p) {
       const moet = { lesl1: 'les', lesl2: 'kopen', haas: 'kopen', snel: 'kopen', niveautoets1: 'kopen', home: 'home' };
       for (const k in moet) if (r[k] !== moet[k]) throw new Error('proefles: ' + k + ' gaf ' + r[k] + ', verwacht ' + moet[k]);
       await p.evaluate(() => go('kopen')); await p.screenshot({ path: path.join(MAP, 'typen-kopen.png') });
-      if (!(await p.$('a[href="https://op-niveau.nl/account.html?kopen=typen"]'))) throw new Error('proefles: kopen-link ontbreekt');
+      // geen koopoproep aan het kind en geen kooplink (ACM; kwaliteitscontrole 1-1-2027)
+      if (await p.$('a[href*="kopen=typen"]')) throw new Error('proefles: kopen-scherm heeft een kooplink');
+      { const tk = await p.textContent('#app'); if (!tk.includes('Laat dit scherm aan je ouder zien')) throw new Error('proefles: zin voor het kind ontbreekt'); if (/Vraag je ouder om de cursus te kopen|vindt je/.test(tk)) throw new Error('proefles: koopoproep aan het kind'); }
       if ((await p.textContent('#app')).includes('€')) throw new Error('proefles: kopen-scherm noemt een bedrag (prijzen alleen op op-niveau.nl)');
       await p.close();
     }

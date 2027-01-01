@@ -536,3 +536,5 @@ video:focus-visible{outline:3px solid #17213C;outline-offset:3px}
 
 /* kijkvraag na het uitlegfilmpje (29-12) */
 .kijkvraag{margin-top:12px;text-align:left}.kijkvraag .kvvraag{font-weight:600;margin:4px 0 8px}.kvopties{display:flex;flex-direction:column;gap:6px}.kvoptie{text-align:left;justify-content:flex-start}.kvoptie.kvgoed{outline:2px solid var(--goed)}.kvoptie.kvfout{outline:2px solid var(--fout)}.kvfb p{margin:8px 0 0}.filmhulp{margin:10px 0}.filmhulp summary{list-style:none;cursor:pointer;display:inline-block}.filmhulp summary::-webkit-details-marker{display:none}.filmhulp[open] summary{margin-bottom:8px}
+/* luistertypen: rood = kijk nog eens (kwaliteitscontrole 1-1-2027); golflijn zodat het ook zonder kleur te zien is */
+.lsfout{color:#B3261E;font-weight:700;text-decoration:underline wavy #B3261E;text-underline-offset:3px}.lsgoed{color:#1B6B3A}

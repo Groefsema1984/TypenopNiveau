@@ -59,9 +59,11 @@ function schKopen() {
   band(tg('Je proefles', 'Proefles'), klaar ? tg('Goed gedaan! Les 1 zit erop', 'Les 1 afgerond') : 'De rest van de cursus', '');
   app().innerHTML = '<div class="wrap smal"><div class="kaart kopen"><span class="eyebrow">De hele typcursus</span><h2>' + tg('Wil je verder leren typen?', 'Verder met de cursus?') + '</h2>' +
     '<p>' + tg('Les 1 is gratis. Met de hele cursus leer je alle toetsen in 37 lessen. Je racet tegen de haas en haalt je typdiploma.', 'Les 1 is gratis. De hele cursus heeft 37 lessen, niveautoetsen, trainingen en de typdiploma\'s A, B en C.') + '</p>' +
-    '<ul class="kooplijst"><li>Eén keer betalen, geen abonnement</li><li>Twee jaar toegang voor alle kinderen in het gezin</li><li>Geen e-mailadres of wachtwoord nodig voor ' + tg('jou', 'de leerling') + '</li><li>Alle prijzen vindt ' + tg('je', 'u') + ' op op-niveau.nl</li></ul>' +
-    '<p class="zacht">' + tg('Vraag je ouder om de cursus te kopen op op-niveau.nl. Daarna krijg je een koppelcode, en ga je verder waar je gebleven was.', 'Koop de cursus op op-niveau.nl. Daarna krijgt u een koppelcode, en de voortgang van les 1 blijft bewaard.') + '</p>' +
-    '<div class="rij" style="margin-top:14px;flex-wrap:wrap;gap:10px"><a class="knop oranje" href="https://op-niveau.nl/account.html?kopen=typen" target="_blank" rel="noopener">Naar op-niveau.nl</a><button class="knop zacht" id="kpKoppel">Ik heb een koppelcode</button><button class="knop zacht" id="kpLes1">' + (klaar ? 'Les 1 nog een keer' : 'Naar les 1') + '</button></div></div></div>';
+    // geen koopoproep aan het kind (ACM, zwarte lijst): het kind laat het scherm aan de ouder zien (kwaliteitscontrole 1-1-2027)
+    '<p><b>Wil je verder? Laat dit scherm aan je ouder zien.</b></p>' +
+    '<div class="voorouders" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--lijn)"><p class="klein" style="margin:0 0 6px"><b>Voor ouders</b></p>' +
+    '<ul class="kooplijst"><li>Typen zit in Compleet. U kunt de cursus ook los kopen: één keer betalen, geen abonnement.</li><li>Uw kind heeft geen e-mailadres of wachtwoord nodig.</li><li>De voortgang van les 1 blijft bewaard.</li></ul>' + opnOuderRegel() + '</div>' +
+    '<div class="rij" style="margin-top:14px;flex-wrap:wrap;gap:10px"><button class="knop zacht" id="kpKoppel">Ik heb een koppelcode</button><button class="knop zacht" id="kpLes1">' + (klaar ? 'Les 1 nog een keer' : 'Naar les 1') + '</button></div></div></div>';
   $('#kpKoppel').onclick = () => go('gezinKoppel');
   $('#kpLes1').onclick = () => go('les', GRATIS_LES);
 }

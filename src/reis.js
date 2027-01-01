@@ -38,7 +38,9 @@ function ntTekstRonde(nv) {
   const set = bekend(NIVEAUTOETS[nv].na);
   if (nv <= 3) return mix(set, '', 120) + (zinnenMet(set).length >= 3 ? ' ' + zinnenTekst(set, 60) : '');
   if (nv === 6) return tekstVoor(6).tekst;
-  return zinnenTekst(set, 180);
+  // de toets van een niveau toetst ook de nieuwe tekens van dat niveau (kwaliteitscontrole 1-1-2027: niveau 5 had vaak geen cijfer)
+  const nieuw = [...new Set(lessenVan(nv).filter(l => !l.sneltoets).flatMap(l => [...l.nieuw]))].filter(c => set.has(c));
+  return vulNieuw(zinnenTekst(set, 180), nieuw, set);
 }
 function ntResultaat(nv, r) {
   const t = NIVEAUTOETS[nv], o = S.nt[nv] || (S.nt[nv] = { ok: false, apm: 0, nk: 0, n: 0 });

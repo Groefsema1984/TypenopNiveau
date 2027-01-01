@@ -7,7 +7,7 @@ const zaad = (() => { let a = 20261222; return () => { a = (a + 0x6D2B79F5) | 0;
 const MathVast = Object.assign(Object.create(Math), { random: zaad });
 const ctx = { console, Math: MathVast, Date, JSON, Set, Object, Array, String, Number, localStorage: { getItem: () => null, setItem: () => { } }, document: {}, gezinVuil() { }, gezinEvent() { }, sync() { }, toast() { }, piep() { }, setTimeout: () => 0, speechSynthesis: { getVoices: () => [] } };
 vm.createContext(ctx);
-vm.runInContext(src('woorden.js') + '\n' + src('teksten.js') + '\n' + src('examen.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={lastigeToetsen,LUISTER_EXTRA,SCHRIJF_ONDERWERPEN,EXAMENTEKSTEN,zwaarte,examenTekst,ACCENT_WOORDEN,ACCENT_ZINNEN,ACCENT_NAMEN,LETTERPAREN,accentTekst,ACCENT,kijkBewaar,kijkGrens,instapNorm,lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,uitspraak,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
+vm.runInContext(src('woorden.js') + '\n' + src('teksten.js') + '\n' + src('examen.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={lastigeToetsen,foutType,foutSoort,foutEvent,FOUT_TYPES,FOUT_SOORTEN,FOUT_DOMEINEN,TEKEN,LUISTER_EXTRA,SCHRIJF_ONDERWERPEN,EXAMENTEKSTEN,zwaarte,examenTekst,ACCENT_WOORDEN,ACCENT_ZINNEN,ACCENT_NAMEN,LETTERPAREN,accentTekst,ACCENT,kijkBewaar,kijkGrens,instapNorm,lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,uitspraak,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
 const X = ctx.X; let n = 0;
 // uitspraak (Sander 15-12): de stem zegt Control en Command, het scherm houdt Ctrl en Cmd
 assert.strictEqual(X.uitspraak('Houd Ctrl ingedrukt (op een Mac: Cmd).'), 'Houd Control ingedrukt (op een Mac: Command).');
@@ -184,4 +184,19 @@ const st3 = X.lesStappen('l8'); ok(st3.some(s => s.titel === 'Jouw lastige toets
   for (const c of kl) ok((Ylum(c) + 0.05) / (tekst + 0.05) >= 4.5, 'letter op vingerkleur leesbaar (contrast)');
 }
 { const l = X.lastigeToetsen('Eet een ei. ', new Set([0, 1, 4, 5, 3, 11])); ok(l[0] === 'e' && !l.includes(' ') && l.length <= 3, 'lastige toetsen: hoofdletter en kleine letter samen, geen spatie'); }
+// foutenanalyse ouderaccount (wens 13, voorwaarden 19): alleen vaste woorden, nooit tekst; domein A/B/C
+{
+  ok(X.foutType('f') === 'Thuisrij' && X.foutType('e') === 'Bovenrij' && X.foutType('v') === 'Onderrij' && X.foutType('4') === 'Cijfers', 'fouttype per rij');
+  ok(X.foutType('E') === 'Hoofdletters' && X.foutType(',') === 'Leestekens' && X.foutType(' ') === 'Spatie' && X.foutType('\n') === 'Enter' && X.foutType('é') === 'Accenten', 'fouttype hoofdletter, leesteken, spatie, enter, accent');
+  ok(X.foutSoort('E', 'e') === 'Shift vergeten' && X.foutSoort('e', 'E') === 'Shift te veel', 'foutsoort Shift');
+  ok(X.foutSoort('f', 'g') === 'Goede vinger, verkeerde toets' && X.foutSoort('f', 'd') === 'Naastliggende toets' && X.foutSoort('f', 'k') === 'Verkeerde vinger', 'foutsoort vinger en buur');
+  ok(X.foutSoort('e', 'e') === null && X.foutSoort('é', 'e') === null, 'geen foutsoort zonder echte andere toets of bij accent');
+  ok(X.foutEvent({}, {}, { soort: 'les', domein: 'A' }) === null, 'geen fouten: geen event');
+  const e = X.foutEvent({ Thuisrij: 2, Bovenrij: 5 }, { 'Naastliggende toets': 3, 'Verkeerde vinger': 1 }, { soort: 'snel' });
+  ok(e.t === 'fout' && e.domein === 'B' && e.type === 'Bovenrij' && e.misc === 'Naastliggende toets' && Object.keys(e).sort().join() === 'domein,misc,t,type', 'fout-event: meest gemaakte fout, alleen vaste velden');
+  ok(X.foutEvent({ Thuisrij: 1 }, {}, { soort: 'les', domein: 'C' }).domein === 'C' && X.foutEvent({ Thuisrij: 1 }, {}, { soort: 'les', domein: 'x<b>' }).domein === 'A', 'domein alleen A, B of C');
+  // elk teken dat een kind kan typen geeft een woord uit de vaste lijst (datamin: nooit de getypte tekst zelf)
+  for (const a of Object.keys(X.TEKEN)) { ok(X.FOUT_TYPES.includes(X.foutType(a)), 'fouttype uit vaste lijst'); for (const b of Object.keys(X.TEKEN)) { const f = X.foutSoort(a, b); ok(f === null || X.FOUT_SOORTEN.includes(f), 'foutsoort uit vaste lijst'); } }
+  ok(Object.keys(X.FOUT_DOMEINEN).join() === 'A,B,C', 'drie domeinen zoals de ringen');
+}
 console.log('motortest geslaagd (' + n + ' controles)');

@@ -209,3 +209,8 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Zoals in de andere vakken komt er, als een uitlegfilmpje in de les helemaal is bekeken, één kijkvraag over wat er te zien was. De vragen staan in films.json van de uitlegfilmpjes. Bij een fout antwoord ziet het kind het goede antwoord en een knop "Kijk terug vanaf m:ss". Vragen vlak na een filmpje helpen beter onthouden (Szpunar, Khan en Schacter 2013).
 - Lukt een les met een filmpje niet, dan staat het filmpje op de uitslag achter de knop "Bekijk de uitleg nog eens", hoogstens één keer per dag per filmpje. Eerst zelf opnieuw proberen werkt beter dan opnieuw kijken (Roediger en Karpicke 2006).
 - Het antwoord op de kijkvraag blijft op het apparaat en gaat niet naar de server. Typen doet niet mee aan de meting met twee groepen.
+
+## Foutenanalyse in het ouderaccount (1-1-2027)
+
+- Met een gekoppeld account stuurt Typen na elke oefening met een fout één korte samenvatting mee. Die bevat het onderdeel (A Toetsen, B Vlot typen, C Voor school, net als de ringen op het startscherm) en de soort toets die het vaakst misging, bijvoorbeeld Bovenrij, Hoofdletters of Leestekens. Is het duidelijk wat er misging, dan staat ook de soort fout erbij: Shift vergeten, Shift te veel, Goede vinger, verkeerde toets, Naastliggende toets of Verkeerde vinger.
+- Alleen woorden uit die vaste lijsten gaan mee, nooit de getypte of de voorgedane tekst. De motortest controleert dat voor elk teken. Zonder account gaat er niets naar een server.

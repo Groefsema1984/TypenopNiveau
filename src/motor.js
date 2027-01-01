@@ -296,6 +296,37 @@ function lastigeToetsen(tekst, fout, n) {
   for (const i of fout) { const x = TEKEN[tekst[i]]; if (!x || x.k === ' ' || x.k === 'Enter') continue; tel[x.k] = (tel[x.k] || 0) + 1; }
   return Object.keys(tel).sort((a, b) => tel[b] - tel[a] || a.localeCompare(b)).slice(0, n || 3);
 }
+// ---------- foutenanalyse voor het ouderaccount (wens 13, 1-1-2027) ----------
+// Per oefening één event t:'fout' met de soort toets en de soort fout die het vaakst misging. Alleen woorden uit deze vaste
+// lijsten, nooit de getypte of de voorgedane tekst. domein: A Toetsen, B Vlot typen, C Voor school (de ringen op het startscherm).
+const FOUT_DOMEINEN = { A: 'Toetsen', B: 'Vlot typen', C: 'Voor school' };
+const FOUT_TYPES = ['Thuisrij', 'Bovenrij', 'Onderrij', 'Cijfers', 'Hoofdletters', 'Leestekens', 'Accenten', 'Spatie', 'Enter'];
+const FOUT_SOORTEN = ['Shift vergeten', 'Shift te veel', 'Goede vinger, verkeerde toets', 'Naastliggende toets', 'Verkeerde vinger'];
+function foutType(t) {
+  const x = TEKEN[t]; if (t === ' ') return 'Spatie'; if (t === '\n') return 'Enter'; if (!x) return 'Leestekens';
+  if (x.accent) return 'Accenten';
+  if (/^[A-Z]$/.test(t)) return 'Hoofdletters';
+  if (/^[a-z]$/.test(t)) return ['Cijfers', 'Bovenrij', 'Thuisrij', 'Onderrij'][rijVan(x.k)] || 'Thuisrij';
+  if (/^[0-9]$/.test(t)) return 'Cijfers';
+  return 'Leestekens';
+}
+function foutSoort(verwacht, getypt) {
+  const x = TEKEN[verwacht], y = TEKEN[getypt]; if (!x || !y || x.accent || y.accent) return null;
+  if (x.k === y.k) return x.shift ? 'Shift vergeten' : (y.shift ? 'Shift te veel' : null);
+  if (x.v === y.v) return 'Goede vinger, verkeerde toets';
+  const rx = rijVan(x.k), ry = rijVan(y.k);
+  if (rx === ry && rx < 4) { const l = RIJEN[rx].keys.map(k => k[0]); if (Math.abs(l.indexOf(x.k) - l.indexOf(y.k)) === 1) return 'Naastliggende toets'; }
+  return 'Verkeerde vinger';
+}
+const FOUT_DOMEIN_SOORT = { snel: 'B', haas: 'B', echt: 'B', eigen: 'B', vakken: 'B', luister: 'B', onderhoud: 'B', diploma: 'B', proefexamen: 'B' };
+function foutDomein(opt) { return opt && /^[ABC]$/.test(opt.domein || '') ? opt.domein : (FOUT_DOMEIN_SOORT[opt && opt.soort] || 'A'); }
+const lesDomein = l => l.nv <= 5 ? 'A' : l.nv === 6 ? 'B' : 'C';
+const telTopp = o => Object.keys(o).sort((a, b) => o[b] - o[a] || a.localeCompare(b))[0] || null;
+// het event zelf: null als er niets misging. ft/fs zijn tellers per type en per foutsoort.
+function foutEvent(ft, fs, opt) {
+  const type = telTopp(ft); if (!type) return null;
+  const e = { t: 'fout', domein: foutDomein(opt), type }, misc = telTopp(fs); if (misc) e.misc = misc; return e;
+}
 function apmVan(tekens, ms) { return ms > 0 ? Math.round(tekens / (ms / 60000)) : 0; }
 
 // ---------- hulpjes ----------

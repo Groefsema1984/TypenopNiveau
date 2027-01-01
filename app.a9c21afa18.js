@@ -1,4 +1,4 @@
-const BOUW = 'd36eeb78c3';
+const BOUW = 'a9c21afa18';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1233,6 +1233,37 @@ function lastigeToetsen(tekst, fout, n) {
   for (const i of fout) { const x = TEKEN[tekst[i]]; if (!x || x.k === ' ' || x.k === 'Enter') continue; tel[x.k] = (tel[x.k] || 0) + 1; }
   return Object.keys(tel).sort((a, b) => tel[b] - tel[a] || a.localeCompare(b)).slice(0, n || 3);
 }
+// ---------- foutenanalyse voor het ouderaccount (wens 13, 1-1-2027) ----------
+// Per oefening één event t:'fout' met de soort toets en de soort fout die het vaakst misging. Alleen woorden uit deze vaste
+// lijsten, nooit de getypte of de voorgedane tekst. domein: A Toetsen, B Vlot typen, C Voor school (de ringen op het startscherm).
+const FOUT_DOMEINEN = { A: 'Toetsen', B: 'Vlot typen', C: 'Voor school' };
+const FOUT_TYPES = ['Thuisrij', 'Bovenrij', 'Onderrij', 'Cijfers', 'Hoofdletters', 'Leestekens', 'Accenten', 'Spatie', 'Enter'];
+const FOUT_SOORTEN = ['Shift vergeten', 'Shift te veel', 'Goede vinger, verkeerde toets', 'Naastliggende toets', 'Verkeerde vinger'];
+function foutType(t) {
+  const x = TEKEN[t]; if (t === ' ') return 'Spatie'; if (t === '\n') return 'Enter'; if (!x) return 'Leestekens';
+  if (x.accent) return 'Accenten';
+  if (/^[A-Z]$/.test(t)) return 'Hoofdletters';
+  if (/^[a-z]$/.test(t)) return ['Cijfers', 'Bovenrij', 'Thuisrij', 'Onderrij'][rijVan(x.k)] || 'Thuisrij';
+  if (/^[0-9]$/.test(t)) return 'Cijfers';
+  return 'Leestekens';
+}
+function foutSoort(verwacht, getypt) {
+  const x = TEKEN[verwacht], y = TEKEN[getypt]; if (!x || !y || x.accent || y.accent) return null;
+  if (x.k === y.k) return x.shift ? 'Shift vergeten' : (y.shift ? 'Shift te veel' : null);
+  if (x.v === y.v) return 'Goede vinger, verkeerde toets';
+  const rx = rijVan(x.k), ry = rijVan(y.k);
+  if (rx === ry && rx < 4) { const l = RIJEN[rx].keys.map(k => k[0]); if (Math.abs(l.indexOf(x.k) - l.indexOf(y.k)) === 1) return 'Naastliggende toets'; }
+  return 'Verkeerde vinger';
+}
+const FOUT_DOMEIN_SOORT = { snel: 'B', haas: 'B', echt: 'B', eigen: 'B', vakken: 'B', luister: 'B', onderhoud: 'B', diploma: 'B', proefexamen: 'B' };
+function foutDomein(opt) { return opt && /^[ABC]$/.test(opt.domein || '') ? opt.domein : (FOUT_DOMEIN_SOORT[opt && opt.soort] || 'A'); }
+const lesDomein = l => l.nv <= 5 ? 'A' : l.nv === 6 ? 'B' : 'C';
+const telTopp = o => Object.keys(o).sort((a, b) => o[b] - o[a] || a.localeCompare(b))[0] || null;
+// het event zelf: null als er niets misging. ft/fs zijn tellers per type en per foutsoort.
+function foutEvent(ft, fs, opt) {
+  const type = telTopp(ft); if (!type) return null;
+  const e = { t: 'fout', domein: foutDomein(opt), type }, misc = telTopp(fs); if (misc) e.misc = misc; return e;
+}
 function apmVan(tekens, ms) { return ms > 0 ? Math.round(tekens / (ms / 60000)) : 0; }
 
 // ---------- hulpjes ----------
@@ -2271,7 +2302,7 @@ function typSessie(houder, tekst, opt) {
   const spans = [...houder.querySelectorAll('#tt .c')], vang = houder.querySelector('#vang'), tt = houder.querySelector('#tt');
   const hulpvak = houder.querySelector('#tsHulp'), hint = houder.querySelector('#tsHint'), knopFocus = houder.querySelector('#tsFocus');
   if (typeof toetsenbordMelding === 'function') toetsenbordMelding(houder, vang);
-  const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null, mis: new Set(), verbeterd: 0 };
+  const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null, mis: new Set(), verbeterd: 0, ft: {}, fs: {} };
   const toonHulp = (direct) => {
     clearTimeout(T.stil);
     const t = tekst[T.i];
@@ -2305,6 +2336,7 @@ function typSessie(houder, tekst, opt) {
     if (T.start && s.ms >= 20000 && s.nk >= 85 && s.apm > 0) { S.apmDag = S.apmDag || {}; S.apmDag[d] = Math.max(S.apmDag[d] || 0, s.apm); }
     if (T.start) pauzeCheck(s.ms);   // na 20 minuten typen: even pauze (extra.js)
     if (T.start) gezinEvent({ t: 'item', soort: opt.soort || 'typ', goed: s.nk >= 90, sec: Math.round(s.ms / 1000), apm: s.apm, nk: s.nk });
+    if (T.start) { const fe = foutEvent(T.ft, T.fs, opt); if (fe) gezinEvent(fe); }   // foutenanalyse ouderaccount: alleen vaste woorden
     bewaar();
     vang.blur(); markeer(hulpvak, null);
     if (opt.klaar) opt.klaar(s);
@@ -2331,7 +2363,7 @@ function typSessie(houder, tekst, opt) {
       if (T.i >= tekst.length) { if (opt.echt && T.mis.size) { hint.textContent = 'Er staan nog rode letters in je tekst. Ga terug met Backspace en verbeter ze.'; toonStats(); return; } toonStats(); einde(); return; }
       zetHuidig(); toonHulp(false);
     } else {
-      if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); }
+      if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); const ft = foutType(verwacht), fs = foutSoort(verwacht, ch); T.ft[ft] = (T.ft[ft] || 0) + 1; if (fs) T.fs[fs] = (T.fs[fs] || 0) + 1; }
       if (opt.echt) {   // "Echt typen": de fout blijft rood staan en je typt door; verbeteren doe je zelf met Backspace
         T.misslagen++; T.mis.add(T.i); const s = spans[T.i]; s.classList.add('echtfout'); piep('fout'); T.i++;
         hint.textContent = 'Rode letter? Ga terug met Backspace en verbeter hem.';
@@ -2649,7 +2681,7 @@ function lesStap(id, stappen, n) {
     if (blind) { const m = document.createElement('p'); m.className = 'melding blindmelding'; m.textContent = 'Er komt nu een blindronde: typ zonder toetsenbord op het scherm. Je vingers weten de weg.'; const tv = document.querySelector('.tussen .rij'); if (tv) tv.before(m); }
   };
   if (st.soort === 'sneltoets') sneltoetsSessie($('#typ'), st.items, r => lesEinde(id, r));
-  else typSessie($('#typ'), st.tekst, { soort: 'les', hulp: st.blind ? 'nooit' : st.soort === 'toets' && S.hulp === 'altijd' && l.nv >= 3 ? 'pauze' : S.hulp, klaar: verder, stop: () => go('les', id) });
+  else typSessie($('#typ'), st.tekst, { soort: 'les', domein: lesDomein(l), hulp: st.blind ? 'nooit' : st.soort === 'toets' && S.hulp === 'altijd' && l.nv >= 3 ? 'pauze' : S.hulp, klaar: verder, stop: () => go('les', id) });
 }
 function tussenstand(r, verder, opnieuw) {
   const vak = document.createElement('div'); vak.className = 'tussen kaart';
@@ -2895,7 +2927,7 @@ function schNiveautoets(nv) {
   knoppenTerug(); if (!open_) return;
   $('#ntStart').onclick = () => {
     document.body.dataset.scherm = 'typen'; $('.kaart').hidden = true; const tekst = ntTekst(nv); LAATSTE_TEKST = tekst;
-    typSessie($('#typ'), tekst, { soort: 'niveautoets', hulp: t.hulp, stop: () => go('niveautoets', nv), klaar: r => {
+    typSessie($('#typ'), tekst, { soort: 'niveautoets', domein: nv >= 6 ? 'B' : 'A', hulp: t.hulp, stop: () => go('niveautoets', nv), klaar: r => {
       const u = ntResultaat(nv, r); punten(u.ok ? 50 : 5); rondeKlaar();
       const volg = eersteVanNiveau(nv + 1);
       app().innerHTML = '<div class="wrap smal"><div class="kaart einde' + (u.ok ? ' gehaald' : '') + '"><span class="eyebrow">Niveautoets ' + nv + '</span><h1>' + (u.ok ? (u.nieuw ? tg('Niveau ' + (nv + 1) + ' vrijgespeeld!', 'Deel ' + (nv + 1) + ' is open') : 'Weer gehaald!') : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + t.apm + ')' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + t.nk + '%)</span></div></div>' +

@@ -76,6 +76,15 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
   ok(/Dat kan weer vanaf/.test(r.kaart)&&!/instapOpnieuw"/.test(r.kaart),'kaart zegt wanneer het weer kan');
   ok(r.gratis,'proefles zonder account: geen knop naar een betaald scherm');
   ok(!r.mr,'les gehaald: teller terug op 0');
+  // foutenanalyse ouderaccount (wens 13): één t:'fout' per oefening, met vaste woorden en zonder getypte tekst
+  await p.evaluate(()=>{ S.gezin={id:'x'}; zetOutbox([]); go('home'); const d=document.createElement('div'); d.id='typtest'; document.getElementById('app').appendChild(d); typSessie(d,'fEf',{soort:'les',domein:'A'}); document.getElementById('vang').focus(); });
+  for(const k of ['d','f','e','e','E','d','f']) await p.keyboard.type(k);
+  await p.waitForTimeout(200);
+  const fe=await p.evaluate(()=>{ const l=outbox(); S.gezin=null; return {fout:l.filter(e=>e.t==='fout'), item:l.filter(e=>e.t==='item').length}; });
+  ok(fe.item===1&&fe.fout.length===1,'per oefening één fout-event naast het item ('+fe.fout.length+')');
+  const e0=fe.fout[0]||{};
+  ok(e0.domein==='A'&&['Thuisrij','Hoofdletters'].includes(e0.type)&&e0.misc,'fout-event met domein, type en foutsoort ('+JSON.stringify(e0)+')');
+  ok(!Object.keys(e0).some(k=>!['eid','tijd','t','domein','type','misc'].includes(k))&&!/fEf|"f"|"d"|"e"/.test(JSON.stringify(e0)),'geen getypte of voorgedane tekst in het event');
   ok(!errs.length,'geen JavaScript-fouten '+errs.join(' | '));
   await b.close(); srv.kill(); console.log(fouten?`\n${fouten} noodremtest(s) mislukt`:'\nNoodrem werkt'); process.exit(fouten?1:0);
 })();

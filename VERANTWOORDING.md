@@ -209,3 +209,8 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Zoals in de andere vakken komt er, als een uitlegfilmpje in de les helemaal is bekeken, één kijkvraag over wat er te zien was. De vragen staan in films.json van de uitlegfilmpjes. Bij een fout antwoord ziet het kind het goede antwoord en een knop "Kijk terug vanaf m:ss". Vragen vlak na een filmpje helpen beter onthouden (Szpunar, Khan en Schacter 2013).
 - Lukt een les met een filmpje niet, dan staat het filmpje op de uitslag achter de knop "Bekijk de uitleg nog eens", hoogstens één keer per dag per filmpje. Eerst zelf opnieuw proberen werkt beter dan opnieuw kijken (Roediger en Karpicke 2006).
 - Het antwoord op de kijkvraag blijft op het apparaat en gaat niet naar de server. Typen doet niet mee aan de meting met twee groepen.
+
+## Voorlezen en privacy (1-1-2027)
+
+- De stem leest in Typen alleen vaste teksten voor: meldingen, lestips en de zinnen van luistertypen uit de eigen zinnenbank. Wat een kind zelf typt (ook bij eigen tekst en zelf schrijven), gaat nooit als tekst naar de voorleesstem.
+- De opnames komen straks ook van stem.op-niveau.nl en stem2.op-niveau.nl. De beveiligingsregel (CSP, media-src) laat die toe; de noodremtest controleert dat.

@@ -76,6 +76,9 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
   ok(/Dat kan weer vanaf/.test(r.kaart)&&!/instapOpnieuw"/.test(r.kaart),'kaart zegt wanneer het weer kan');
   ok(r.gratis,'proefles zonder account: geen knop naar een betaald scherm');
   ok(!r.mr,'les gehaald: teller terug op 0');
+  // voorleesopnames straks van stem.op-niveau.nl en stem2.op-niveau.nl (thread 20, Rekenen PR 372): die moeten in media-src staan
+  const csp=await p.evaluate(()=>{ const m=document.querySelector('meta[http-equiv="Content-Security-Policy"]'); return ((m&&m.content||'').match(/media-src[^;]*/)||[''])[0]; });
+  ok(/https:\/\/stem\.op-niveau\.nl/.test(csp)&&/https:\/\/stem2\.op-niveau\.nl/.test(csp),'media-src laat stem.op-niveau.nl en stem2.op-niveau.nl toe');
   ok(!errs.length,'geen JavaScript-fouten '+errs.join(' | '));
   await b.close(); srv.kill(); console.log(fouten?`\n${fouten} noodremtest(s) mislukt`:'\nNoodrem werkt'); process.exit(fouten?1:0);
 })();

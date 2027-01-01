@@ -220,18 +220,19 @@ function regenSpel(houder, klaar) {
   const set = mijnTekens(); let ws = woordenMet(set).filter(w => w.length >= 2); if (ws.length < 8) ws = ws.concat(Array.from({ length: 12 }, () => drill([...set].filter(c => /[a-z]/.test(c)), 3).replace(/ /g, '')));
   // "minder beweging" aan: woorden vallen niet, maar staan stil en vervagen langzaam (Sander 11-12, ronde 5)
   const rustig = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  houder.innerHTML = '<div class="regen"><div class="typstat"><span>Punten <b id="rgP">0</b></span><span>Levens <b id="rgL" aria-hidden="true">♥♥♥</b><span class="srtekst" id="rgLtal">3</span></span><span class="zacht">' + (rustig ? 'Typ het woord voordat het verdwijnt' : 'Typ het woord voordat het de grond raakt') + '</span><button class="knop zacht klein" id="rgPauze" type="button">Pauze (Esc)</button></div><div class="regenveld' + (rustig ? ' rustig' : '') + '" id="rgV"><div class="rgpauze" id="rgPz" hidden><p>Pauze</p><button class="knop" id="rgVerder" type="button">Verder</button></div><div class="rgbuf" id="rgB"></div></div><textarea id="vang" class="vang" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ hier"></textarea><button class="weg" id="rgFocus" hidden>Klik hier en typ verder</button></div>';
+  houder.innerHTML = '<div class="regen"><div class="typstat"><span>Woorden <b id="rgP">0</b></span><span>Nog <b id="rgT">2:00</b></span><span class="zacht">' + (rustig ? 'Typ het woord voordat het verdwijnt' : 'Typ het woord voordat het de grond raakt') + '</span><button class="knop zacht klein" id="rgPauze" type="button">Pauze (Esc)</button></div><div class="regenveld' + (rustig ? ' rustig' : '') + '" id="rgV"><div class="rgpauze" id="rgPz" hidden><p>Pauze</p><button class="knop" id="rgVerder" type="button">Verder</button></div><div class="rgbuf" id="rgB"></div></div><textarea id="vang" class="vang" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ hier"></textarea><button class="weg" id="rgFocus" hidden>Klik hier en typ verder</button></div>';
   const veld = houder.querySelector('#rgV'), vang = houder.querySelector('#vang'), buf = houder.querySelector('#rgB');
-  const G = { woorden: [], buf: '', punten: 0, levens: 3, tempo: 28, volgende: 0, t0: performance.now(), vorige: performance.now(), raak: 0, klaar: false, raf: 0 };
+  const G = { woorden: [], buf: '', punten: 0, speeltijd: 0, gemist: 0, tempo: 28, volgende: 0, t0: performance.now(), vorige: performance.now(), raak: 0, klaar: false, raf: 0 };
   const nieuwWoord = () => { const w = kies(ws); const el = document.createElement('span'); el.className = 'rgw'; el.textContent = w; el.style.left = (5 + Math.random() * 70) + '%'; veld.appendChild(el); if (rustig) el.style.top = (8 + Math.random() * 62) + '%'; G.woorden.push({ w, el, y: -30 }); };
-  const stop = () => { if (G.klaar) return; G.klaar = true; cancelAnimationFrame(G.raf); vang.blur(); S.regen = Math.max(S.regen || 0, G.punten); bewaar(); klaar({ punten: G.punten, woorden: G.raak }); };
+  const stop = () => { if (G.klaar) return; G.klaar = true; cancelAnimationFrame(G.raf); vang.blur(); bewaar(); klaar({ punten: G.punten, woorden: G.raak, gemist: G.gemist }); };
   const stap = (nu) => {
     if (G.klaar || G.pauze) return; const dt = Math.min(100, nu - G.vorige) / 1000; G.vorige = nu;
+    G.speeltijd += dt; const rest = Math.max(0, 120 - G.speeltijd); houder.querySelector('#rgT').textContent = Math.floor(rest / 60) + ':' + String(Math.floor(rest % 60)).padStart(2, '0'); if (rest <= 0) { stop(); return; }   // na twee minuten rustig klaar
     if (nu >= G.volgende) { nieuwWoord(); G.volgende = nu + Math.max(900, 2600 - G.raak * 60); }
     const h = veld.clientHeight;
     for (const x of G.woorden.slice()) {
       x.y += G.tempo * dt; if (rustig) x.el.style.opacity = String(Math.max(.15, 1 - .85 * Math.max(0, x.y) / (h - 40))); else x.el.style.transform = 'translateY(' + x.y + 'px)';
-      if (x.y > h - 40) { x.el.remove(); G.woorden.splice(G.woorden.indexOf(x), 1); G.levens--; piep('fout'); houder.querySelector('#rgL').textContent = '♥'.repeat(Math.max(0, G.levens)) || '-'; houder.querySelector('#rgLtal').textContent = String(Math.max(0, G.levens)); if (G.levens <= 0) { stop(); return; } }
+      if (x.y > h - 40) { x.el.remove(); G.woorden.splice(G.woorden.indexOf(x), 1); G.gemist++; }   // strenge variant: geen levens, een gemist woord verdwijnt gewoon
     }
     G.raf = requestAnimationFrame(stap);
   };
@@ -242,7 +243,7 @@ function regenSpel(houder, klaar) {
     const d = doelWoord();
     if (!d) { G.buf = ''; piep('fout'); veld.classList.remove('mis'); void veld.offsetWidth; veld.classList.add('mis'); }
     G.woorden.forEach(x => x.el.classList.toggle('bezig', !!G.buf && x === d));
-    if (d && d.w === G.buf) { d.el.remove(); G.woorden.splice(G.woorden.indexOf(d), 1); G.punten += d.w.length * 10; G.raak++; G.buf = ''; G.tempo = 28 + G.raak * 2.2; piep('goed'); houder.querySelector('#rgP').textContent = G.punten; }
+    if (d && d.w === G.buf) { d.el.remove(); G.woorden.splice(G.woorden.indexOf(d), 1); G.punten += d.w.length * 10; G.raak++; G.buf = ''; G.tempo = Math.min(45, 28 + G.raak * 0.8); piep('goed'); houder.querySelector('#rgP').textContent = G.raak; }
     buf.textContent = G.buf;
   };
   vang.addEventListener('input', e => { if (e.isComposing) return; const v = vang.value; vang.value = ''; for (const c of v) teken(c); });

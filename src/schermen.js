@@ -83,7 +83,6 @@ function schHome() {
     '<div class="kaart"><span class="eyebrow">Jouw toetsen</span><p class="klein zacht" style="margin:6px 0 8px">Hoe voller de toets, hoe beter je hem kent. Een stip: tijd om te herhalen.</p><div id="vaardigKaart"></div></div>' + parenHtml() +
     '<div class="kaart"><span class="eyebrow">' + tg('Medailles', 'Prestaties') + '</span><p style="margin:6px 0 8px"><b>' + med.length + '</b> van de ' + MEDAILLES.length + tg(' medailles', ' behaald') + '</p><div class="medrij">' + med.slice(-6).map(m => '<span class="med" title="' + esc(medailleNaam(m)) + '">' + medIcoon(m) + '</span>').join('') + '</div><button class="terug" id="naarMed">Bekijk alles →</button></div>' +
     opWegNaar() + filmLijstHtml() + '<div class="kaart"><span class="eyebrow">Jouw oefendagen</span><p style="margin:6px 0 4px">' + (dagenGeoefend() > 1 ? 'Je hebt al op <b>' + dagenGeoefend() + ' dagen</b> getypt.' : 'Kort en vaak oefenen werkt het best.') + '</p>' + dagdoelHtml() + '</div>' +
-    '<div class="kaart"><span class="eyebrow">Typ-sterren</span><div class="sterren" style="margin:8px 0">' + Array.from({ length: 10 }, (_, i) => ster(i < S.sterren % 10 || (S.sterren && S.sterren % 10 === 0))).join('') + '</div><p class="klein zacht" style="margin:0">' + S.meter + ' van de ' + PER_STER + ' punten tot je volgende ster.</p></div>' +
     '<div class="kaart"><span class="eyebrow">Toetsenbord op het scherm</span><p class="klein zacht" style="margin:6px 0 8px">Hoe minder je kijkt, hoe beter je blind leert typen.</p><div class="kiezer" id="hulpkies">' + [['altijd', 'Altijd'], ['pauze', 'Als ik twijfel'], ['nooit', 'Nooit']].map(([k, n]) => '<button class="chip knopje' + (S.hulp === k ? ' aan' : '') + '" data-hulp="' + k + '">' + n + '</button>').join('') + '</div></div>' +
     '</aside></div></div>';
   app().innerHTML = h; filmKnoppen(); filmsLaden();
@@ -153,6 +152,13 @@ function lesStap(id, stappen, n) {
   if (st.soort === 'sneltoets') sneltoetsSessie($('#typ'), st.items, r => lesEinde(id, r));
   else typSessie($('#typ'), st.tekst, { soort: 'les', domein: lesDomein(l), hulp: st.blind ? 'nooit' : st.soort === 'toets' && S.hulp === 'altijd' && l.nv >= 3 ? 'pauze' : S.hulp, klaar: verder, stop: () => go('les', id) });
 }
+// strenge variant: na een training zijn doorgaan en stoppen even groot, zonder focus en zonder Enter op doorgaan
+function trainingEinde(verderTekst, stopTekst) {
+  if (typeof TUSSEN_AF === 'function') TUSSEN_AF();
+  const v = $('#tsVerder'), o = $('#tsOpnieuw'); if (!v || !o) return;
+  v.textContent = verderTekst; o.textContent = stopTekst; v.className = o.className = 'knop zacht'; v.blur();
+  o.parentNode.insertBefore(o, v);   // stoppen vooraan
+}
 function tussenstand(r, verder, opnieuw) {
   const vak = document.createElement('div'); vak.className = 'tussen kaart';
   vak.innerHTML = '<div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed</span></div></div><p class="zacht klein" style="margin:0">' + (r.nk >= 95 ? 'Heel netjes!' : r.nk >= 90 ? 'Goed zo.' : 'Rustig aan: liever goed dan snel.') + '</p>' + kijkHtml(r) + '<div class="rij"><button class="knop" id="tsVerder">Verder (Enter)</button><button class="knop zacht" id="tsOpnieuw">Nog een keer</button></div>';
@@ -189,6 +195,7 @@ function lesEinde(id, r) {
   sterFeest(); checkMedailles();
 }
 function sterFeest() {
+  STERWACHT = 0; return;   // strenge variant: geen feestvenster per 100 punten (expert-verslaving 1-1-2027)
   if (!STERWACHT) return; STERWACHT = 0; piep('ster');
   const f = document.createElement('div'); f.className = 'feest'; f.innerHTML = '<div class="kaart"><span class="eyebrow">Nieuwe ster</span>' + ster(1) + '<h2>Je hebt nu ' + S.sterren + ' typ-sterren!</h2><button class="knop" id="fv">Verder</button></div>';
   document.body.appendChild(f); $('#fv').onclick = () => f.remove(); $('#fv').focus();
@@ -287,8 +294,8 @@ function schRegen() {
   regenSpel($('#typ'), r => {
     punten(Math.round(r.punten / 20)); rondeKlaar();
     const v = document.createElement('div'); v.className = 'feest';
-    v.innerHTML = '<div class="kaart"><span class="eyebrow">Woordenregen</span><h2>' + r.punten + ' punten</h2><p>Je typte ' + r.woorden + ' woorden weg.' + (r.punten >= S.regen && r.punten ? ' Dat is je record!' : ' Je record is ' + S.regen + '.') + '</p><div class="rij" style="justify-content:center"><button class="knop" id="rgNog">Nog een keer</button><button class="knop zacht" id="rgThuis">Naar het overzicht</button></div></div>';
-    document.body.appendChild(v); $('#rgNog').onclick = () => { v.remove(); go('regen'); }; $('#rgThuis').onclick = () => { v.remove(); go('home'); }; $('#rgNog').focus(); checkMedailles();
+    v.innerHTML = '<div class="kaart"><span class="eyebrow">Woordenregen</span><h2>Klaar!</h2><p>Je typte ' + r.woorden + ' woorden weg in twee minuten.</p><div class="rij" style="justify-content:center"><button class="knop zacht" id="rgThuis">Naar het overzicht</button><button class="knop zacht" id="rgNog">Nog een keer</button></div></div>';
+    document.body.appendChild(v); $('#rgNog').onclick = () => { v.remove(); go('regen'); }; $('#rgThuis').onclick = () => { v.remove(); go('home'); }; checkMedailles();
   });
 }
 

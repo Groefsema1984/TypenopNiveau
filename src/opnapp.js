@@ -94,8 +94,23 @@ function opnTestStap(scherm) {
     if (scherm === T.uitslagScherm) return false;   // eerst de gewone uitslag van de toets laten zien
   }
   if (opnTestUitslag()) { opnTestDicht(); return true; }
-  if (!T.mag(scherm)) { setTimeout(() => T.start(), 0); return true; }
+  if (!T.mag(scherm)) {
+    // kwaliteitscontrole 1-1-2027: wie tijdens de proefles op Terug, Stoppen of een menuknop tikt, krijgt een uitweg
+    // naar het startscherm in plaats van dezelfde les opnieuw (de iPhone-app heeft geen veeggebaar terug)
+    if (OPN_TEST_BEZIG) { opnTestStoppen(T); return true; }
+    setTimeout(() => T.start(), 0); return true;
+  }
+  OPN_TEST_BEZIG = true;   // de proefles staat in beeld
   return false;
+}
+let OPN_TEST_BEZIG = false;
+function opnTestStoppen(T) {
+  const el = document.getElementById('app') || document.body, wat = T.wat || 'instaptoets';
+  el.innerHTML = '<div class="wrap smal"><div class="kaart" style="text-align:center"><h2>Wil je stoppen met de ' + wat + '?</h2>' +
+    '<p>Je kunt hem later opnieuw beginnen.</p><div class="rij" style="justify-content:center;flex-wrap:wrap;gap:10px;margin-top:14px">' +
+    '<button class="knop oranje" id="opnStopNee">Nee, ga verder</button><a class="knop zacht" id="opnStopJa" href="#">← Alle vakken</a></div></div></div>';
+  document.getElementById('opnStopNee').onclick = () => T.start();
+  const ja = document.getElementById('opnStopJa'); ja.href = opnStartUrl(); ja.onclick = () => { ja.href = opnStartUrl(); };
 }
 // Regel voor ouders onder de uitslag van de instaptoets. Alleen in de browser: in de winkel-app geen oproep of link naar
 // aanmelden (Apple 3.1.1(a), NL-winkel; Google Play betalingsbeleid). Nieuwjaarsactie t/m 31 januari 2027: 30 dagen gratis.
@@ -108,6 +123,7 @@ function opnOuderRegel() {
     '<br><a href="https://op-niveau.nl/account.html?aanmelden=1&van=instaptoets" style="display:inline-block;margin-top:8px;color:#0C1D48;font-weight:700">Account maken →</a></div>';
 }
 function opnTestDicht() {
+  OPN_TEST_BEZIG = false;   // proefles voorbij: geen stopvraag meer
   const u = opnTestUitslag() || {}, naam = OPN_VAK.naam || '', wat = OPN_VAK.test.wat || 'instaptoets', el = document.getElementById('app') || document.body;
   const esc2 = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const delen = (u.delen || []).map(([d, n]) => '<li style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(12,29,72,.1)"><span>' + esc2(d) + '</span><b>' + (typeof n === 'number' ? 'niveau ' + n : esc2(n || '–')) + '</b></li>').join('');

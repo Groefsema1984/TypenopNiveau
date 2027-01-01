@@ -85,6 +85,14 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
   const e0=fe.fout[0]||{};
   ok(e0.domein==='A'&&['Middelste rij (thuisrij)','Hoofdletters'].includes(e0.type)&&e0.misc,'fout-event met domein, type en foutsoort ('+JSON.stringify(e0)+')');
   ok(!Object.keys(e0).some(k=>!['eid','tijd','t','domein','type','misc'].includes(k))&&!/fEf|"f"|"d"|"e"/.test(JSON.stringify(e0)),'geen getypte of voorgedane tekst in het event');
+  // kwaliteitscontrole 1-1-2027: Terug of een menuknop in de gratis proefles (startscherm/app) geeft een uitweg, niet dezelfde les opnieuw
+  { const c2=await b.newContext(); await c2.route(/supabase|google|unsplash|op-niveau\.nl/,r=>r.abort()); const q=await c2.newPage(); q.on('pageerror',e=>errs.push(e.message));
+    await q.addInitScript(()=>{ window.GEZIN_URL=''; }); await q.goto(URL+'?schil=1&test=1'); await q.waitForTimeout(1000);
+    const s1=await q.evaluate(()=>SCHERM); await q.click('[data-terug]'); await q.waitForTimeout(300);
+    const t1=await q.textContent('#app'), h=await q.getAttribute('#opnStopJa','href');
+    ok(s1==='les'&&/Wil je stoppen met de proefles\?/.test(t1)&&/op-niveau\.nl\/app\//.test(h||''),'Terug in de proefles vraagt of je wilt stoppen, met een knop naar alle vakken');
+    await q.click('#opnStopNee'); await q.waitForTimeout(300); ok(await q.evaluate(()=>SCHERM==='les'&&!!document.querySelector('[data-terug]')),'Nee, ga verder: terug in de proefles');
+    await c2.close(); }
   ok(!errs.length,'geen JavaScript-fouten '+errs.join(' | '));
   await b.close(); srv.kill(); console.log(fouten?`\n${fouten} noodremtest(s) mislukt`:'\nNoodrem werkt'); process.exit(fouten?1:0);
 })();

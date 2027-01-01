@@ -169,6 +169,7 @@ function inRonde(f, set) { const oud = RONDE; RONDE = set || RONDE || new Set();
 // zinnen zonder tweelingen: twee bronzinnen die na aanpassen gelijk worden, tellen als één
 function vrijeZinnen(zs) { const gezien = new Set(); return zs.filter(z => { const k = zinSleutel(z); if (gezien.has(k) || !rondeVrij(z)) return false; gezien.add(k); return true; }); }
 // oefenrij met losse letters, zoals "fff jjj fjf jfj"
+const SCHELD = /kak|kut|lul|pik|sex|seks|neuk|fuck|shit|hoer|poep|pies/i;
 function drill(tekens, lengte) {
   const t = [...tekens].filter(c => c !== ' ' && c !== '\n'); if (!t.length) return '';
   const delen = [];
@@ -176,7 +177,7 @@ function drill(tekens, lengte) {
   while (delen.join(' ').length < lengte) {
     const n = 2 + Math.floor(Math.random() * 3); let w = '';
     for (let i = 0; i < n; i++) w += kies(t);
-    if (/kak|kut|lul|pik|sex|seks|fuck|shit|hoer|poep|pies/i.test(w)) continue;   // geen scheldwoorden in losse letters
+    if (SCHELD.test(w)) continue;   // geen scheldwoorden in losse letters
     delen.push(w);
   }
   return delen.join(' ').slice(0, lengte).trim();

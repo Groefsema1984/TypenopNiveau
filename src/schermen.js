@@ -151,7 +151,7 @@ function lesStap(id, stappen, n) {
     if (blind) { const m = document.createElement('p'); m.className = 'melding blindmelding'; m.textContent = 'Er komt nu een blindronde: typ zonder toetsenbord op het scherm. Je vingers weten de weg.'; const tv = document.querySelector('.tussen .rij'); if (tv) tv.before(m); }
   };
   if (st.soort === 'sneltoets') sneltoetsSessie($('#typ'), st.items, r => lesEinde(id, r));
-  else typSessie($('#typ'), st.tekst, { soort: 'les', hulp: st.blind ? 'nooit' : st.soort === 'toets' && S.hulp === 'altijd' && l.nv >= 3 ? 'pauze' : S.hulp, klaar: verder, stop: () => go('les', id) });
+  else typSessie($('#typ'), st.tekst, { soort: 'les', domein: lesDomein(l), hulp: st.blind ? 'nooit' : st.soort === 'toets' && S.hulp === 'altijd' && l.nv >= 3 ? 'pauze' : S.hulp, klaar: verder, stop: () => go('les', id) });
 }
 function tussenstand(r, verder, opnieuw) {
   const vak = document.createElement('div'); vak.className = 'tussen kaart';
@@ -397,7 +397,7 @@ function schNiveautoets(nv) {
   knoppenTerug(); if (!open_) return;
   $('#ntStart').onclick = () => {
     document.body.dataset.scherm = 'typen'; $('.kaart').hidden = true; const tekst = ntTekst(nv); LAATSTE_TEKST = tekst;
-    typSessie($('#typ'), tekst, { soort: 'niveautoets', hulp: t.hulp, stop: () => go('niveautoets', nv), klaar: r => {
+    typSessie($('#typ'), tekst, { soort: 'niveautoets', domein: lesDomein({ nv }), hulp: t.hulp, stop: () => go('niveautoets', nv), klaar: r => {
       const u = ntResultaat(nv, r); punten(u.ok ? 50 : 5); rondeKlaar();
       const volg = eersteVanNiveau(nv + 1);
       app().innerHTML = '<div class="wrap smal"><div class="kaart einde' + (u.ok ? ' gehaald' : '') + '"><span class="eyebrow">Niveautoets ' + nv + '</span><h1>' + (u.ok ? (u.nieuw ? tg('Niveau ' + (nv + 1) + ' vrijgespeeld!', 'Deel ' + (nv + 1) + ' is open') : 'Weer gehaald!') : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + t.apm + ')' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + t.nk + '%)</span></div></div>' +

@@ -210,6 +210,11 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Lukt een les met een filmpje niet, dan staat het filmpje op de uitslag achter de knop "Bekijk de uitleg nog eens", hoogstens één keer per dag per filmpje. Eerst zelf opnieuw proberen werkt beter dan opnieuw kijken (Roediger en Karpicke 2006).
 - Het antwoord op de kijkvraag blijft op het apparaat en gaat niet naar de server. Typen doet niet mee aan de meting met twee groepen.
 
+## Foutenanalyse in het ouderaccount (1-1-2027)
+
+- Met een gekoppeld account stuurt Typen na elke oefening met een fout één korte samenvatting mee. Die bevat het onderdeel (A Toetsen, B Vlot typen, C Voor school, net als de ringen op het startscherm) en de soort toets die het vaakst misging, bijvoorbeeld Bovenrij, Hoofdletters of Leestekens. Een hoofdletter telt alleen als Hoofdletters als het om Shift ging; W in plaats van E telt bij de bovenrij. Is het duidelijk wat er misging, dan staat ook de soort fout erbij: Shift vergeten, Shift gebruikt waar het niet hoefde, Goede vinger, verkeerde toets, Toets ernaast geraakt of Verkeerde vinger. Lessen krijgen het onderdeel van hun niveau; echt typen met Backspace en typen in de vakken horen bij Voor school, de snelheidstest en de haas bij Vlot typen.
+- Alleen woorden uit die vaste lijsten gaan mee, nooit de getypte of de voorgedane tekst. De motortest controleert dat voor elk teken. Zonder account gaat er niets naar een server.
+
 ## Voorlezen en privacy (1-1-2027)
 
 - De stem leest in Typen alleen vaste teksten voor: meldingen, lestips en de zinnen van luistertypen uit de eigen zinnenbank. Wat een kind zelf typt (ook bij eigen tekst en zelf schrijven), gaat nooit als tekst naar de voorleesstem.

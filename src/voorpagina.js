@@ -10,7 +10,7 @@ const VP = {
   basis: 'https://op-niveau.nl/',
   doelgroep: 'groep 5 tot volwassen',
   kop: 'Blind typen met tien vingers, stap voor stap',
-  intro: 'Typen op Niveau is een complete online typcursus die meegroeit, van groep 5 tot volwassen. Uw kind leert alle toetsen in een vaste volgorde, typt zonder naar de handen te kijken en haalt typdiploma A, B of C. Gewoon thuis, op de laptop of Chromebook.',
+  intro: 'Typen op Niveau is een complete online typcursus die meegroeit, van groep 5 tot volwassen. Uw kind leert alle toetsen in een vaste volgorde, typt zonder naar de handen te kijken en haalt typdiploma A, B of C (75, 120 of 170 aanslagen per minuut). Gewoon thuis, op de laptop of Chromebook.',
   usp: ['Echt blind typen', 'Oefent waar het nodig is', 'Typdiploma A, B en C'],
   film: {
     src: 'media/promo-typen.mp4', poster: 'media/promo-typen-poster.jpg',
@@ -37,7 +37,7 @@ const VP = {
     ['les', 'Een les met vingerhulp', 'De volgende toets en de goede vinger lichten op. Die hulp wordt minder naarmate uw kind het beter kan.'],
     ['haas', 'Race tegen de haas', 'Een snelheidstrainer die meegroeit: de haas loopt net iets voor op het tempo van uw kind.'],
     ['foutloos', 'Foutloos typen', 'Vijf regels zonder fout. Een vergissing betekent opnieuw beginnen, dus uw kind leert precies typen.'],
-    ['diploma', 'Het typdiploma', 'Diploma A, B of C met het aantal aanslagen per minuut en het percentage goed. Om af te drukken of te bewaren als pdf.'],
+    ['diploma', 'Het typdiploma', 'Diploma A, B of C: 75, 120 of 170 aanslagen per minuut, met 90, 93 of 95% goed. Om af te drukken of te bewaren als pdf.'],
     ['medailles', 'Medailles en oefendagen', 'Medailles en een teller van de dagen waarop uw kind oefende. Die teller gaat nooit terug naar nul. Een kwartier per dag is genoeg.']
   ],
   niveaus: 'Uw kind begint bij de thuisrij en gaat pas verder als het vorige niveau goed gaat. Voor de basisschool is de cursus speels, met sterren en medailles. Op de middelbare school en voor volwassenen zijn de teksten en de vormgeving rustiger en zakelijker. Typdiploma A past bij groep 6 en 7, diploma B bij groep 8. Diploma C is het hoogste diploma van de cursus.',

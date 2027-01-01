@@ -76,7 +76,7 @@ export const PAGINAS = [
         kaarten: [
           ['37 lessen in 7 niveaus', 'Van de thuisrij tot hoofdletters, leestekens en cijfers. Elk niveau eindigt met een korte niveautoets.'],
           ['Race tegen de haas', 'Een snelheidstrainer die meegroeit: de haas loopt net iets voor op het tempo van uw kind.'],
-          ['Foutloos typen', 'Vijf regels zonder één fout. Wie zich vergist, begint opnieuw. Zo leert uw kind rustig en precies typen.'],
+          ['Foutloos typen', 'Vijf regels zonder één fout. Wie zich vergist, typt alleen die regel opnieuw. Zo leert uw kind rustig en precies typen.'],
           ['Medailles en oefendagen', 'Medailles en een teller van de dagen waarop uw kind oefende. Die teller gaat nooit terug naar nul.']
         ]
       },
@@ -329,6 +329,13 @@ export const PAGINAS = [
     kop: 'Handleiding: Typen op Niveau in de klas',
     intro: 'Met een kwartier per dag leert de hele groep blind typen. Deze handleiding helpt u op weg: van de eerste les tot het typdiploma.',
     knoppen: (p, onder) => `<a class="knop oranje" href="../typen-op-school/">Typen op school</a><a class="knop ${onder ? 'demo' : 'rand'}" href="../">Probeer de eerste les</a>`,
+    helptKop: 'Zo helpt Typen op Niveau de leerkracht',
+    helpt: [
+      ['De app legt uit', 'De volgende toets en de goede vinger lichten op. Bij een fout ziet de leerling meteen hoe het wel moet.'],
+      ['Iedereen in eigen tempo', 'Snelle typers gaan door, anderen krijgen meer oefening. Niemand hoeft op de groep te wachten.'],
+      ['Zichtbaar resultaat', 'Een snelheidstest van een minuut, niveautoetsen en typdiploma A, B en C laten zien hoe snel en precies een leerling typt.'],
+      ['Goed zitten', 'Een pagina met tips over houding: voeten plat, rug recht, polsen los.']
+    ],
     blokken: [
       {
         kop: 'De startles (ongeveer 30 minuten)',
@@ -342,7 +349,7 @@ export const PAGINAS = [
       {
         kop: 'Een kwartier per dag',
         tekst: [
-          'Plan een vast moment in het rooster, bijvoorbeeld na de pauze. Een kwartier per dag werkt beter dan een lange les per week. Op het overzicht ziet een leerling een ring die vol loopt tot een kwartier.',
+          'Plan een vast moment in het rooster, bijvoorbeeld na de pauze. Een kwartier per dag werkt beter dan een lange les per week. Op het overzicht ziet een leerling een ring die volloopt tot een kwartier.',
           'Een leerling doet in een kwartier meestal een les of een training. Na ongeveer twintig minuten typen geeft de app vanzelf een pauzetip.'
         ]
       },

@@ -77,7 +77,7 @@ const ZINNEN = [
 ];
 // zinnen met cijfers (les 28 en verder)
 const ZINNEN_CIJFERS = [
-  'Ik woon op nummer 27.', 'De les begint om 8.30 uur.', 'Het boek kost 12 euro.', 'In de klas zitten 28 kinderen.',
+  'Ik woon op nummer 27.', 'De les begint om 8:30 uur.', 'Het boek kost 12 euro.', 'In de klas zitten 28 kinderen.',
   'Mijn verjaardag is op 14 mei.', 'We lopen 5 kilometer.', 'Bus 19 rijdt om de 10 minuten.', 'Het is 21 graden.',
   'Ik heb 3 broers en 1 zus.', 'De toets is op 6 juni.', 'In de zomer gaan we naar Texel.', 'Bel me na 4 uur.',
   'Op pagina 45 staat de opdracht.', 'Er passen 60 mensen in de bus.', 'Hij sprong 1,5 meter hoog.', 'De film duurt 98 minuten.',

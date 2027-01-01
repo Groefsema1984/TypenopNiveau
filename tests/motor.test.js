@@ -116,7 +116,7 @@ const st3 = X.lesStappen('l8'); ok(st3.some(s => s.titel === 'Jouw lastige toets
   X.ntResultaat(1, { apm: 999, nk: 100 }); ok(!X.S().nt[1].instap && X.checkMedailles().some(m => m.id === 'thuis'), 'echte niveautoets na instap telt wel');
   for (const nv of X.INSTAP_NIVEAUS) ok(X.instapNorm(nv).nk >= 95 && X.instapNorm(nv).apm === X.NIVEAUTOETS[nv].apm, 'instapnorm ' + nv);
   X.S().k.f.s = 600; const g6 = X.kijkGrens('f'); X.S().k.f.s = 100; ok(g6 === 1800 && X.kijkGrens('f') === 800, 'kijkmetergrens persoonlijk, met ondergrens');
-  X.kijkBewaar({ kijk: 3, kijkKans: 30 }); ok(X.S().kijkRecent.length === 1 && X.S().kijkRecent[0] === 90, 'kijkmeter bewaard: ' + X.S().kijkRecent);
+  X.kijkBewaar({ kijk: 3, kijkKans: 30, apm: 30 }); ok(!X.S().kijkRecent, 'kijkmeter telt niet onder 60 aanslagen per minuut'); X.kijkBewaar({ kijk: 3, kijkKans: 30, apm: 80 }); ok(X.S().kijkRecent.length === 1 && X.S().kijkRecent[0] === 90, 'kijkmeter bewaard: ' + X.S().kijkRecent);
   // accenten: alle tekens bestaan, en eigen tekst houdt accenten na les 23
   for (let k = 0; k < 10; k++) for (const c of X.accentTekst(150)) ok(X.TEKEN[c], 'accenttekst: ' + JSON.stringify(c));
   for (const [c, a] of Object.entries(X.ACCENT)) ok(X.TEKEN[c].accent === a, 'accent ' + c);
@@ -206,6 +206,9 @@ const st3 = X.lesStappen('l8'); ok(st3.some(s => s.titel === 'Jouw lastige toets
     for (let i = 0; i < 40; i++) { const st = X.lesStappen(l.id), t = st.filter(s => s.soort === 'toets').map(s => s.tekst).join(' ');
       if (!t) continue; ok(nw.every(c => t.includes(c)), 'lestoets ' + l.id + ' bevat alle nieuwe toetsen (' + nw.filter(c => !t.includes(c)).join('') + ')'); } }
   for (let i = 0; i < 200; i++) ok(/[0-9]/.test(X.ntTekst(5)), 'niveautoets 5 bevat cijfers');
+  for (const id of ['l19', 'l20']) for (let i = 0; i < 40; i++) { const st = X.lesStappen(id);
+    const nm = st.find(s => s.titel === 'Namen en woorden'); if (nm) { const w = nm.tekst.split(' '); ok(new Set(w).size === w.length, 'namen in ' + id + ' hooguit één keer'); }
+    const nt = st.find(s => s.titel === 'Nieuwe toetsen'), nw = [...X.LESSEN.find(l => l.id === id).nieuw].filter(c => c.trim()); ok(nt && nw.every(c => nt.tekst.includes(c)), 'eerste stap ' + id + ' heeft alle nieuwe toetsen'); }
   for (const l of X.LESSEN) { const set = X.bekend(l.id); for (const z of X.zinnenMet(set)) if (/[A-Z]/.test(z)) ok(!/\b\w+s (verjaardag|fiets|huis)\b/.test(z) || set.has("'"), 'geen zin met weggehaalde leestekens in ' + l.id + ': ' + z); }
 }
 console.log('motortest geslaagd (' + n + ' controles)');

@@ -222,3 +222,14 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 - Na de gratis proefles vraagt de app het kind niet meer om de cursus te laten kopen (ACM: een aansporing aan kinderen om ouders te laten kopen is altijd verboden). Het kind leest: "Wil je verder? Laat dit scherm aan je ouder zien." De informatie staat in een apart blok voor ouders, zonder kooplink.
 - Proefles vanaf het startscherm of in de app: wie op Terug of een menuknop tikt, krijgt de vraag "Wil je stoppen met de proefles?" met een knop naar Alle vakken. Eerder begon dezelfde les opnieuw.
 - De voorpagina zegt nu dat Typen in Compleet meteen opengaat, zoals de server doet (`TYPEN_NA_DAGEN = 0`).
+
+## Herstel deel 2, kwaliteitscontrole 1-1-2027
+
+- Pauzemelding: Enter sluit eerst alleen de melding; de volgende stap start pas daarna.
+- Diploma: een naamlijn om op papier zelf in te vullen. De app vraagt en bewaart geen naam.
+- Kijkmeter: telt pas vanaf 60 aanslagen per minuut en zegt "zonder lange aarzelingen", want de app meet aarzelen en geen kijken.
+- Les 20: de eerste stap is lang genoeg voor alle nieuwe hoofdletters. Namen in les 19 en 20 komen hooguit één keer voor. Losse letterrijen vormen geen scheldwoorden.
+- Instaptoets: bij 90 tot 94% goed komt eerst nog een stukje van hetzelfde niveau, en tellen beide samen. Een instaptoets hervat na herladen bij het stukje waar je was (alleen op dit toestel, hoogstens één dag). Niveautoets en diploma-examen hervatten niet: het zijn één doorlopende, getimede tekst.
+- Foutloos typen: een fout kost alleen die regel, de goede regels blijven staan.
+- Medailles Drie en Zeven oefendagen tellen dagen, geen dagen op rij; de ongebruikte dagreeks is weg.
+- Tijden met een dubbele punt (8:30 uur), zoals KWALITEIT.md vraagt.

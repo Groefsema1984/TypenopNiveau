@@ -1,4 +1,4 @@
-const BOUW = '0f7b1e0123';
+const BOUW = '671fc7a48f';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -735,7 +735,7 @@ const ZINNEN = [
 ];
 // zinnen met cijfers (les 28 en verder)
 const ZINNEN_CIJFERS = [
-  'Ik woon op nummer 27.', 'De les begint om 8.30 uur.', 'Het boek kost 12 euro.', 'In de klas zitten 28 kinderen.',
+  'Ik woon op nummer 27.', 'De les begint om 8:30 uur.', 'Het boek kost 12 euro.', 'In de klas zitten 28 kinderen.',
   'Mijn verjaardag is op 14 mei.', 'We lopen 5 kilometer.', 'Bus 19 rijdt om de 10 minuten.', 'Het is 21 graden.',
   'Ik heb 3 broers en 1 zus.', 'De toets is op 6 juni.', 'In de zomer gaan we naar Texel.', 'Bel me na 4 uur.',
   'Op pagina 45 staat de opdracht.', 'Er passen 60 mensen in de bus.', 'Hij sprong 1,5 meter hoog.', 'De film duurt 98 minuten.',
@@ -876,7 +876,7 @@ const SCHRIJF_ONDERWERPEN = [
 // Typen in de vakken (grote ronde 22-12): korte teksten uit de andere vakken van Op Niveau. Gekeurd door thread 16 (keuring/typen-pr91-r2-23-12.tsv). Alleen tekens van het gewone toetsenbord; niet in lessen of diploma's.
 const VAKTEKSTEN = [
   { vak: 'Rekenen', tekst: 'Een kwart is hetzelfde als 25 procent. Een half is 50 procent. Wil je 25 procent van 80 weten? Deel 80 dan door 4. Dat is 20. En 50 procent van 80? Deel 80 door 2. Dat is 40.' },
-  { vak: 'Taal', tekst: 'Een werkwoord zegt wat iemand doet. Lopen, lezen en typen zijn werkwoorden. Een zelfstandig naamwoord is een mens, dier of ding. Je kunt er de of het voor zetten, zoals de fiets of het huis.' },
+  { vak: 'Taal', tekst: 'Een werkwoord zegt wat iemand doet. Lopen, lezen en typen zijn werkwoorden. Een zelfstandig naamwoord is een woord voor een mens, dier of ding. Je kunt er de of het voor zetten, zoals de fiets of het huis.' },
   { vak: 'Topo', tekst: 'Nederland heeft twaalf provincies. De hoofdstad is Amsterdam, maar de regering zit in Den Haag. Het hoogste punt van Europees Nederland is de Vaalserberg in Limburg.' },
   { vak: 'Geschiedenis', tekst: 'In 1953 braken in Zeeland, Zuid-Holland en Noord-Brabant veel dijken door. Dat gebeurde in de nacht van 31 januari op 1 februari, tijdens een zware storm. Dat heet de watersnoodramp. Daarna bouwde Nederland de Deltawerken.' },
   { vak: 'Natuur en techniek', tekst: 'Water kookt bij 100 graden en bevriest bij 0 graden. Als water verdampt, wordt het waterdamp. Die zie je niet. Hoog in de lucht koelt de waterdamp af. Dan ontstaan kleine druppeltjes. Samen vormen ze een wolk.' },
@@ -904,13 +904,13 @@ const EXAMENTEKSTEN = {
   ],
   B: [
     { titel: 'Het voetbaltoernooi', tekst: 'Zaterdag deden 12 teams mee aan het voetbaltoernooi van de club. Elke wedstrijd duurde 15 minuten. Ons team won 3 keer en speelde 1 keer gelijk. In de finale stonden we na 10 minuten met 2-1 achter, maar vlak voor het einde scoorden we nog 2 keer. We wonnen met 3-2!' },
-    { titel: 'De klassenreis', tekst: 'Op dinsdag vertrekt de bus om 8.15 uur van het schoolplein. Neem een lunchpakket, een regenjas en goede schoenen mee. We fietsen 25 kilometer door het bos en logeren 2 nachten in een kampeerboerderij. Donderdag zijn we rond 16.00 uur weer terug op school.' },
+    { titel: 'De klassenreis', tekst: 'Op dinsdag vertrekt de bus om 8:15 uur van het schoolplein. Neem een lunchpakket, een regenjas en goede schoenen mee. We fietsen 25 kilometer door het bos en logeren 2 nachten in een kampeerboerderij. Donderdag zijn we rond 16:00 uur weer terug op school.' },
     { titel: 'Sparen voor een fiets', tekst: 'Daan wil een nieuwe fiets. Die kost 240 euro. Hij heeft al 95 euro op zijn spaarrekening. Elke week krijgt hij 5 euro zakgeld, en met de krantenwijk verdient hij 15 euro per week. Als hij alles spaart, heeft hij na 8 weken genoeg geld bij elkaar.' },
     { titel: 'De kerstmarkt', tekst: 'Groep 7 en 8 organiseren een kerstmarkt in de aula. Er staan 14 kraampjes met zelfgemaakte kaarten, koekjes en kerststukjes. Een beker warme chocolademelk kost 1 euro. Aan het eind van de avond telden we de opbrengst: 356 euro voor het goede doel van de school.' },
     { titel: 'Een week weerbericht', tekst: 'Maandag wordt het 6 graden met veel wind. Dinsdag en woensdag blijft het droog en schijnt soms de zon, met 8 tot 9 graden. Donderdag komt er regen: op sommige plaatsen valt 20 millimeter. Vanaf vrijdag wordt het kouder. In de nacht kan het vriezen, tot 3 graden onder nul.' },
     { titel: 'De sponsorloop', tekst: 'Bij de sponsorloop liepen 186 kinderen mee. Elk rondje om het park is 800 meter. Lotte liep 9 rondjes en haalde 45 euro op. De hele school liep samen bijna 1400 rondjes. Met het geld kopen we nieuwe spullen voor het schoolplein, zoals een tafeltennistafel en 6 hockeysticks.' },
     { titel: 'Een recept voor pannenkoeken', tekst: 'Voor 4 personen heb je 250 gram bloem, 2 eieren en een halve liter melk nodig. Doe de bloem in een kom en maak een kuiltje in het midden. Breek de eieren erin en roer er beetje bij beetje de melk door. Bak de pannenkoeken in ongeveer 3 minuten goudbruin.' },
-    { titel: 'De bibliotheek', tekst: 'De bibliotheek in onze wijk is open van dinsdag tot en met zaterdag, van 10.00 tot 17.00 uur. Je mag 8 boeken tegelijk lenen, voor 3 weken. Kinderen tot 18 jaar betalen niets. Op woensdagmiddag leest iemand voor in de kinderhoek. Iedereen is welkom.' },
+    { titel: 'De bibliotheek', tekst: 'De bibliotheek in onze wijk is open van dinsdag tot en met zaterdag, van 10:00 tot 17:00 uur. Je mag 8 boeken tegelijk lenen, voor 3 weken. Kinderen tot 18 jaar betalen niets. Op woensdagmiddag leest iemand voor in de kinderhoek. Iedereen is welkom.' },
     { titel: 'Het zwemdiploma', tekst: 'Voor zwemdiploma A leer je onder andere op je buik en op je rug zwemmen. Je zwemt ook een stuk met kleren aan, zodat je weet hoe dat voelt. Sem had 42 lessen nodig. Op 1 juni deed hij examen, samen met 11 andere kinderen. Ze slaagden allemaal.' },
     { titel: 'De verhuizing', tekst: 'Over 3 weken verhuizen we naar een huis met 4 slaapkamers. Mijn kamer is 3 meter breed en 4 meter lang. Mama heeft 60 dozen gekocht. Elke avond pakken we er een paar in. Op de dag zelf komen 5 vrienden helpen. Om 9 uur staat de verhuiswagen voor de deur.' },
   ],
@@ -919,13 +919,13 @@ const EXAMENTEKSTEN = {
     { titel: 'Rekenen met procenten', tekst: 'In de klas zitten 25 leerlingen. Van hen komt 40% met de fiets naar school, dat zijn er 10. Nog eens 12% komt lopend (3 leerlingen) en de rest komt met de bus of de auto. Reken maar na: 10 + 3 = 13, dus 25 - 13 = 12 leerlingen gebruiken de bus of de auto.' },
     { titel: 'De spelregels', tekst: 'Spelregels voor het bordspel (2 tot 4 spelers, vanaf 8 jaar): elke speler krijgt 5 kaarten. Gooi je een 6, dan mag je nog een keer. Kom je op een vakje met een * (sterretje), dan pak je een extra kaart. Wie als eerste het eindvak haalt, wint. Met 2 spelers duurt een spel ongeveer 30 minuten.' },
     { titel: 'Een wachtwoord maken', tekst: 'Een sterk wachtwoord is lang en moeilijk te raden. Gebruik minstens 12 tekens, met hoofdletters, cijfers en tekens zoals # of &. Een goed patroon is Woord#Woord_Woord12, met je eigen woorden. Gebruik nooit je naam of je geboortedatum. Deel het met niemand, ook niet met je beste vriend.' },
-    { titel: 'Het werkstuk', tekst: 'Mijn werkstuk gaat over walvissen. Het heeft 4 hoofdstukken: (1) soorten, (2) voedsel, (3) leefgebied en (4) bedreigingen. Ik gebruik minstens 3 bronnen, zoals boeken en betrouwbare websites. Op de laatste pagina komt mijn bronnenlijst. Inleveren mag tot en met vrijdag 16.00 uur.' },
+    { titel: 'Het werkstuk', tekst: 'Mijn werkstuk gaat over walvissen. Het heeft 4 hoofdstukken: (1) soorten, (2) voedsel, (3) leefgebied en (4) bedreigingen. Ik gebruik minstens 3 bronnen, zoals boeken en betrouwbare websites. Op de laatste pagina komt mijn bronnenlijst. Inleveren mag tot en met vrijdag 16:00 uur.' },
     { titel: 'De klassenkas', tekst: 'Iedere leerling doet 2 euro in de klassenkas voor het eindfeest. Met 28 leerlingen is dat 28 x 2 = 56 euro. De versiering kost 18 euro en het drinken 24 euro. Er blijft dus 56 - 18 - 24 = 14 euro over. Daarvan kopen we een cadeau voor de juf (dat is een geheim!).' },
     { titel: 'Een korte handleiding', tekst: 'Zo maak je een nieuw document: open het programma, klik op Bestand en kies Nieuw. Geef het een duidelijke naam, bijvoorbeeld werkstuk_walvissen_v1. Sla je werk vaak op met Ctrl + S. Wil je een woord dikgedrukt maken? Selecteer het en druk op Ctrl + B. Handig, toch?' },
-    { titel: 'Het sportverslag', tekst: 'Uitslag schoolhockey (zaterdag): Groep 7A - Groep 7B werd 4-2. Topscorer was Noor met 3 doelpunten (& 1 assist). In de tweede helft regende het hard, maar beide teams bleven sportief. De volgende wedstrijd is op 18 maart om 10.30 uur. Kom je ook kijken? Neem een paraplu mee!' },
-    { titel: 'Een uitnodiging', tekst: 'Uitnodiging! Op vrijdag 21 juni geven we een afscheidsfeest voor groep 8. Tijd: 19.00 - 22.00 uur. Plaats: de aula van school. Neem iets lekkers mee voor het buffet (geen noten, want 2 kinderen zijn allergisch). Laat uiterlijk 14 juni weten of je komt via feest@voorbeeldschool.nl.' },
+    { titel: 'Het sportverslag', tekst: 'Uitslag schoolhockey (zaterdag): Groep 7A - Groep 7B werd 4-2. Topscorer was Noor met 3 doelpunten (& 1 assist). In de tweede helft regende het hard, maar beide teams bleven sportief. De volgende wedstrijd is op 18 maart om 10:30 uur. Kom je ook kijken? Neem een paraplu mee!' },
+    { titel: 'Een uitnodiging', tekst: 'Uitnodiging! Op vrijdag 21 juni geven we een afscheidsfeest voor groep 8. Tijd: 19:00 - 22:00 uur. Plaats: de aula van school. Neem iets lekkers mee voor het buffet (geen noten, want 2 kinderen zijn allergisch). Laat uiterlijk 14 juni weten of je komt via feest@voorbeeldschool.nl.' },
     { titel: 'Een proef met water', tekst: 'Proef: hoe snel smelt ijs? Leg 3 ijsblokjes van 20 gram op 3 plekken: in de zon, in de schaduw en in de koelkast. Kijk elke 10 minuten. Noteer de tijd in een tabel, bijvoorbeeld zon = 25 min. Voorspelling: in de zon smelt het ijs het snelst (want daar is het het warmst).' },
-    { titel: 'Een bericht aan de klas', tekst: 'Hoi allemaal! Morgen hebben we de 1e les van het project #duurzaam. Neem een lege pot of fles mee (schoon graag). We gaan er een plantenbak van maken. Vergeet ook je gymspullen niet: gym is om 13.15 uur. Vragen? Stuur een berichtje naar de juf of naar mij. Groetjes, Sem :-)' },
+    { titel: 'Een bericht aan de klas', tekst: 'Hoi allemaal! Morgen hebben we de 1e les van het project #duurzaam. Neem een lege pot of fles mee (schoon graag). We gaan er een plantenbak van maken. Vergeet ook je gymspullen niet: gym is om 13:15 uur. Vragen? Stuur een berichtje naar de juf of naar mij. Groetjes, Sem :-)' },
     { titel: 'De schoolbieb', tekst: 'Nieuw in de schoolbieb: 45 boeken voor groep 6 tot en met 8 (strips, informatieboeken & spannende verhalen). Lenen kan op maandag en donderdag in de grote pauze. Je mag 2 boeken tegelijk meenemen, voor 14 dagen. Lever je te laat in? Dan krijg je een herinnering, geen boete.' },
   ],
 };
@@ -1129,6 +1129,7 @@ function drill(tekens, lengte) {
   while (delen.join(' ').length < lengte) {
     const n = 2 + Math.floor(Math.random() * 3); let w = '';
     for (let i = 0; i < n; i++) w += kies(t);
+    if (/kak|kut|lul|pik|sex|seks|fuck|shit|hoer|poep|pies/i.test(w)) continue;   // geen scheldwoorden in losse letters
     delen.push(w);
   }
   return delen.join(' ').slice(0, lengte).trim();
@@ -1177,7 +1178,7 @@ function lesStappenRonde(id, f) {
     { soort: 'toets', titel: 'Lestoets', tekst: drill(l.nieuw, 40) }];
   if (l.sneltoets) return [{ soort: 'sneltoets', titel: 'Sneltoetsen', items: schud(SNELTOETSEN) }];
   if (nieuw.length) {
-    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, n(50, 40)) });
+    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, Math.max(n(50, 40), nieuw.length * 4)) });   // elke nieuwe toets komt aan bod (kwaliteitscontrole 1-1-2027)
     if (nieuw.length > 2) st.push({ soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, n(60)) });
   }
   if (l.nv <= 3) {
@@ -1227,7 +1228,7 @@ function getallen(nieuw, lengte) {
 }
 function hoofdWoorden(nieuw, lengte) {
   const ws = NAMEN.filter(w => nieuw.includes(w[0])); const uit = []; let n = 0;
-  while (n < lengte && ws.length) { const w = kies(ws); uit.push(w); n += w.length + 1; }
+  for (const w of schud(ws)) { if (n >= lengte) break; uit.push(w); n += w.length + 1; }   // elke naam hooguit één keer
   return uit.join(' ');
 }
 // lestoets toetst altijd de nieuwe toetsen (kwaliteitscontrole 1-1-2027): ontbreekt een nieuw teken, dan komt er een kort rijtje bij
@@ -1404,13 +1405,6 @@ function haasTekst() {
   let s = ''; for (const w of ws) { if (s.length >= 120) break; s += (s ? ' ' : '') + w; } return s;
 }
 
-// ---------- reeks: dagen op rij geoefend ----------
-function reeks() {
-  let n = 0; const d = new Date();
-  if (!S.dag[vandaag(d)]) d.setDate(d.getDate() - 1);
-  while (S.dag[vandaag(d)]) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
 
 // ---------- medailles ----------
 const MEDAILLES = [
@@ -1421,11 +1415,11 @@ const MEDAILLES = [
   { id: 'shift', po: 'Hoofdletter-meester', vo: 'Hoofdletters en leestekens', uitleg: 'Niveautoets 4 gehaald', ok: () => ntZelf(4) },
   { id: 'cijfers', po: 'Cijferkoning', vo: 'Cijfers', uitleg: 'Niveautoets 5 gehaald', ok: () => ntZelf(5) },
   { id: 'vlot', po: 'Vlotte vingers', vo: 'Vlot typen', uitleg: 'Niveautoets 6 gehaald', ok: () => ntZelf(6) },
-  { id: 'foutloos', po: 'Foutloos!', vo: 'Foutloos', uitleg: FOUTLOOS_DOEL + ' regels achter elkaar zonder één fout', ok: () => (S.foutloos || 0) >= FOUTLOOS_DOEL },
+  { id: 'foutloos', po: 'Foutloos!', vo: 'Foutloos', uitleg: FOUTLOOS_DOEL + ' regels zonder één fout getypt', ok: () => (S.foutloos || 0) >= FOUTLOOS_DOEL },
   { id: 'haas', po: 'Haas verslagen', vo: 'Tempo gehaald', uitleg: 'De snelheidstrainer gewonnen', ok: () => (S.haas || 0) >= 1 },
   { id: 'haas5', po: 'Supersnelle haas', vo: 'Vijf keer tempo gehaald', uitleg: 'Vijf keer de snelheidstrainer gewonnen', ok: () => (S.haas || 0) >= 5 },
-  { id: 'reeks3', po: 'Drie oefendagen', vo: 'Drie oefendagen', uitleg: 'Op drie verschillende dagen geoefend', ok: () => (S.reeksMax || 0) >= 3 || dagenGeoefend() >= 3 },
-  { id: 'reeks7', po: 'Zeven oefendagen', vo: 'Zeven oefendagen', uitleg: 'Op zeven verschillende dagen geoefend', ok: () => (S.reeksMax || 0) >= 7 || dagenGeoefend() >= 7 },
+  { id: 'reeks3', po: 'Drie oefendagen', vo: 'Drie oefendagen', uitleg: 'Op drie verschillende dagen geoefend', ok: () => Object.keys(S.dag || {}).length >= 3 || dagenGeoefend() >= 3 },
+  { id: 'reeks7', po: 'Zeven oefendagen', vo: 'Zeven oefendagen', uitleg: 'Op zeven verschillende dagen geoefend', ok: () => Object.keys(S.dag || {}).length >= 7 || dagenGeoefend() >= 7 },
   { id: 'herhaal', po: 'Niets vergeten', vo: 'Herhaling', uitleg: 'Vijf herhalingsrondes gedaan', ok: () => (S.herhaald || 0) >= 5 },
   { id: 'letters', po: 'Lettermeester', vo: 'Alle letters vlot', uitleg: 'Alle 26 letters minstens 80% vaardig', ok: () => [...'abcdefghijklmnopqrstuvwxyz'].every(t => beheersing(t) >= 80) },
   { id: 'apm100', po: '100 per minuut', vo: '100 aanslagen per minuut', uitleg: '100 aanslagen per minuut in de snelheidstest', ok: () => S.tests.some(x => x.apm >= 100 && x.nk >= 90) },
@@ -1441,7 +1435,6 @@ const MEDAILLES = [
 function medailleNaam(m) { return isVO() ? m.vo : m.po; }
 // controleer na elke ronde; nieuwe medailles krijgen een melding
 function checkMedailles() {
-  S.reeksMax = Math.max(S.reeksMax || 0, reeks());
   const nieuw = MEDAILLES.filter(m => !S.medailles[m.id] && m.ok());
   for (const m of nieuw) S.medailles[m.id] = Date.now();
   if (nieuw.length) { bewaar(); nieuw.forEach((m, i) => setTimeout(() => { toast(tg('Nieuwe medaille: ', 'Behaald: ') + medailleNaam(m)); piep('ster'); }, 600 + i * 2600)); }
@@ -1555,16 +1548,18 @@ function kijkMeet(T, t, dt) {
   if (dt > kijkGrens(t) && dt < 8000) { T.kijk = (T.kijk || 0) + 1; (T.kijkT || (T.kijkT = [])).push(t); }
 }
 // de laatste tien kijkmeters (alleen getallen), voor het overzicht van de leerkracht
-function kijkBewaar(r) { if (!kijkTelt(r)) return; S.kijkRecent = (S.kijkRecent || []).concat(100 - kijkPct(r)).slice(-10); }
+function kijkBewaar(r) { if (!kijkToon(r)) return; S.kijkRecent = (S.kijkRecent || []).concat(100 - kijkPct(r)).slice(-10); }
+// de kijkmeter meet aarzelingen, geen kijken; bij een laag tempo zegt hij niets (kwaliteitscontrole 1-1-2027)
 const kijkTelt = r => (r.kijkKans || 0) >= 20;
+const kijkToon = r => kijkTelt(r) && (r.apm || 0) >= 60;
 const kijkPct = r => kijkTelt(r) ? Math.round(100 * r.kijk / r.kijkKans) : null;
 const kijkVeel = r => kijkTelt(r) && r.kijk >= 3 && kijkPct(r) >= 8;
 function kijkHtml(r) {
-  if (!kijkTelt(r)) return '';
+  if (!kijkToon(r)) return '';
   const p = kijkPct(r), blind = Math.max(0, 100 - p);
-  const tekst = !r.kijk ? tg('Je twijfelde geen enkele keer. Echt blind typen!', 'Geen enkele aarzeling: echt blind getypt.')
+  const tekst = !r.kijk ? tg('Je typte zonder lange aarzelingen. Goed zo!', 'Geen lange aarzelingen. Goed zo.')
     : kijkVeel(r) ? 'Je twijfelde ' + r.kijk + ' keer bij een toets die je al kent. ' + tg('Keek je even naar je handen? Voel de streepjes op de f en de j.', 'Misschien keek je even naar het toetsenbord. Houd je ogen op het scherm.')
-    : 'Je twijfelde ' + r.kijk + ' keer heel even. Goed zo, je kijkt bijna niet.';
+    : 'Je twijfelde ' + r.kijk + ' keer heel even. Goed zo!';
   return '<div class="kijkmeter"><span class="klein"><b>Kijkmeter</b> · ' + blind + '% zonder twijfelen</span><div class="balk"><i style="width:' + blind + '%;background:' + (kijkVeel(r) ? 'var(--goud)' : 'var(--goed)') + '"></i></div><p class="klein zacht" style="margin:4px 0 0">' + esc(tekst) + '</p></div>';
 }
 // tekst voor de blindronde: de toetsen waarbij je twijfelde
@@ -1618,24 +1613,36 @@ function schInstap() {
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Instaptoets</span><h1>Wat kun je al?</h1></div></div><div class="kaart"><ul class="tips"><li>Er zijn hoogstens ' + INSTAP_NIVEAUS.length + ' korte stukjes, van de thuisrij tot de cijfers.</li><li>Het toetsenbord op het scherm staat uit. Kijk naar het scherm, niet naar je handen.</li><li>' + (leesSteun() ? 'Typ rustig: alleen nauwkeurig typen telt.' : 'Typ rustig en precies: nauwkeurig telt het zwaarst.') + '</li><li>Na de toets kies je zelf: op jouw niveau verder, of toch bij les 1 beginnen.</li></ul>' +
     '<p style="margin:14px 0 8px"><b>Typ je al met tien vingers, zonder naar je handen te kijken?</b></p><div class="rij"><button class="knop oranje groot" id="inStart">Ja, start de toets</button><button class="knop zacht" id="inNee">Nee, nog niet</button></div>' +
     '<p class="klein zacht" style="margin:10px 0 0">Typ je met een paar vingers? Begin dan bij les 1. Snel typen met twee vingers is lastig af te leren. Met tien vingers word je straks veel sneller.</p></div></div>';
-  knoppenTerug(); $('#inStart').onclick = () => { instapRonde(); instapStap(0, 0); };
+  knoppenTerug(); $('#inStart').onclick = () => { instapPlekWeg(); instapRonde(); instapStap(0, 0); };
+  const plek = instapPlek();
+  if (plek) { $('#inStart').insertAdjacentHTML('beforebegin', '<button class="knop oranje groot" id="inVerder">Verder bij stukje ' + (plek.k + 1) + '</button>'); $('#inStart').className = 'knop zacht'; $('#inStart').textContent = 'Opnieuw beginnen'; $('#inVerder').onclick = () => { instapRonde(); instapStap(plek.k, plek.gehaald); }; }
   const opnieuw = !!S.instap; if (opnieuw) { $('#inNee').textContent = 'Toch niet'; $('#inNee').onclick = () => go('home'); }
   else $('#inNee').onclick = () => { S.instap = { t: Date.now(), nv: 0 }; gezinEvent({ t: 'instap', nv: 0 }); bewaar(); go('les', 'l1'); };
 }
-function instapStap(k, gehaald) {
+// Toets hervatten na herladen (kwaliteitscontrole 1-1-2027): alleen op dit toestel, hoogstens één dag, geen persoonsgegevens.
+// Een les hervat al per stap (typen-lesplek); de instaptoets hervat bij het stukje waar je was.
+const INSTAP_PLEK = 'typen-instapplek';
+function instapPlek() { try { const p = JSON.parse(localStorage.getItem(INSTAP_PLEK) || 'null'); if (p && p.k > 0 && p.k < INSTAP_NIVEAUS.length && Date.now() - p.t < 864e5) return p; } catch (e) { } return null; }
+function instapPlekWeg() { try { localStorage.removeItem(INSTAP_PLEK); } catch (e) { } }
+function instapStap(k, gehaald, vorig) {
+  try { localStorage.setItem(INSTAP_PLEK, JSON.stringify({ k, gehaald, t: Date.now() })); } catch (e) { }
   const nv = INSTAP_NIVEAUS[k], tekst = instapTekst(nv), t = instapNorm(nv);
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop"><button class="terug" id="stop">← Stoppen</button><div><span class="eyebrow">Instaptoets · stukje ' + (k + 1) + ' van ' + INSTAP_NIVEAUS.length + '</span><h2>' + esc(NIVEAUS[nv - 1].naam) + '</h2></div></div>' +
     '<div class="stappen">' + INSTAP_NIVEAUS.map((n, i) => '<span class="' + (i < k ? 'ok' : i === k ? 'nu' : '') + '"' + (i < k ? ' title="gemaakt"' : '') + '>Niveau ' + n + '</span>').join('') + '</div><div id="typ"></div></div>';
   $('#stop').onclick = () => instapUitslag(gehaald);
   typSessie($('#typ'), tekst, { soort: 'instap', hulp: 'nooit', stop: () => instapUitslag(gehaald), klaar: r => {
+    // net onder de norm (90-94% goed)? Dan eerst nog een stukje van hetzelfde niveau en tellen we beide samen: één ongelukje
+    // bepaalt de uitslag niet (kwaliteitscontrole 1-1-2027)
+    if (!vorig && r.nk < t.nk && r.nk >= t.nk - 5 && r.apm >= apmDoel(t.apm)) { toast('Bijna! Nog een stukje van dit niveau.'); setTimeout(() => instapStap(k, gehaald, r), 700); return; }
+    if (vorig) r = Object.assign({}, r, { nk: Math.round((r.nk + vorig.nk) / 2), apm: Math.round((r.apm + vorig.apm) / 2) });
     const ok = r.nk >= t.nk && r.apm >= apmDoel(t.apm);
     if (ok && k + 1 < INSTAP_NIVEAUS.length) { toast('Goed zo! Op naar niveau ' + INSTAP_NIVEAUS[k + 1] + '.'); setTimeout(() => instapStap(k + 1, nv), 700); }
     else instapUitslag(ok ? nv : gehaald, ok ? null : r, nv);
   } });
 }
 function instapUitslag(gehaald, r, nv) {
-  stopTyp(); document.body.dataset.scherm = 'instap';
+  instapPlekWeg(); stopTyp(); document.body.dataset.scherm = 'instap';
   if (S.instap && gehaald <= instapNiveauNu()) {   // instaptoets opnieuw zonder hoger niveau: alles blijft zoals het was
     const vorig = instapNiveauNu(); S.instap = { t: Date.now(), nv: vorig, omhoog: false }; gezinEvent({ t: 'instap', nv: vorig }); bewaar();
     app().innerHTML = '<div class="wrap smal"><div class="kaart einde"><span class="eyebrow">Instaptoets</span><h1>Je niveau blijft gelijk</h1><p>' + (vorig ? 'Je blijft bij niveau ' + vorig + '. ' : '') + 'Oefen verder met je lessen. Over een maand kun je het weer proberen.</p><div class="rij" style="justify-content:center"><button class="knop oranje groot" id="inThuis">Naar het overzicht</button></div></div></div>';
@@ -1782,8 +1789,8 @@ function pauzeCheck(ms) {
   setTimeout(() => {
     const f = document.createElement('div'); f.className = 'feest pauze';
     f.innerHTML = '<div class="kaart"><span class="eyebrow">Even pauze</span><h2>' + tg('Je typt al 20 minuten. Knap!', 'Al 20 minuten getypt') + '</h2><p>Sta even op, rek je uit en kijk een halve minuut ver weg. Daarna gaat het weer beter.</p><p><b>Voor je handen (20 tellen):</b> maak 5 keer een vuist en spreid je vingers wijd. Draai daarna je polsen rustig 5 keer rond.</p><button class="knop" id="pzOk">Ik heb pauze gehad</button></div>';
-    document.body.appendChild(f); const b = f.querySelector('#pzOk'); b.onclick = () => { f.remove(); PAUZE.start = Date.now(); }; b.focus();
-  }, 900);
+    document.body.appendChild(f); const b = f.querySelector('#pzOk'); b.onclick = () => { f.remove(); PAUZE.start = Date.now(); const v = document.getElementById('tsVerder'); if (v) v.focus(); }; b.focus();
+  }, 0);   // meteen over de tussenstand; Enter sluit eerst alleen deze melding (kwaliteitscontrole 1-1-2027)
   return true;
 }
 
@@ -1880,7 +1887,7 @@ function ouderOefenKaart() {
   const k = (S.kijkRecent || []), blind = k.filter(x => x >= 92).length;
   const rij = [['Echt typen', S.echt], ['Luistertypen', S.luister], ['Zelf schrijven', S.schrijf], ['Accenten en trema', S.accent], ['Herhalingsrondes', S.herhaald]].filter(([, n]) => n);
   return '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Blind typen en trainingen</span>' +
-    '<p style="margin:8px 0">' + (k.length ? 'In <b>' + blind + ' van de ' + k.length + '</b> laatste rondes keek uw kind (bijna) niet naar het toetsenbord.' : 'Na een paar rondes ziet u hier of uw kind blind typt.') + '</p>' +
+    '<p style="margin:8px 0">' + (k.length ? 'In <b>' + blind + ' van de ' + k.length + '</b> laatste rondes typte uw kind zonder lange aarzelingen.' : 'Na een paar rondes ziet u hier of uw kind zonder lange aarzelingen typt.') + '</p>' +
     (rij.length ? '<ul class="klein" style="margin:0">' + rij.map(([t, n]) => '<li>' + esc(t) + ': ' + n + (n === 1 ? ' ronde' : ' rondes') + '</li>').join('') + '</ul>' : '<p class="klein zacht" style="margin:0">Nog geen extra trainingen gedaan.</p>') + '</div>';
 }
 // tips: steun die zelfstandigheid helpt, werkt beter dan controleren (Patall, Cooper & Robinson, 2008)
@@ -2613,7 +2620,7 @@ function schWelkom() {
 // ---------- dashboard ----------
 function snelheden() { return S.tests.slice(-12); }
 function grafiek(lijst) {
-  if (lijst.length < 2) return '<p class="klein zacht" style="margin:0">Doe een paar snelheidstests, dan zie je hier hoe je sneller wordt.</p>';
+  if (lijst.length < 2) return '<p class="klein zacht" style="margin:0">' + (SCHERM === 'ouder' ? 'Na een paar snelheidstests ziet u hier hoe uw kind sneller wordt.' : 'Doe een paar snelheidstests, dan zie je hier hoe je sneller wordt.') + '</p>';
   const max = Math.max(60, ...lijst.map(x => x.apm)) * 1.1, W = 300, H = 110;
   const pt = lijst.map((x, i) => [10 + i * (W - 20) / (lijst.length - 1), H - 12 - (H - 24) * x.apm / max]);
   return '<svg class="grafiek" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Snelheid per test"><polyline points="' + pt.map(p => p.join(',')).join(' ') + '" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>' + pt.map((p, i) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="var(--acc)"><title>' + lijst[i].apm + ' aanslagen per minuut, ' + lijst[i].nk + '% goed</title></circle>').join('') + '<text x="10" y="12" class="gl">' + Math.round(Math.max(...lijst.map(x => x.apm))) + ' apm</text></svg>';
@@ -2635,7 +2642,7 @@ function schHome() {
   if (!begonnen()) { go('welkom'); return; }
   const d = vandaag(), gedaan = Math.min(3, S.dag[d] || 0), vl = volgendeLes(), klaar = LESSEN.filter(l => lesKlaar(l.id)).length;
   const best = S.tests.length ? Math.max(...S.tests.map(x => x.apm)) : 0;
-  const due = teHerhalen(), rk = reeks(), med = MEDAILLES.filter(m => S.medailles[m.id]);
+  const due = teHerhalen(), med = MEDAILLES.filter(m => S.medailles[m.id]);
   band(tg('Jouw typcursus', 'Typen op Niveau'), S.naam ? tg('Hallo ' + esc(S.naam) + '!', 'Welkom terug, ' + esc(S.naam)) : tg('Hallo!', 'Welkom terug'), vl ? 'Je bent bij les ' + (vl.i + 1) + ' van ' + LESSEN.length + '. Kijk naar het scherm, niet naar je handen.' : tg('Je hebt alle lessen gehaald. Ga voor je typdiploma!', 'Alle lessen gehaald. Tijd voor het eindexamen.'));
   let h = '<div class="wrap"><div class="dash"><div>';
   if (vl && !lesOpen(vl.id)) { const nt = NIVEAUTOETS[vl.nv - 1]; h += '<div class="kaart verder"><div><span class="eyebrow">' + tg('Speel niveau ' + vl.nv + ' vrij', 'Volgende stap') + '</span><h2>Niveautoets ' + nt.nv + ': ' + esc(NIVEAUS[nt.nv - 1].naam) + '</h2><p class="zacht klein" style="margin:4px 0 0">Zonder toetsenbord op het scherm · ' + nt.apm + ' aanslagen per minuut en ' + nt.nk + '% goed</p></div><button class="knop oranje groot" data-nt="' + nt.nv + '">Start de toets</button></div>'; }
@@ -2690,7 +2697,7 @@ function schLes(id) {
     (l.sneltoets ? '' : '<div class="typhulp">' + toetsenbordHTML(l.id === 'l1' ? ['f', 'j', ' '] : nieuw.map(c => TEKEN[c] ? TEKEN[c].k : c)) + handenSVG() + '</div>') +
     (l.id === 'l1' ? '<div class="melding" style="margin-top:12px">Leg je vingers op de thuisrij: links op <b>a s d f</b>, rechts op <b>j k l ;</b>. Je duimen rusten op de spatiebalk. <button class="terug" id="naarHouding">Zo zit je goed →</button></div>' : '') +
     (l.id !== 'l1' && S.ergo !== vandaag() ? ergoKaart() : '') +
-    filmBijLes(id) + '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) && S.les[id].instap ? '<span class="zacht klein">Overgeslagen door de instaptoets.</span>' : lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: 9 van de 10 in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
+    filmBijLes(id) + '<div class="rij" style="margin-top:16px"><button class="knop oranje groot" id="lesStart">Start de les</button>' + (lesKlaar(id) && S.les[id].instap ? '<span class="zacht klein">Overgeslagen door de instaptoets.</span>' : lesKlaar(id) ? '<span class="zacht klein">Je beste resultaat: ' + drieSterren(lesSterren(id)) + ' ' + (S.les[id].apm || '') + (l.sneltoets ? '' : ' apm') + '</span>' : '<span class="zacht klein">' + (l.sneltoets ? 'Doel: ' + Math.ceil(SNELTOETSEN.length * 0.9) + ' van de ' + SNELTOETSEN.length + ' in één keer goed' : leesSteun() ? 'Doel voor de lestoets: 90% goed, in je eigen tempo' : 'Doel voor de lestoets: ' + l.doel + ' aanslagen per minuut en 90% goed') + '</span>') + '</div></div></div>';
   app().innerHTML = h; knoppenTerug(); filmKnoppen(); filmsLaden();
   const nh = $('#naarHouding'); if (nh) nh.onclick = () => go('houding');
   ergoKnoppen();
@@ -2734,12 +2741,12 @@ function tussenstand(r, verder, opnieuw) {
   $('#typ').appendChild(vak);
   let weg = false;
   const af = () => { weg = true; document.removeEventListener('keydown', kb); };
-  const kb = e => { if (e.key === 'Enter') { e.preventDefault(); af(); verder(); } };
+  const kb = e => { if (e.key === 'Enter') { if (document.querySelector('.feest')) return; e.preventDefault(); af(); verder(); } };   // een open melding (pauze, medaille) vangt Enter eerst
   setTimeout(() => { if (!weg && vak.isConnected) document.addEventListener('keydown', kb); }, 250);
   TUSSEN_AF = af;
-  $('#tsVerder').onclick = () => { af(); verder(); };
+  $('#tsVerder').onclick = () => { if (document.querySelector('.feest.pauze')) return; af(); verder(); };
   $('#tsOpnieuw').onclick = () => { af(); opnieuw(); };
-  $('#tsVerder').focus();
+  if (!document.querySelector('.feest')) $('#tsVerder').focus();
 }
 function lesEinde(id, r) {
   const l = LES[id]; if (!l.sneltoets) foutenbank(r.lastig);
@@ -2749,7 +2756,7 @@ function lesEinde(id, r) {
   const vl = LESSEN[l.i + 1], rem = noodremLes(id, uit.gehaald);
   // kwaliteitsronde 28-12: "Bijna!" alleen als het echt bijna is (minstens 90% van het doel); na drie mislukte pogingen een tussendoel
   const bijna = !uit.gehaald && r.nk >= 85 && (l.sneltoets || leesSteun() || r.apm >= 0.9 * l.doel), td = uit.gehaald ? null : tussendoelLes(id, r);
-  const reden = uit.gehaald ? '' : r.nk < 90 ? 'Je had ' + r.nk + '% goed. Probeer rustiger te typen, dan maak je minder fouten.' : bijna ? 'Je typte ' + r.apm + ' aanslagen per minuut. Het doel is ' + l.doel + '. Oefen nog een keer, je komt er bijna!' : 'Je typte ' + r.apm + ' aanslagen per minuut. Het doel is ' + l.doel + '. Elke keer dat je oefent, worden je vingers sneller.';
+  const reden = uit.gehaald ? '' : r.nk < 90 ? (l.sneltoets ? 'Je had ' + r.nk + '% in één keer goed. Oefen de combinaties die je miste.' : 'Je had ' + r.nk + '% goed. Probeer rustiger te typen, dan maak je minder fouten.') : bijna ? 'Je typte ' + r.apm + ' aanslagen per minuut. Het doel is ' + l.doel + '. Oefen nog een keer, je komt er bijna!' : 'Je typte ' + r.apm + ' aanslagen per minuut. Het doel is ' + l.doel + '. Elke keer dat je oefent, worden je vingers sneller.';
   app().innerHTML = '<div class="wrap smal"><div class="kaart einde ' + (uit.gehaald ? 'gehaald' : '') + '"><span class="eyebrow">Les ' + (l.i + 1) + ' · ' + esc(l.naam) + '</span><h1>' + (uit.gehaald ? 'Les gehaald!' : td && td.gehaald ? 'Tussendoel gehaald!' : bijna ? 'Bijna!' : 'Nog niet gehaald') + '</h1>' + (uit.gehaald ? drieSterren(uit.st) : '') +
     '<div class="cijfers">' + (l.sneltoets ? '' : '<div><b>' + r.apm + '</b><span>aanslagen per minuut' + wpmZin(r.apm) + '</span></div>') + '<div><b>' + r.nk + '%</b><span>goed</span></div></div>' +
     (td ? td.html : '') + (rem ? rem.html : reden ? '<p>' + esc(reden) + '</p>' : '<p class="zacht">' + (uit.st < 3 ? (l.sneltoets ? 'Alles in één keer goed geeft drie sterren.' : leesSteun() ? 'Drie sterren? Typ 98% goed.' : 'Drie sterren? Typ 98% goed en ' + Math.round(l.doel * 1.3) + ' aanslagen per minuut.') : 'Perfect, drie sterren!') + '</p>') +
@@ -2976,7 +2983,7 @@ function schNiveautoets(nv) {
       const u = ntResultaat(nv, r); punten(u.ok ? 50 : 5); rondeKlaar();
       const volg = eersteVanNiveau(nv + 1);
       app().innerHTML = '<div class="wrap smal"><div class="kaart einde' + (u.ok ? ' gehaald' : '') + '"><span class="eyebrow">Niveautoets ' + nv + '</span><h1>' + (u.ok ? (u.nieuw ? tg('Niveau ' + (nv + 1) + ' vrijgespeeld!', 'Deel ' + (nv + 1) + ' is open') : 'Weer gehaald!') : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + t.apm + ')' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + t.nk + '%)</span></div></div>' +
-        (u.ok ? '' : '<p>' + (r.nk < t.nk ? 'Je maakte nog te veel fouten. Typ rustiger: eerst goed, dan snel.' : 'Je bent er bijna. Oefen met Slim oefenen of de snelheidstrainer en probeer het opnieuw.') + '</p>' + lastigHtml(r)) +
+        (u.ok ? '' : '<p>' + (r.nk < t.nk ? 'Je maakte nog te veel fouten. Typ rustiger: eerst goed, dan snel.' : (r.apm >= apmDoel(t.apm) * 0.9 ? 'Je bent er bijna. ' : 'Je typte ' + r.apm + ' aanslagen per minuut, het doel is ' + apmDoel(t.apm) + '. ') + 'Oefen met Slim oefenen of de snelheidstrainer en probeer het opnieuw.') + '</p>' + lastigHtml(r)) +
         '<div class="rij" style="justify-content:center">' + (u.ok ? '<button class="knop oranje groot" id="ntVolg">Naar les ' + (volg.i + 1) + '</button>' : '<button class="knop oranje groot" id="ntNog">Opnieuw</button><button class="knop zacht" id="ntSlim">Slim oefenen</button>') + '<button class="knop zacht" id="ntThuis">Naar het overzicht</button></div></div></div>';
       if (u.ok) { piep('ster'); zeg(u.nieuw ? tg('Gefeliciteerd! Je hebt niveau ' + (nv + 1) + ' vrijgespeeld.', 'Gehaald.') : 'Goed gedaan!'); $('#ntVolg').onclick = () => go('les', volg.id); }
       else { $('#ntNog').onclick = () => go('niveautoets', nv); $('#ntSlim').onclick = () => go('oefen'); const ol = $('#oefLastig'); if (ol) ol.onclick = () => go('oefen', r.lastig); }
@@ -2995,14 +3002,16 @@ function schHerhaal() {
 }
 // ---------- foutloos typen ----------
 let FOUTLOOS_REEKS = 0;
+let FOUTLOOS_OPNIEUW = '';
 function schFoutloos() {
-  const regel = foutloosRegel();
-  band('Training', 'Foutloos typen', 'Typ ' + FOUTLOOS_DOEL + ' regels achter elkaar zonder één fout. Maak je een fout, dan begin je opnieuw.');
+  const regel = FOUTLOOS_OPNIEUW || foutloosRegel(); FOUTLOOS_OPNIEUW = '';
+  band('Training', 'Foutloos typen', 'Typ ' + FOUTLOOS_DOEL + ' regels zonder één fout. Maak je een fout, dan typ je alleen die regel opnieuw.');
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Foutloos typen</span><h2>Regel ' + (FOUTLOOS_REEKS + 1) + ' van ' + FOUTLOOS_DOEL + '</h2></div><span class="sp"></span><div class="stip">' + Array.from({ length: FOUTLOOS_DOEL }, (_, i) => '<i class="' + (i < FOUTLOOS_REEKS ? 'aan' : '') + '"></i>').join('') + '</div></div><p class="zacht klein">Rustig en precies. Snelheid telt hier niet.</p><div id="typ"></div></div>';
   knoppenTerug(); LAATSTE_TEKST = regel;
-  typSessie($('#typ'), regel, { soort: 'foutloos', foutloos: true, stop: () => { FOUTLOOS_REEKS = 0; go('home'); },
-    mis: () => { if (SCHERM !== 'foutloos') return; FOUTLOOS_REEKS = 0; toast('Oeps, een fout. Opnieuw beginnen!'); go('foutloos'); },
+  typSessie($('#typ'), regel, { soort: 'foutloos', foutloos: true, stop: () => { FOUTLOOS_REEKS = 0; FOUTLOOS_OPNIEUW = ''; go('home'); },
+    // een fout kost alleen deze regel; de goede regels blijven staan (kwaliteitscontrole 1-1-2027)
+    mis: () => { if (SCHERM !== 'foutloos') return; FOUTLOOS_OPNIEUW = regel; toast('Bijna. Typ deze regel nog een keer.'); go('foutloos'); },
     klaar: r => {
       FOUTLOOS_REEKS++; punten(Math.round(r.tekens / 6)); S.foutloos = Math.max(S.foutloos || 0, FOUTLOOS_REEKS); bewaar();
       if (FOUTLOOS_REEKS >= FOUTLOOS_DOEL) {
@@ -3466,7 +3475,7 @@ function gezinStart() {
   // Demo voor scholen: "Opnieuw beginnen" geeft ?opnieuw=1 mee. Alleen bij een proefleerling van een democode
   // (S.demoAcc, of de bijnaam Demo die de server daar geeft) begint Typen dan met een nieuwe proefleerling. Echte leerlingen niet.
   if (GEZIN_KOPPEL && /[?&]opnieuw=1/.test(location.search) && S.gezin && (S.demoAcc || S.naam === 'Demo')) {
-    try { [SLEUTEL, GEZIN_SLEUTEL_OUTBOX, 'typen-lesplek'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    try { [SLEUTEL, GEZIN_SLEUTEL_OUTBOX, 'typen-lesplek', 'typen-instapplek'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
     S = nieuweToestand();
   }
   // al gekoppeld (de app op het beginscherm opent altijd met hetzelfde adres): de code stil negeren
@@ -3708,7 +3717,7 @@ const VP = {
   basis: 'https://op-niveau.nl/',
   doelgroep: 'groep 5 tot volwassen',
   kop: 'Blind typen met tien vingers, stap voor stap',
-  intro: 'Typen op Niveau is een complete online typcursus die meegroeit, van groep 5 tot volwassen. Uw kind leert alle toetsen in een vaste volgorde, typt zonder naar de handen te kijken en haalt typdiploma A, B of C. Gewoon thuis, op de laptop of Chromebook.',
+  intro: 'Typen op Niveau is een complete online typcursus die meegroeit, van groep 5 tot volwassen. Uw kind leert alle toetsen in een vaste volgorde, typt zonder naar de handen te kijken en haalt typdiploma A, B of C (75, 120 of 170 aanslagen per minuut). Gewoon thuis, op de laptop of Chromebook.',
   usp: ['Echt blind typen', 'Oefent waar het nodig is', 'Typdiploma A, B en C'],
   film: {
     src: 'media/promo-typen.mp4', poster: 'media/promo-typen-poster.jpg',
@@ -3735,7 +3744,7 @@ const VP = {
     ['les', 'Een les met vingerhulp', 'De volgende toets en de goede vinger lichten op. Die hulp wordt minder naarmate uw kind het beter kan.'],
     ['haas', 'Race tegen de haas', 'Een snelheidstrainer die meegroeit: de haas loopt net iets voor op het tempo van uw kind.'],
     ['foutloos', 'Foutloos typen', 'Vijf regels zonder fout. Een vergissing betekent opnieuw beginnen, dus uw kind leert precies typen.'],
-    ['diploma', 'Het typdiploma', 'Diploma A, B of C met het aantal aanslagen per minuut en het percentage goed. Om af te drukken of te bewaren als pdf.'],
+    ['diploma', 'Het typdiploma', 'Diploma A, B of C: 75, 120 of 170 aanslagen per minuut, met 90, 93 of 95% goed. Om af te drukken of te bewaren als pdf.'],
     ['medailles', 'Medailles en oefendagen', 'Medailles en een teller van de dagen waarop uw kind oefende. Die teller gaat nooit terug naar nul. Een kwartier per dag is genoeg.']
   ],
   niveaus: 'Uw kind begint bij de thuisrij en gaat pas verder als het vorige niveau goed gaat. Voor de basisschool is de cursus speels, met sterren en medailles. Op de middelbare school en voor volwassenen zijn de teksten en de vormgeving rustiger en zakelijker. Typdiploma A past bij groep 6 en 7, diploma B bij groep 8. Diploma C is het hoogste diploma van de cursus.',

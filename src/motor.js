@@ -176,6 +176,7 @@ function drill(tekens, lengte) {
   while (delen.join(' ').length < lengte) {
     const n = 2 + Math.floor(Math.random() * 3); let w = '';
     for (let i = 0; i < n; i++) w += kies(t);
+    if (/kak|kut|lul|pik|sex|seks|fuck|shit|hoer|poep|pies/i.test(w)) continue;   // geen scheldwoorden in losse letters
     delen.push(w);
   }
   return delen.join(' ').slice(0, lengte).trim();
@@ -224,7 +225,7 @@ function lesStappenRonde(id, f) {
     { soort: 'toets', titel: 'Lestoets', tekst: drill(l.nieuw, 40) }];
   if (l.sneltoets) return [{ soort: 'sneltoets', titel: 'Sneltoetsen', items: schud(SNELTOETSEN) }];
   if (nieuw.length) {
-    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, n(50, 40)) });
+    st.push({ soort: 'typ', titel: 'Nieuwe toetsen', tekst: drill(l.nieuw, Math.max(n(50, 40), nieuw.length * 4)) });   // elke nieuwe toets komt aan bod (kwaliteitscontrole 1-1-2027)
     if (nieuw.length > 2) st.push({ soort: 'typ', titel: 'Nog een keer', tekst: drill(l.nieuw, n(60)) });
   }
   if (l.nv <= 3) {
@@ -274,7 +275,7 @@ function getallen(nieuw, lengte) {
 }
 function hoofdWoorden(nieuw, lengte) {
   const ws = NAMEN.filter(w => nieuw.includes(w[0])); const uit = []; let n = 0;
-  while (n < lengte && ws.length) { const w = kies(ws); uit.push(w); n += w.length + 1; }
+  for (const w of schud(ws)) { if (n >= lengte) break; uit.push(w); n += w.length + 1; }   // elke naam hooguit één keer
   return uit.join(' ');
 }
 // lestoets toetst altijd de nieuwe toetsen (kwaliteitscontrole 1-1-2027): ontbreekt een nieuw teken, dan komt er een kort rijtje bij

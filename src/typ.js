@@ -118,7 +118,7 @@ function typSessie(houder, tekst, opt) {
       if (T.i >= tekst.length) { if (opt.echt && T.mis.size) { hint.textContent = 'Er staan nog rode letters in je tekst. Ga terug met Backspace en verbeter ze.'; toonStats(); return; } toonStats(); einde(); return; }
       zetHuidig(); toonHulp(false);
     } else {
-      if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); const ft = foutType(verwacht), fs = foutSoort(verwacht, ch); T.ft[ft] = (T.ft[ft] || 0) + 1; if (fs) T.fs[fs] = (T.fs[fs] || 0) + 1; }
+      if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); const ft = foutType(verwacht, ch), fs = foutSoort(verwacht, ch); T.ft[ft] = (T.ft[ft] || 0) + 1; if (fs) T.fs[fs] = (T.fs[fs] || 0) + 1; }
       if (opt.echt) {   // "Echt typen": de fout blijft rood staan en je typt door; verbeteren doe je zelf met Backspace
         T.misslagen++; T.mis.add(T.i); const s = spans[T.i]; s.classList.add('echtfout'); piep('fout'); T.i++;
         hint.textContent = 'Rode letter? Ga terug met Backspace en verbeter hem.';

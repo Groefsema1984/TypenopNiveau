@@ -397,7 +397,7 @@ function schNiveautoets(nv) {
   knoppenTerug(); if (!open_) return;
   $('#ntStart').onclick = () => {
     document.body.dataset.scherm = 'typen'; $('.kaart').hidden = true; const tekst = ntTekst(nv); LAATSTE_TEKST = tekst;
-    typSessie($('#typ'), tekst, { soort: 'niveautoets', domein: nv >= 6 ? 'B' : 'A', hulp: t.hulp, stop: () => go('niveautoets', nv), klaar: r => {
+    typSessie($('#typ'), tekst, { soort: 'niveautoets', domein: lesDomein({ nv }), hulp: t.hulp, stop: () => go('niveautoets', nv), klaar: r => {
       const u = ntResultaat(nv, r); punten(u.ok ? 50 : 5); rondeKlaar();
       const volg = eersteVanNiveau(nv + 1);
       app().innerHTML = '<div class="wrap smal"><div class="kaart einde' + (u.ok ? ' gehaald' : '') + '"><span class="eyebrow">Niveautoets ' + nv + '</span><h1>' + (u.ok ? (u.nieuw ? tg('Niveau ' + (nv + 1) + ' vrijgespeeld!', 'Deel ' + (nv + 1) + ' is open') : 'Weer gehaald!') : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + t.apm + ')' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + t.nk + '%)</span></div></div>' +

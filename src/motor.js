@@ -300,25 +300,28 @@ function lastigeToetsen(tekst, fout, n) {
 // Per oefening één event t:'fout' met de soort toets en de soort fout die het vaakst misging. Alleen woorden uit deze vaste
 // lijsten, nooit de getypte of de voorgedane tekst. domein: A Toetsen, B Vlot typen, C Voor school (de ringen op het startscherm).
 const FOUT_DOMEINEN = { A: 'Toetsen', B: 'Vlot typen', C: 'Voor school' };
-const FOUT_TYPES = ['Thuisrij', 'Bovenrij', 'Onderrij', 'Cijfers', 'Hoofdletters', 'Leestekens', 'Accenten', 'Spatie', 'Enter'];
-const FOUT_SOORTEN = ['Shift vergeten', 'Shift te veel', 'Goede vinger, verkeerde toets', 'Naastliggende toets', 'Verkeerde vinger'];
-function foutType(t) {
+const FOUT_TYPES = ['Middelste rij (thuisrij)', 'Bovenrij', 'Onderrij', 'Cijfers', 'Hoofdletters', 'Leestekens', 'Accenten', 'Spatie', 'Enter'];
+const FOUT_SOORTEN = ['Shift vergeten', 'Shift gebruikt waar het niet hoefde', 'Goede vinger, verkeerde toets', 'Toets ernaast geraakt', 'Verkeerde vinger'];
+function foutType(t, getypt) {
   const x = TEKEN[t]; if (t === ' ') return 'Spatie'; if (t === '\n') return 'Enter'; if (!x) return 'Leestekens';
   if (x.accent) return 'Accenten';
-  if (/^[A-Z]$/.test(t)) return 'Hoofdletters';
-  if (/^[a-z]$/.test(t)) return ['Cijfers', 'Bovenrij', 'Thuisrij', 'Onderrij'][rijVan(x.k)] || 'Thuisrij';
+  // een hoofdletter telt alleen als Hoofdletters als het om Shift ging (W in plaats van E is een fout in de bovenrij)
+  const y = getypt === undefined ? null : TEKEN[getypt];
+  if (/^[A-Z]$/.test(t) && (!y || y.k === x.k)) return 'Hoofdletters';
+  if (/^[a-zA-Z]$/.test(t)) return ['Cijfers', 'Bovenrij', 'Middelste rij (thuisrij)', 'Onderrij'][rijVan(x.k)] || 'Middelste rij (thuisrij)';
   if (/^[0-9]$/.test(t)) return 'Cijfers';
   return 'Leestekens';
 }
 function foutSoort(verwacht, getypt) {
   const x = TEKEN[verwacht], y = TEKEN[getypt]; if (!x || !y || x.accent || y.accent) return null;
-  if (x.k === y.k) return x.shift ? 'Shift vergeten' : (y.shift ? 'Shift te veel' : null);
+  if (x.k === y.k) return x.shift ? 'Shift vergeten' : (y.shift ? 'Shift gebruikt waar het niet hoefde' : null);
   if (x.v === y.v) return 'Goede vinger, verkeerde toets';
   const rx = rijVan(x.k), ry = rijVan(y.k);
-  if (rx === ry && rx < 4) { const l = RIJEN[rx].keys.map(k => k[0]); if (Math.abs(l.indexOf(x.k) - l.indexOf(y.k)) === 1) return 'Naastliggende toets'; }
+  if (rx === ry && rx < 4) { const l = RIJEN[rx].keys.map(k => k[0]); if (Math.abs(l.indexOf(x.k) - l.indexOf(y.k)) === 1) return 'Toets ernaast geraakt'; }
   return 'Verkeerde vinger';
 }
-const FOUT_DOMEIN_SOORT = { snel: 'B', haas: 'B', echt: 'B', eigen: 'B', vakken: 'B', luister: 'B', onderhoud: 'B', diploma: 'B', proefexamen: 'B' };
+// zoals de ringen: A Toetsen (niveau 1-5), B Vlot typen (niveau 6), C Voor school (niveau 7). Echt typen met Backspace en typen in de vakken horen bij school.
+const FOUT_DOMEIN_SOORT = { snel: 'B', haas: 'B', echt: 'C', eigen: 'B', vakken: 'C', luister: 'B', onderhoud: 'B', diploma: 'B', proefexamen: 'B' };
 function foutDomein(opt) { return opt && /^[ABC]$/.test(opt.domein || '') ? opt.domein : (FOUT_DOMEIN_SOORT[opt && opt.soort] || 'A'); }
 const lesDomein = l => l.nv <= 5 ? 'A' : l.nv === 6 ? 'B' : 'C';
 const telTopp = o => Object.keys(o).sort((a, b) => o[b] - o[a] || a.localeCompare(b))[0] || null;

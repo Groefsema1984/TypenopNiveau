@@ -83,7 +83,7 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
   const fe=await p.evaluate(()=>{ const l=outbox(); S.gezin=null; return {fout:l.filter(e=>e.t==='fout'), item:l.filter(e=>e.t==='item').length}; });
   ok(fe.item===1&&fe.fout.length===1,'per oefening één fout-event naast het item ('+fe.fout.length+')');
   const e0=fe.fout[0]||{};
-  ok(e0.domein==='A'&&['Thuisrij','Hoofdletters'].includes(e0.type)&&e0.misc,'fout-event met domein, type en foutsoort ('+JSON.stringify(e0)+')');
+  ok(e0.domein==='A'&&['Middelste rij (thuisrij)','Hoofdletters'].includes(e0.type)&&e0.misc,'fout-event met domein, type en foutsoort ('+JSON.stringify(e0)+')');
   ok(!Object.keys(e0).some(k=>!['eid','tijd','t','domein','type','misc'].includes(k))&&!/fEf|"f"|"d"|"e"/.test(JSON.stringify(e0)),'geen getypte of voorgedane tekst in het event');
   ok(!errs.length,'geen JavaScript-fouten '+errs.join(' | '));
   await b.close(); srv.kill(); console.log(fouten?`\n${fouten} noodremtest(s) mislukt`:'\nNoodrem werkt'); process.exit(fouten?1:0);

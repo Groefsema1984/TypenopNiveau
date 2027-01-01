@@ -1,4 +1,4 @@
-const BOUW = 'a9c21afa18';
+const BOUW = '75d18e5351';
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -1237,25 +1237,28 @@ function lastigeToetsen(tekst, fout, n) {
 // Per oefening één event t:'fout' met de soort toets en de soort fout die het vaakst misging. Alleen woorden uit deze vaste
 // lijsten, nooit de getypte of de voorgedane tekst. domein: A Toetsen, B Vlot typen, C Voor school (de ringen op het startscherm).
 const FOUT_DOMEINEN = { A: 'Toetsen', B: 'Vlot typen', C: 'Voor school' };
-const FOUT_TYPES = ['Thuisrij', 'Bovenrij', 'Onderrij', 'Cijfers', 'Hoofdletters', 'Leestekens', 'Accenten', 'Spatie', 'Enter'];
-const FOUT_SOORTEN = ['Shift vergeten', 'Shift te veel', 'Goede vinger, verkeerde toets', 'Naastliggende toets', 'Verkeerde vinger'];
-function foutType(t) {
+const FOUT_TYPES = ['Middelste rij (thuisrij)', 'Bovenrij', 'Onderrij', 'Cijfers', 'Hoofdletters', 'Leestekens', 'Accenten', 'Spatie', 'Enter'];
+const FOUT_SOORTEN = ['Shift vergeten', 'Shift gebruikt waar het niet hoefde', 'Goede vinger, verkeerde toets', 'Toets ernaast geraakt', 'Verkeerde vinger'];
+function foutType(t, getypt) {
   const x = TEKEN[t]; if (t === ' ') return 'Spatie'; if (t === '\n') return 'Enter'; if (!x) return 'Leestekens';
   if (x.accent) return 'Accenten';
-  if (/^[A-Z]$/.test(t)) return 'Hoofdletters';
-  if (/^[a-z]$/.test(t)) return ['Cijfers', 'Bovenrij', 'Thuisrij', 'Onderrij'][rijVan(x.k)] || 'Thuisrij';
+  // een hoofdletter telt alleen als Hoofdletters als het om Shift ging (W in plaats van E is een fout in de bovenrij)
+  const y = getypt === undefined ? null : TEKEN[getypt];
+  if (/^[A-Z]$/.test(t) && (!y || y.k === x.k)) return 'Hoofdletters';
+  if (/^[a-zA-Z]$/.test(t)) return ['Cijfers', 'Bovenrij', 'Middelste rij (thuisrij)', 'Onderrij'][rijVan(x.k)] || 'Middelste rij (thuisrij)';
   if (/^[0-9]$/.test(t)) return 'Cijfers';
   return 'Leestekens';
 }
 function foutSoort(verwacht, getypt) {
   const x = TEKEN[verwacht], y = TEKEN[getypt]; if (!x || !y || x.accent || y.accent) return null;
-  if (x.k === y.k) return x.shift ? 'Shift vergeten' : (y.shift ? 'Shift te veel' : null);
+  if (x.k === y.k) return x.shift ? 'Shift vergeten' : (y.shift ? 'Shift gebruikt waar het niet hoefde' : null);
   if (x.v === y.v) return 'Goede vinger, verkeerde toets';
   const rx = rijVan(x.k), ry = rijVan(y.k);
-  if (rx === ry && rx < 4) { const l = RIJEN[rx].keys.map(k => k[0]); if (Math.abs(l.indexOf(x.k) - l.indexOf(y.k)) === 1) return 'Naastliggende toets'; }
+  if (rx === ry && rx < 4) { const l = RIJEN[rx].keys.map(k => k[0]); if (Math.abs(l.indexOf(x.k) - l.indexOf(y.k)) === 1) return 'Toets ernaast geraakt'; }
   return 'Verkeerde vinger';
 }
-const FOUT_DOMEIN_SOORT = { snel: 'B', haas: 'B', echt: 'B', eigen: 'B', vakken: 'B', luister: 'B', onderhoud: 'B', diploma: 'B', proefexamen: 'B' };
+// zoals de ringen: A Toetsen (niveau 1-5), B Vlot typen (niveau 6), C Voor school (niveau 7). Echt typen met Backspace en typen in de vakken horen bij school.
+const FOUT_DOMEIN_SOORT = { snel: 'B', haas: 'B', echt: 'C', eigen: 'B', vakken: 'C', luister: 'B', onderhoud: 'B', diploma: 'B', proefexamen: 'B' };
 function foutDomein(opt) { return opt && /^[ABC]$/.test(opt.domein || '') ? opt.domein : (FOUT_DOMEIN_SOORT[opt && opt.soort] || 'A'); }
 const lesDomein = l => l.nv <= 5 ? 'A' : l.nv === 6 ? 'B' : 'C';
 const telTopp = o => Object.keys(o).sort((a, b) => o[b] - o[a] || a.localeCompare(b))[0] || null;
@@ -2363,7 +2366,7 @@ function typSessie(houder, tekst, opt) {
       if (T.i >= tekst.length) { if (opt.echt && T.mis.size) { hint.textContent = 'Er staan nog rode letters in je tekst. Ga terug met Backspace en verbeter ze.'; toonStats(); return; } toonStats(); einde(); return; }
       zetHuidig(); toonHulp(false);
     } else {
-      if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); const ft = foutType(verwacht), fs = foutSoort(verwacht, ch); T.ft[ft] = (T.ft[ft] || 0) + 1; if (fs) T.fs[fs] = (T.fs[fs] || 0) + 1; }
+      if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); const ft = foutType(verwacht, ch), fs = foutSoort(verwacht, ch); T.ft[ft] = (T.ft[ft] || 0) + 1; if (fs) T.fs[fs] = (T.fs[fs] || 0) + 1; }
       if (opt.echt) {   // "Echt typen": de fout blijft rood staan en je typt door; verbeteren doe je zelf met Backspace
         T.misslagen++; T.mis.add(T.i); const s = spans[T.i]; s.classList.add('echtfout'); piep('fout'); T.i++;
         hint.textContent = 'Rode letter? Ga terug met Backspace en verbeter hem.';
@@ -2927,7 +2930,7 @@ function schNiveautoets(nv) {
   knoppenTerug(); if (!open_) return;
   $('#ntStart').onclick = () => {
     document.body.dataset.scherm = 'typen'; $('.kaart').hidden = true; const tekst = ntTekst(nv); LAATSTE_TEKST = tekst;
-    typSessie($('#typ'), tekst, { soort: 'niveautoets', domein: nv >= 6 ? 'B' : 'A', hulp: t.hulp, stop: () => go('niveautoets', nv), klaar: r => {
+    typSessie($('#typ'), tekst, { soort: 'niveautoets', domein: lesDomein({ nv }), hulp: t.hulp, stop: () => go('niveautoets', nv), klaar: r => {
       const u = ntResultaat(nv, r); punten(u.ok ? 50 : 5); rondeKlaar();
       const volg = eersteVanNiveau(nv + 1);
       app().innerHTML = '<div class="wrap smal"><div class="kaart einde' + (u.ok ? ' gehaald' : '') + '"><span class="eyebrow">Niveautoets ' + nv + '</span><h1>' + (u.ok ? (u.nieuw ? tg('Niveau ' + (nv + 1) + ' vrijgespeeld!', 'Deel ' + (nv + 1) + ' is open') : 'Weer gehaald!') : 'Nog niet gehaald') + '</h1><div class="cijfers"><div><b>' + r.apm + '</b><span>aanslagen per minuut (nodig: ' + t.apm + ')' + wpmZin(r.apm) + '</span></div><div><b>' + r.nk + '%</b><span>goed (nodig: ' + t.nk + '%)</span></div></div>' +

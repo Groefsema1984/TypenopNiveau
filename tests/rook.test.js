@@ -77,7 +77,10 @@ async function typAlles(p) {
       assert.ok(await p.$('#tsVerder'), 'herhalingsronde klaar');
       await p.evaluate(() => go('foutloos')); await wacht(50); await p.keyboard.type('#'); await wacht(900);
       assert.ok(await p.evaluate(() => SCHERM === 'foutloos' && FOUTLOOS_REEKS === 0 && TYP && TYP.i === 0), 'foutloos: na een fout opnieuw');
-      for (let k = 0; k < 5; k++) { const t = await p.evaluate(() => TYP.tekst); await p.keyboard.type(t); await wacht(120); }
+      { const t = await p.evaluate(() => TYP.tekst); await p.keyboard.type(t); await wacht(120); }
+      { const t = await p.evaluate(() => TYP.tekst); await p.keyboard.type('#'); await wacht(900);
+        assert.ok(await p.evaluate(t0 => SCHERM === 'foutloos' && FOUTLOOS_REEKS === 1 && TYP.tekst === t0, t), 'foutloos: een fout kost alleen die regel (kwaliteitscontrole 1-1-2027)'); }
+      for (let k = 0; k < 4; k++) { const t = await p.evaluate(() => TYP.tekst); await p.keyboard.type(t); await wacht(120); }
       assert.ok(await p.$('#flNog'), 'foutloos: vijf regels gehaald');
       if (await p.$('#fv')) await p.click('#fv');
       await p.evaluate(() => go('haas')); await wacht(50); { const t = await p.evaluate(() => TYP.tekst); await p.keyboard.type(t.slice(0, 20)); await p.screenshot({ path: path.join(MAP, 'typen-' + breed + '-haas.png') }); await p.keyboard.type(t.slice(20)); } await wacht(100);

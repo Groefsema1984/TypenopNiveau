@@ -57,7 +57,7 @@ function typSessie(houder, tekst, opt) {
   const spans = [...houder.querySelectorAll('#tt .c')], vang = houder.querySelector('#vang'), tt = houder.querySelector('#tt');
   const hulpvak = houder.querySelector('#tsHulp'), hint = houder.querySelector('#tsHint'), knopFocus = houder.querySelector('#tsFocus');
   if (typeof toetsenbordMelding === 'function') toetsenbordMelding(houder, vang);
-  const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null, mis: new Set(), verbeterd: 0 };
+  const T = TYP = { tekst, i: 0, dt: [], kijk: 0, kijkKans: 0, kijkT: [], fout: new Set(), start: 0, laatste: 0, misslagen: 0, klaar: false, stil: null, klok: null, mis: new Set(), verbeterd: 0, ft: {}, fs: {} };
   const toonHulp = (direct) => {
     clearTimeout(T.stil);
     const t = tekst[T.i];
@@ -91,6 +91,7 @@ function typSessie(houder, tekst, opt) {
     if (T.start && s.ms >= 20000 && s.nk >= 85 && s.apm > 0) { S.apmDag = S.apmDag || {}; S.apmDag[d] = Math.max(S.apmDag[d] || 0, s.apm); }
     if (T.start) pauzeCheck(s.ms);   // na 20 minuten typen: even pauze (extra.js)
     if (T.start) gezinEvent({ t: 'item', soort: opt.soort || 'typ', goed: s.nk >= 90, sec: Math.round(s.ms / 1000), apm: s.apm, nk: s.nk });
+    if (T.start) { const fe = foutEvent(T.ft, T.fs, opt); if (fe) gezinEvent(fe); }   // foutenanalyse ouderaccount: alleen vaste woorden
     bewaar();
     vang.blur(); markeer(hulpvak, null);
     if (opt.klaar) opt.klaar(s);
@@ -117,7 +118,7 @@ function typSessie(houder, tekst, opt) {
       if (T.i >= tekst.length) { if (opt.echt && T.mis.size) { hint.textContent = 'Er staan nog rode letters in je tekst. Ga terug met Backspace en verbeter ze.'; toonStats(); return; } toonStats(); einde(); return; }
       zetHuidig(); toonHulp(false);
     } else {
-      if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); }
+      if (!T.fout.has(T.i)) { T.fout.add(T.i); noteerToets(verwacht, false, 0); const ft = foutType(verwacht, ch), fs = foutSoort(verwacht, ch); T.ft[ft] = (T.ft[ft] || 0) + 1; if (fs) T.fs[fs] = (T.fs[fs] || 0) + 1; }
       if (opt.echt) {   // "Echt typen": de fout blijft rood staan en je typt door; verbeteren doe je zelf met Backspace
         T.misslagen++; T.mis.add(T.i); const s = spans[T.i]; s.classList.add('echtfout'); piep('fout'); T.i++;
         hint.textContent = 'Rode letter? Ga terug met Backspace en verbeter hem.';

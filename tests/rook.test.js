@@ -101,7 +101,7 @@ async function typAlles(p) {
       await wacht(400); const pz2 = await p.evaluate(() => TYP.G.woorden.map(x => x.y).join());
       assert.ok(pz.pauze && pz.zicht && pz.y === pz2, 'woordenregen: pauze met Esc ' + JSON.stringify(pz));
       await p.click('#rgVerder'); await wacht(100); assert.ok(!(await p.evaluate(() => TYP.G.pauze)), 'woordenregen: verder na pauze');
-      assert.equal(await p.evaluate(() => document.querySelector('#rgLtal').textContent), String(await p.evaluate(() => TYP.G.levens)), 'woordenregen: levens als getal');
+      assert.ok(await p.evaluate(() => !document.querySelector('#rgL') && /^\d:\d\d$/.test(document.querySelector('#rgT').textContent)), 'woordenregen: geen levens, wel een klok (strenge variant)');
       await p.evaluate(() => { TYP.G.levens = 1; TYP.G.woorden.forEach(x => x.y = 9999); }); await wacht(300);
       if (await p.$('#rgThuis')) await p.click('#rgThuis');
       // letterparen (training + kaart op het overzicht) en eigen tekst

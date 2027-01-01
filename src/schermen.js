@@ -241,7 +241,7 @@ function schOefen(lastig, terugLes) {
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Slim oefenen</span><h2>Lastige toetsen: ' + zwak.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
   knoppenTerug();
-  typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('oefen'), () => go('oefen')); $('#tsVerder').textContent = 'Nog een rondje (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; $('#tsOpnieuw').onclick = () => go('home'); opnSlimNaTyp(false); sterFeest(); checkMedailles(); }, stop: () => go('home') });
+  typSessie($('#typ'), tekst, { soort: 'slim', klaar: r => { punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('oefen'), () => go('oefen')); trainingEinde('Nog een rondje', 'Naar het overzicht'); $('#tsOpnieuw').onclick = () => go('home'); opnSlimNaTyp(false); sterFeest(); checkMedailles(); }, stop: () => go('home') });
 }
 // ronde 13: opfrissen na een pauze. Na 7 dagen of meer zonder oefenen eerst een rondje van 2 minuten met je eigen lastige toetsen.
 // Overslaan wordt alleen voor deze sessie onthouden; er wordt niets extra's bewaard.
@@ -282,7 +282,7 @@ function schSnel() {
   typSessie($('#typ'), snelTekst(60), { soort: 'snel', seconden: 60, hulp: S.hulp === 'altijd' ? 'pauze' : S.hulp, klaar: r => {
     const rec = !S.tests.length || r.apm > Math.max(...S.tests.map(x => x.apm));
     S.tests.push({ id: Date.now().toString(36), t: Date.now(), apm: r.apm, nk: r.nk }); S.tests = S.tests.slice(-100); gezinEvent({ t: 'snel', apm: r.apm, nk: r.nk }); punten(Math.round(r.tekens / 8)); rondeKlaar();
-    tussenstand(r, () => go('snel'), () => go('home')); $('#tsVerder').textContent = 'Nog een test (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht';
+    tussenstand(r, () => go('snel'), () => go('home')); trainingEinde('Nog een test', 'Naar het overzicht');
     if (rec && S.tests.length > 1) { toast('Nieuw record: ' + r.apm + ' aanslagen per minuut!'); piep('ster'); }
     sterFeest(); checkMedailles();
   }, stop: () => go('home') });
@@ -423,7 +423,7 @@ function schHerhaal() {
   document.body.dataset.scherm = 'typen';
   app().innerHTML = '<div class="wrap smal"><div class="rij kop">' + terugKnop() + '<div><span class="eyebrow">Herhalingsronde</span><h2>Toetsen: ' + doel.map(c => '<span class="kbd">' + esc(c) + '</span>').join(' ') + '</h2></div></div><div id="typ"></div></div>';
   knoppenTerug(); LAATSTE_TEKST = tekst;
-  typSessie($('#typ'), tekst, { soort: 'herhaal', klaar: r => { S.herhaald = (S.herhaald || 0) + 1; punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('herhaal'), () => go('home')); $('#tsVerder').textContent = 'Nog een ronde (Enter)'; $('#tsOpnieuw').textContent = 'Naar het overzicht'; opnSlimNaTyp(true); sterFeest(); checkMedailles(); }, stop: () => go('home') });
+  typSessie($('#typ'), tekst, { soort: 'herhaal', klaar: r => { S.herhaald = (S.herhaald || 0) + 1; punten(Math.round(r.tekens / 8)); rondeKlaar(); tussenstand(r, () => go('herhaal'), () => go('home')); trainingEinde('Nog een ronde', 'Naar het overzicht'); opnSlimNaTyp(true); sterFeest(); checkMedailles(); }, stop: () => go('home') });
 }
 // ---------- foutloos typen ----------
 let FOUTLOOS_REEKS = 0;
@@ -457,7 +457,7 @@ function schHaas() {
     const win = !r.haasWint && r.nk >= 90; if (win) S.haas = (S.haas || 0) + 1; bewaar();
     punten(Math.round(r.tekens / 8) + (win ? 15 : 0)); rondeKlaar();
     tussenstand(r, () => go('haas'), () => go('home'));
-    $('#tsVerder').textContent = (win ? 'Sneller tempo (Enter)' : 'Nog een keer (Enter)'); $('#tsOpnieuw').textContent = 'Naar het overzicht';
+    trainingEinde((win ? 'Sneller tempo' : 'Nog een keer'), 'Naar het overzicht');
     const p = document.querySelector('.tussen p'); if (p) p.textContent = win ? tg('Gewonnen! Volgende keer is de haas iets sneller.', 'Tempo gehaald. Het doeltempo gaat iets omhoog.') : r.nk < 90 ? 'Te veel fouten: snelheid telt alleen als je ook netjes typt (90% goed).' : tg('De haas was eerder. Probeer het nog eens!', 'Net niet. Probeer het nog eens.');
     if (win) piep('ster'); sterFeest(); checkMedailles();
   } });

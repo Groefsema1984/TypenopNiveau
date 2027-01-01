@@ -93,6 +93,16 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
   { await p.evaluate(()=>{ localStorage.setItem('typen-instapplek', JSON.stringify({k:2,gehaald:2,t:Date.now()})); S.instap=null; go('instap'); });
     ok(!!(await p.$('#inVerder')) && /stukje 3/.test(await p.textContent('#inVerder')),'instaptoets: verder bij het stukje waar je was');
     await p.click('#inVerder'); await p.waitForTimeout(200); ok(/stukje 3 van/.test(await p.textContent('#app')),'instaptoets hervat bij stukje 3'); await p.evaluate(()=>{ stopTyp(); localStorage.removeItem('typen-instapplek'); }); }
+  // strenge variant (expert-verslaving 1-1-2027, niet live): geen sterren en punten, na een training geen focus op doorgaan, woordenregen zonder levens
+  { const r3=await p.evaluate(()=>{ S.master=true; go('home'); const geenSter=!/volgende ster|Typ-sterren/.test(document.getElementById('app').textContent);
+      STERWACHT=1; sterFeest(); const geenFeest=!document.querySelector('.feest');
+      go('herhaal'); const d=document.getElementById('typ'); tussenstand({apm:80,nk:96},()=>{},()=>{}); trainingEinde('Nog een ronde','Naar het overzicht');
+      const v=document.getElementById('tsVerder'), o=document.getElementById('tsOpnieuw'); stopTyp();
+      go('regen'); const rg=document.querySelector('.regen').textContent; stopTyp();
+      return {geenSter,geenFeest,gelijk:v.className===o.className, focus:document.activeElement===v, eerst:o.nextElementSibling===v, regen:!/Levens|♥/.test(rg)&&/Nog/.test(rg)}; });
+    ok(r3.geenSter&&r3.geenFeest,'strenge variant: geen sterren, punten of sterrenvenster');
+    ok(r3.gelijk&&!r3.focus&&r3.eerst,'strenge variant: stoppen en doorgaan even groot, geen focus op doorgaan');
+    ok(r3.regen,'strenge variant: woordenregen zonder levens, met een klok van twee minuten'); }
   // kwaliteitscontrole 1-1-2027: Terug of een menuknop in de gratis proefles (startscherm/app) geeft een uitweg, niet dezelfde les opnieuw
   { const c2=await b.newContext(); await c2.route(/supabase|google|unsplash|op-niveau\.nl/,r=>r.abort()); const q=await c2.newPage(); q.on('pageerror',e=>errs.push(e.message));
     await q.addInitScript(()=>{ window.GEZIN_URL=''; }); await q.goto(URL+'?schil=1&test=1'); await q.waitForTimeout(1000);

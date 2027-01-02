@@ -163,14 +163,15 @@ function opnNaKoppelen() { if (!OPN_TERUG) return false; try { sessionStorage.re
 // knop "Alle vakken" (in de winkel-app en vanaf het startscherm, alleen op het beginscherm van het vak).
 // reclame: dit scherm is de voorpagina of het koopscherm van het vak (standaard: schermnaam 'voorpagina' of 'kopen').
 function opnKnop(scherm, reclame) {
-  if (opnTestStap(scherm)) return;
-  if (!OPN_SCHIL || typeof document === 'undefined' || !document.body) return;
-  if (OPN_KOPPELEN && scherm !== 'gezinKoppel') {
+  // eerst koppelen (?koppelen=1), ook als de proefles al gedaan is: anders opent "Je proefles is klaar!" (kwaliteitscontrole 2-1-2027)
+  if (OPN_SCHIL && OPN_KOPPELEN && scherm !== 'gezinKoppel' && typeof document !== 'undefined' && document.body) {
     OPN_KOPPELEN = false;
     const al = typeof S !== 'undefined' && S && S.gezin;
     if (al && opnNaKoppelen()) return;   // al gekoppeld: meteen terug
     if (!al && typeof go === 'function') { setTimeout(() => go('gezinKoppel'), 0); return; }
   }
+  if (opnTestStap(scherm)) return;
+  if (!OPN_SCHIL || typeof document === 'undefined' || !document.body) return;
   if (OPN_SCHIL) {
     // de voorpagina en het koopscherm van een vak (met prijzen en aanmelden) horen niet in de winkel-app: terug naar alle vakken
     if (reclame === undefined ? (scherm === 'voorpagina' || scherm === 'kopen') : reclame) { location.replace(opnStartUrl()); return; }

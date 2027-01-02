@@ -48,7 +48,7 @@ function typSessie(houder, tekst, opt) {
   opt = opt || {};
   const hulp = opt.hulp || S.hulp || 'altijd';
   houder.innerHTML = '<div class="typvak' + (hulp === 'nooit' ? ' blind' : '') + '">' +
-    '<div class="typstat"><span><b id="tsApm">0</b> aanslagen per minuut</span><span><b id="tsNk">100</b>% goed</span>' + (opt.haas ? '<span class="haasstat" title="Het tempo van de haas">Haas: <b>' + opt.haas + '</b></span>' : '') + (opt.foutloos ? '<span class="haasstat">Eén fout = opnieuw</span>' : '') + (opt.seconden ? '<span class="klok" id="tsKlok">' + klokTekst(opt.seconden) + '</span>' : '<span class="zacht" id="tsVoort">0%</span>') + '</div>' +
+    '<div class="typstat"><span><b id="tsApm">0</b> aanslagen per minuut</span><span><b id="tsNk">100</b>% goed</span>' + (opt.haas ? '<span class="haasstat" title="Het tempo van de haas">Haas: <b>' + opt.haas + '</b></span>' : '') + (opt.foutloos ? '<span class="haasstat">Fout? Alleen deze regel opnieuw</span>' : '') + (opt.seconden ? '<span class="klok" id="tsKlok">' + klokTekst(opt.seconden) + '</span>' : '<span class="zacht" id="tsVoort">0%</span>') + '</div>' +
     '<div class="typtekst" id="tt" tabindex="-1">' + [...tekst].map(tekenHTML).join('') + '</div>' +
     '<div class="typhint" id="tsHint"></div>' +
     '<div class="typhulp" id="tsHulp"' + (hulp === 'nooit' ? ' hidden' : '') + '>' + toetsenbordHTML() + handenSVG() + '</div>' +
@@ -126,10 +126,10 @@ function typSessie(houder, tekst, opt) {
         else { zetHuidig(); toonHulp(false); }
         toonStats(); return;
       }
-      if (opt.foutloos) { T.misslagen++; spans[T.i].classList.add('mis'); piep('fout'); hint.innerHTML = esc(uitlegToets(verwacht) || ''); T.klaar = true; clearInterval(T.haasKlok); vang.blur(); markeer(hulpvak, null); bewaar(); if (opt.mis) setTimeout(() => opt.mis(stats()), 700); return; }
+      if (opt.foutloos) { T.misslagen++; spans[T.i].classList.add('mis'); piep('fout'); hint.innerHTML = esc(foutUitleg(verwacht, ch) || ''); T.klaar = true; clearInterval(T.haasKlok); vang.blur(); markeer(hulpvak, null); bewaar(); if (opt.mis) setTimeout(() => opt.mis(stats()), 700); return; }
       T.misslagen++; const s = spans[T.i]; s.classList.remove('mis'); void s.offsetWidth; s.classList.add('mis');
       piep('fout');
-      hint.innerHTML = esc(uitlegToets(verwacht) || '');
+      hint.innerHTML = esc(foutUitleg(verwacht, ch) || '');
       if (hulp !== 'altijd') { hulpvak.hidden = false; toonHulp(true); }
     }
     toonStats();

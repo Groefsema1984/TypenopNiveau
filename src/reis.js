@@ -67,7 +67,7 @@ function herhaalTekst(lengte) {
   if (doel.length < 2) doel = zwaksteToetsen(set, 4);
   return { doel, tekst: mix(set, doel, lengte || 140) };
 }
-// foutloos typen: korte regels; één fout en de regel begint opnieuw
+// foutloos typen: korte regels; één fout en alleen die regel begint opnieuw
 function foutloosRegel() {
   const set = mijnTekens(), zs = zinnenMet(set).filter(z => z.length <= 70 && z.length >= 18);
   return zs.length >= 3 ? kies(zs) : mix(set, zwaksteToetsen(set, 3), 40);

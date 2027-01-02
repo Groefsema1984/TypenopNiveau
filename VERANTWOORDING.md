@@ -238,3 +238,14 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 
 - De stem leest in Typen alleen vaste teksten voor: meldingen, lestips en de zinnen van luistertypen uit de eigen zinnenbank. Wat een kind zelf typt (ook bij eigen tekst en zelf schrijven), gaat nooit als tekst naar de voorleesstem.
 - De opnames komen straks ook van stem.op-niveau.nl en stem2.op-niveau.nl. De beveiligingsregel (CSP, media-src) laat die toe; de noodremtest controleert dat. Laadt zo'n opname niet, dan speelt de app dezelfde opname van de oude plek af. Lukt ook dat niet, dan blijft het stil met een korte melding; nooit de computerstem (tools/stemreservetest.js).
+
+## Herstel na de tweede kwaliteitscontrole (2-1-2027)
+
+- Offline: de app bewaart alleen goede antwoorden van de server. Geeft de host een storing (bijvoorbeeld 503), dan opent de bewaarde app. `tools/offlinetest.js` in de automatische controle speelt dat na.
+- Zinnen in les 13 tot en met 18: een zin met ' " : ; ( ) - of een komma in het midden die het kind nog niet kent, valt weg. Zo komt "het is saras verjaardag" niet meer voor.
+- Caps Lock: typt een kind een hoofdletter waar een kleine letter hoort, dan zegt de uitleg "Dat was een hoofdletter. Staat Caps Lock aan? Druk er één keer op."
+- Luistertypen: zijn alle woorden goed en is er één woord te veel, dan staat er "Alle woorden zijn goed. Je typte alleen een woord te veel."
+- Foutloos typen: de teksten zeggen nu dat een kind na een vergissing alleen die regel opnieuw typt, zoals het spel werkt.
+- Tijdens een les staat "← Stoppen" ook op een telefoon en tablet in beeld.
+- In de app opent "Ik heb een koppelcode" meteen het koppelscherm, ook als de proefles al gedaan is.
+- De ouderomgevingstest (`tests/gezin.test.mjs`) draait nu in de automatische controle, tegen de serverlogica van Rekenen op Niveau.

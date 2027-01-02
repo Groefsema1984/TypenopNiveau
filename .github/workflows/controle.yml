@@ -48,6 +48,13 @@ jobs:
           npx playwright install --with-deps chromium
           node tests/rook.test.js
           node tests/noodrem.test.js
+      - name: Offline en storing (alleen goede antwoorden in de cache, kwaliteitscontrole 2-1-2027)
+        run: node tools/offlinetest.js
+      - name: Ouderomgeving in Typen (koppelen, opslaan, abonnement verlopen) tegen de echte serverlogica
+        run: |
+          git clone --depth 1 https://github.com/Groefsema1984/RekenenopNiveau.git ../RekenenopNiveau
+          (cd ../RekenenopNiveau && npm install --no-save --no-audit --no-fund @electric-sql/pglite@0.2.17)
+          node tests/gezin.test.mjs
       - name: Winkel-app (koppelen, Alle vakken, klokje van de Slimme Start)
         run: node tests/winkelapp.test.js
       - name: Slimme Start begint elke dag opnieuw (geen klokje van gisteren)

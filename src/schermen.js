@@ -502,6 +502,7 @@ function schOuder() {
 // ---------- start ----------
 function start() {
   laadToestand(); hulpstandToepassen();
+  const vj = document.getElementById('voetJaar'); if (vj) vj.textContent = new Date().getFullYear();   // jaartal in de voettekst (kwaliteitscontrole 2-1-2027)
   $('#logo').onclick = () => go(begonnen() ? 'home' : 'voorpagina');
   const gz = gezinStart();
   // "Meer over Typen" op op-niveau.nl linkt naar ?uitleg=1: dan altijd de uitlegpagina, ook als dit apparaat al een bijnaam heeft

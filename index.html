@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oranje);outline
 .bandhero .eyb{font:700 12px var(--kop);letter-spacing:.14em;color:var(--roze);text-transform:uppercase}
 .bandhero h1{font-size:clamp(26px,3.4vw,38px);font-weight:800;margin:4px 0}
 .bandhero p{margin:0;color:#C9D2EA;max-width:60ch}
-body[data-scherm=typen] .kop{display:none}
+body[data-scherm=typen] .topnav .kop{display:none}
 body[data-scherm=typen] .topnav .rij1{min-height:52px;padding-block:6px}
 body[data-scherm=typen] .wm{font-size:13px}
 .onder{background:var(--navy);color:#AEB8D6;font-size:14px;margin-top:40px}
@@ -91,7 +91,7 @@ body[data-scherm=typen] .onder{display:none}
 .knop.oranje{background:var(--oranje);color:#1B1206}
 .knop:hover{filter:brightness(1.06)}
 .knop:active{transform:translateY(1px)}
-.knop.zacht{background:var(--kaart);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 22%,var(--lijn))}
+.knop.zacht{background:var(--kaart);color:var(--ink);border:1px solid var(--lijn);border:1px solid color-mix(in srgb,var(--ink) 22%,var(--lijn))}
 .knop.klein{min-height:38px;padding:7px 14px;font-size:14px}
 .knop.groot{font-size:18px;padding:15px 30px}
 .knop:disabled{opacity:.45}
@@ -208,7 +208,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}
 .c.fx{color:var(--fout);opacity:.75}
 .c.echtfout{background:#FBE3E3;color:var(--fout);text-decoration:underline wavy var(--fout)}
 .c.nu{background:var(--acc);color:#fff;box-shadow:0 2px 0 #7a2149}
-.c.sp.nu{background:color-mix(in srgb,var(--acc) 55%,#fff)}
+.c.sp.nu{background:var(--acc);background:color-mix(in srgb,var(--acc) 55%,#fff)}
 .c.nl{color:#B9C0CF;font-size:.7em}.c.nl.nu{color:#fff}
 .c.mis{animation:mis .35s}
 @keyframes mis{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
@@ -230,7 +230,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}
 .v0{background:#E6CDEA}.v1{background:#F1CDB1}.v2{background:#F8F6BF}.v3{background:#D9F2DB}.v4{background:#C2F4F4}.v5{background:#D1D6FA}.v6{background:#B9B0DD}.v7{background:#F1C6CA}.v8{background:#E6E8EE}
 .toets.mod.v0,.toets.mod.v7{background:#F7F8FB}
 .toets.nieuw{outline:3px solid var(--acc);outline-offset:-1px}
-.toets.doel{background:var(--acc)!important;color:#fff;transform:translateY(1px);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+.toets.doel{background:var(--acc)!important;color:#fff;transform:translateY(1px);box-shadow:0 0 0 3px var(--lijn);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
 .handen{width:min(440px,90%);height:auto}
 .handen .palm{fill:#F3E3D3;stroke:#D9C2AA;stroke-width:1.5}
 .handen .vg{stroke:#D9C2AA;stroke-width:1.5}
@@ -481,7 +481,7 @@ body[data-scherm=spel] .topnav .rij2,body[data-scherm=typen] .topnav .rij2{displ
 .donut{display:block;flex:none}
 .donutgetal{font-family:var(--kop);font-weight:800;fill:var(--ink)}
 .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.badges span{aspect-ratio:1;display:grid;place-items:center;font-size:28px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,var(--kaart));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--lijn))}
+.badges span{aspect-ratio:1;display:grid;place-items:center;font-size:28px;border-radius:10px;background:var(--kaart);background:color-mix(in srgb,var(--acc) 12%,var(--kaart));border:1px solid var(--lijn);border:1px solid color-mix(in srgb,var(--acc) 30%,var(--lijn))}
 .badges span.nee{filter:grayscale(1);opacity:.35;background:var(--bg);border-color:var(--lijn)}
 /* Account */
 .accountkaart .rij{gap:14px}
@@ -606,9 +606,9 @@ video:focus-visible{outline:3px solid #17213C;outline-offset:3px}
  <div class="kop"><img class="golven" src="huisstijl/logo/golfpijl.svg" alt="" aria-hidden="true"><div class="bandhero" id="bandhero"></div></div>
 </header>
 <div id="app"><!--vindtekst--><section class="vindtekst" style="max-width:46rem;margin:2rem auto;padding:0 1.25rem;line-height:1.6"><h1>Blind typen leren met tien vingers, van groep 5 tot volwassen</h1><p>Typen op Niveau is een complete online typcursus die meegroeit, van groep 5 tot volwassen. Uw kind leert alle toetsen in een vaste volgorde, typt zonder naar de handen te kijken en haalt typdiploma A, B of C. Gewoon thuis, op de laptop of Chromebook.</p><h2>Wat oefent uw kind?</h2><ul><li><b>Elke les een paar nieuwe toetsen</b>: eerst de thuisrij, dan de bovenste en de onderste rij.</li><li><b>Hoofdletters, leestekens en cijfers</b>, en daarna echte zinnen.</li><li><b>Snelheid</b>: de haas loopt net iets sneller dan uw kind.</li><li><b>Foutloos typen</b> en de typdiploma's A, B en C.</li></ul><h2>Zo werkt het</h2><p>Een les duurt ongeveer tien minuten. Bij elke fout lichten de goede toets en de goede vinger op. De app houdt per toets bij hoe zeker en hoe snel uw kind is. Toetsen die nog lastig zijn, komen vaker terug, zodat de vingers ze blijvend onthouden.</p><p><a href="https://typenopniveau.nl/uitleg/">Zo werkt Typen op Niveau</a> · <a href="https://typenopniveau.nl/blind-typen-leren/">Blind typen leren</a> · <a href="https://typenopniveau.nl/typcursus-voor-kinderen/">Typcursus voor kinderen</a> · <a href="https://typenopniveau.nl/typdiploma-halen/">Typdiploma halen</a> · <a href="https://typenopniveau.nl/typen-met-dyslexie/">Typen met dyslexie</a></p><p>Typen op Niveau hoort bij <a href="https://op-niveau.nl/">Op Niveau</a>: oefenen op het eigen niveau, met tien vakken in één account. Probeer het zonder account in de <a href="https://op-niveau.nl/demo/">demo</a>. Gemaakt door een docent en vader. Uw kind blijft anoniem: er wordt geen naam gevraagd.</p></section><!--/vindtekst--></div>
-<footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span data-sociaal></span></div></footer>
+<footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© <span id="voetJaar">2027</span> Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span data-sociaal></span></div></footer>
 <script src="actie.js"></script>
-<script src="app.b9fce02ce8.js"></script>
+<script src="app.b4420ed443.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

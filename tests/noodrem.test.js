@@ -104,6 +104,22 @@ let fouten=0; const ok=(v,t)=>{ if(!v){ fouten++; console.log('✗ '+t) } else c
   // voorleesopnames straks van stem.op-niveau.nl en stem2.op-niveau.nl (thread 20, Rekenen PR 372): die moeten in media-src staan
   const csp=await p.evaluate(()=>{ const m=document.querySelector('meta[http-equiv="Content-Security-Policy"]'); return ((m&&m.content||'').match(/media-src[^;]*/)||[''])[0]; });
   ok(/https:\/\/stem\.op-niveau\.nl/.test(csp)&&/https:\/\/stem2\.op-niveau\.nl/.test(csp),'media-src laat stem.op-niveau.nl en stem2.op-niveau.nl toe');
+  // kwaliteitscontrole 2-1-2027: stopknop zichtbaar tijdens een les op een telefoon; luistermelding bij een woord te veel; jaartal; koppelen na de proefles
+  { const c3=await b.newContext({viewport:{width:390,height:844}}); await c3.route(/supabase|google|unsplash|op-niveau\.nl/,r=>r.abort()); const q=await c3.newPage(); q.on('pageerror',e=>errs.push(e.message));
+    await q.goto(URL+'?schil=0'); await q.waitForTimeout(800);
+    await q.evaluate(()=>{ S.master=true; const id=LESSEN[4].id; lesStap(id, lesStappen(id), 0); }); await q.waitForTimeout(200);
+    ok(await q.isVisible('#stop') && /Stoppen/.test(await q.textContent('#stop')),'tijdens een les staat "← Stoppen" in beeld op een telefoon');
+    const m=await q.evaluate(()=>[luisterMelding(luisterVergelijk('Wij gaan naar het park.','Wij eh gaan naar het park.')), luisterMelding(luisterVergelijk('Wij gaan naar het park.','Wij gaan naar het prak.'))]);
+    ok(/Alle woorden zijn goed\. Je typte alleen een woord te veel\./.test(m[0]) && !/Rood/.test(m[0]),'luistertypen: een woord te veel geeft geen "Rood" ('+m[0]+')');
+    ok(/Rood/.test(m[1]),'luistertypen: een fout woord noemt nog "Rood"');
+    ok((await q.textContent('#voetJaar')).trim()===String(new Date().getFullYear()),'voettekst met het jaartal van nu');
+    await c3.close(); }
+  { const c4=await b.newContext({userAgent:'Mozilla/5.0 OpNiveauApp'}); await c4.route(/supabase|google|unsplash|op-niveau\.nl/,r=>r.abort()); const q=await c4.newPage(); q.on('pageerror',e=>errs.push(e.message));
+    await q.addInitScript(()=>{ window.GEZIN_URL=''; }); await q.goto(URL+'?test=1'); await q.waitForTimeout(800);
+    await q.evaluate(()=>localStorage.setItem(opnTestSleutel(), JSON.stringify({t:Date.now(),apm:20,nk:90})));
+    await q.goto(URL+'?test=1&koppelen=1'); await q.waitForTimeout(900);
+    ok(await q.evaluate(()=>SCHERM)==='gezinKoppel','app: koppelen na een gedane proefles opent meteen het koppelscherm');
+    await c4.close(); }
   ok(!errs.length,'geen JavaScript-fouten '+errs.join(' | '));
   await b.close(); srv.kill(); console.log(fouten?`\n${fouten} noodremtest(s) mislukt`:'\nNoodrem werkt'); process.exit(fouten?1:0);
 })();

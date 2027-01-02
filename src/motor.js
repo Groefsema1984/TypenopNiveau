@@ -26,6 +26,14 @@ function uitlegToets(t) {
   const naam = x.shift ? (/[A-Z]/.test(t) ? 'De hoofdletter ' + t : 'Het teken ' + t) : (/[a-z]/.test(t) ? 'De ' + t : 'Het teken ' + t);
   return naam + ' typ je met je ' + VINGERS[x.v] + (x.shift ? ', en met je andere pink houd je Shift ingedrukt' : '') + '.';
 }
+// uitleg bij een fout: is het dezelfde letter maar groot of klein, dan noemt de uitleg de echte oorzaak (Caps Lock of Shift; kwaliteitscontrole 2-1-2027)
+function foutUitleg(verwacht, ch) {
+  if (ch && ch !== verwacht && /^[a-zà-ÿ]$/i.test(verwacht) && ch.toLowerCase() === verwacht.toLowerCase()) {
+    if (ch === ch.toUpperCase() && verwacht === verwacht.toLowerCase()) return 'Dat was een hoofdletter. Staat Caps Lock aan? Tik er één keer op.';
+    return 'Dit moet een hoofdletter zijn. ' + uitlegToets(verwacht);
+  }
+  return uitlegToets(verwacht);
+}
 
 // ---------- lessen ----------
 // Elke les leert een paar nieuwe tekens. Doel = aanslagen per minuut (goed getypt) bij de lestoets; nauwkeurigheid minstens 90%.
@@ -154,6 +162,10 @@ function woordenMet(set) { return WOORDEN.filter(w => past(w, set)); }
 function zinVoor(z, set) {
   // met hoofdletters zijn het echte zinnen: dan alleen zinnen waarvan je alle leestekens al kent (anders "Saras" of een vraag zonder vraagteken; kwaliteitscontrole 1-1-2027)
   if (heeftShift(set) && /[.,?!:;'"\-()]/.test(z) && [...z].some(c => /[.,?!:;'"\-()]/.test(c) && !set.has(c))) return null;
+  // ook zonder Shift: een zin met ' " : ; ( ) - of een komma in het midden die het kind nog niet kent, valt weg
+  // ("het is saras verjaardag", "hij zei kom je ook"); alleen een punt, vraag- of uitroepteken aan het eind mag ontbreken (kwaliteitscontrole 2-1-2027)
+  if ([...z].some(c => /[:;'"\-()]/.test(c) && !set.has(c))) return null;
+  if (!set.has(',') && /,\s*\S/.test(z)) return null;
   let s = heeftShift(set) ? z : z.toLowerCase();
   s = s.replace(/[.,?!:;'"\-()]/g, c => set.has(c) ? c : '').replace(/\s+/g, ' ').trim();
   return past(s, set) && s.length > 6 ? s : null;

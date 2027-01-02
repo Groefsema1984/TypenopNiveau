@@ -7,7 +7,7 @@ const zaad = (() => { let a = 20261222; return () => { a = (a + 0x6D2B79F5) | 0;
 const MathVast = Object.assign(Object.create(Math), { random: zaad });
 const ctx = { console, Math: MathVast, Date, JSON, Set, Object, Array, String, Number, localStorage: { getItem: () => null, setItem: () => { } }, document: {}, gezinVuil() { }, gezinEvent() { }, sync() { }, toast() { }, piep() { }, setTimeout: () => 0, speechSynthesis: { getVoices: () => [] } };
 vm.createContext(ctx);
-vm.runInContext(src('woorden.js') + '\n' + src('teksten.js') + '\n' + src('examen.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={drill,zinnenMet,bekend,lastigeToetsen,lesStappen,LESSEN,ntTekst,lessenVan,vulNieuw,foutType,foutSoort,foutEvent,FOUT_TYPES,FOUT_SOORTEN,FOUT_DOMEINEN,TEKEN,LUISTER_EXTRA,SCHRIJF_ONDERWERPEN,EXAMENTEKSTEN,zwaarte,examenTekst,ACCENT_WOORDEN,ACCENT_ZINNEN,ACCENT_NAMEN,LETTERPAREN,accentTekst,ACCENT,kijkBewaar,kijkGrens,instapNorm,lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,uitspraak,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
+vm.runInContext(src('woorden.js') + '\n' + src('teksten.js') + '\n' + src('examen.js') + '\n' + src('hulpstand.js') + '\n' + src('motor.js') + '\n' + src('reis.js') + '\n' + src('extra.js') + '\n;this.X={foutUitleg,drill,zinnenMet,bekend,lastigeToetsen,lesStappen,LESSEN,ntTekst,lessenVan,vulNieuw,foutType,foutSoort,foutEvent,FOUT_TYPES,FOUT_SOORTEN,FOUT_DOMEINEN,TEKEN,LUISTER_EXTRA,SCHRIJF_ONDERWERPEN,EXAMENTEKSTEN,zwaarte,examenTekst,ACCENT_WOORDEN,ACCENT_ZINNEN,ACCENT_NAMEN,LETTERPAREN,accentTekst,ACCENT,kijkBewaar,kijkGrens,instapNorm,lpMeet,lpBeheersing,lpTekst,lpBekend,eigenSchoon,instapToepassen,instapTekst,INSTAP_NIVEAUS,blindRondeTekst,weekSleutel,kijkMeet,kijkVeel,lesOpen,niveauOpen,NIVEAUTOETS,ntTekst,ntResultaat,ntOpen,herhaalTekst,foutloosRegel,haasTekst,haasTempo,checkMedailles,MEDAILLES,beheersing,noteerToets,moetHerhalen,teHerhalen,mijnTekens,setS:o=>{S=o},nieuweToestand,LESSEN,LES,NIVEAUS,DIPLOMAS,TEKEN,bekend,lesStappen,woordenMet,zinnenMet,lesResultaat,slimTekst,snelTekst,uitspraak,S:()=>S,TEKSTEN,ZINNEN,WOORDEN,VAAK,MAILS,SPECIAAL_A,SPECIAAL_B,NAMEN};', ctx);
 const X = ctx.X; let n = 0;
 // uitspraak (Sander 15-12): de stem zegt Control en Command, het scherm houdt Ctrl en Cmd
 assert.strictEqual(X.uitspraak('Houd Ctrl ingedrukt (op een Mac: Cmd).'), 'Houd Control ingedrukt (op een Mac: Command).');
@@ -212,4 +212,16 @@ const st3 = X.lesStappen('l8'); ok(st3.some(s => s.titel === 'Jouw lastige toets
     const nt = st.find(s => s.titel === 'Nieuwe toetsen'), nw = [...X.LESSEN.find(l => l.id === id).nieuw].filter(c => c.trim()); ok(nt && nw.every(c => nt.tekst.includes(c)), 'eerste stap ' + id + ' heeft alle nieuwe toetsen'); }
   for (const l of X.LESSEN) { const set = X.bekend(l.id); for (const z of X.zinnenMet(set)) if (/[A-Z]/.test(z)) ok(!/\b\w+s (verjaardag|fiets|huis)\b/.test(z) || set.has("'"), 'geen zin met weggehaalde leestekens in ' + l.id + ': ' + z); }
 }
+// kwaliteitscontrole 2-1-2027: ook zonder Shift (les 13-18) geen zin waarin een onbekend leesteken is weggevallen ("het is saras verjaardag", "hij zei kom je ook")
+{
+  const sl = z => String(z).toLowerCase().replace(/[^a-z0-9à-ÿ]+/g, ' ').trim();
+  for (const l of X.LESSEN) { const set = X.bekend(l.id); const zs = X.zinnenMet(set); if (!zs.length) continue;
+    const slecht = X.ZINNEN.filter(z => [...z].some(c => /[:;'"\-()]/.test(c) && !set.has(c)) || (!set.has(',') && /,\s*\S/.test(z))).map(sl);
+    const fout = zs.filter(z => slecht.includes(sl(z)));
+    ok(!fout.length, l.id + ': geen zin met weggevallen leesteken (' + fout.slice(0, 2).join(' | ') + ')'); }
+  for (const id of ['l13', 'l14', 'l15', 'l16', 'l17', 'l18']) ok(X.zinnenMet(X.bekend(id)).length >= 15, id + ': genoeg zinnen over (' + X.zinnenMet(X.bekend(id)).length + ')');
+}
+// Caps Lock: HHH bij h noemt Caps Lock, h bij H noemt de hoofdletter (kwaliteitscontrole 2-1-2027)
+ok(/Caps Lock/.test(X.foutUitleg('h', 'H')) && !/Caps Lock/.test(X.foutUitleg('h', 'g')), 'uitleg noemt Caps Lock bij een hoofdletter in plaats van een kleine letter');
+ok(/hoofdletter/.test(X.foutUitleg('H', 'h')) && /Shift/.test(X.foutUitleg('H', 'h')), 'uitleg noemt de hoofdletter en Shift bij een kleine letter in plaats van een hoofdletter');
 console.log('motortest geslaagd (' + n + ' controles)');

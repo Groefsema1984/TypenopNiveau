@@ -243,7 +243,7 @@ Typen toont de uitlegfilmpjes van op-niveau.nl/uitleg/films. Bij de eerste les v
 
 - Offline: de app bewaart alleen goede antwoorden van de server. Geeft de host een storing (bijvoorbeeld 503), dan opent de bewaarde app. `tools/offlinetest.js` in de automatische controle speelt dat na.
 - Zinnen in les 13 tot en met 18: een zin met ' " : ; ( ) - of een komma in het midden die het kind nog niet kent, valt weg. Zo komt "het is saras verjaardag" niet meer voor.
-- Caps Lock: typt een kind een hoofdletter waar een kleine letter hoort, dan zegt de uitleg "Dat was een hoofdletter. Staat Caps Lock aan? Tik er één keer op."
+- Caps Lock: typt een kind een hoofdletter waar een kleine letter hoort, dan zegt de uitleg "Dat was een hoofdletter. Staat Caps Lock aan? Druk er één keer op."
 - Luistertypen: zijn alle woorden goed en is er één woord te veel, dan staat er "Alle woorden zijn goed. Je typte alleen een woord te veel."
 - Foutloos typen: de teksten zeggen nu dat een kind na een vergissing alleen die regel opnieuw typt, zoals het spel werkt.
 - Tijdens een les staat "← Stoppen" ook op een telefoon en tablet in beeld.

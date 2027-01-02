@@ -29,7 +29,7 @@ function uitlegToets(t) {
 // uitleg bij een fout: is het dezelfde letter maar groot of klein, dan noemt de uitleg de echte oorzaak (Caps Lock of Shift; kwaliteitscontrole 2-1-2027)
 function foutUitleg(verwacht, ch) {
   if (ch && ch !== verwacht && /^[a-zà-ÿ]$/i.test(verwacht) && ch.toLowerCase() === verwacht.toLowerCase()) {
-    if (ch === ch.toUpperCase() && verwacht === verwacht.toLowerCase()) return 'Dat was een hoofdletter. Staat Caps Lock aan? Tik er één keer op.';
+    if (ch === ch.toUpperCase() && verwacht === verwacht.toLowerCase()) return 'Dat was een hoofdletter. Staat Caps Lock aan? Druk er één keer op.';
     return 'Dit moet een hoofdletter zijn. ' + uitlegToets(verwacht);
   }
   return uitlegToets(verwacht);
